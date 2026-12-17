@@ -278,7 +278,7 @@ label.ck input{width:24px;height:24px}
   </div>
   <div class="box" id="b-rols" hidden>
     <h2>Usuaris i permisos</h2>
-    <p class="hint" style="margin:0 0 10px">Xofer: només la seva ruta. Viver: Viver i Xofer. Comercial: el seu panell comercial i Logística només per consultar (cal posar el nom amb què surt a les rutes). Logística: tot, i és l'únic rol que pot crear rutes i gestionar usuaris.</p>
+    <p class="hint" style="margin:0 0 10px">Xofer: només la seva ruta. Viver: Viver i Xofer. Comercial: el seu panell comercial i Logística només per consultar (cal posar el nom amb què surt a les rutes). Logística: tot, i és l'únic rol que pot crear rutes. Aquest apartat només el veu l'administrador.</p>
     <h3 style="margin:6px 0">Nou usuari</h3>
     <div class="grid">
       <label class="f">Nom<input id="nu-nom" autocomplete="off"></label>
@@ -336,8 +336,9 @@ auth.onAuthStateChanged(async u=>{
   try{
     const cfg=await withTO(fdb.doc('config/admin').get({source:'server'}),15000);
     if(!cfg.exists){await fdb.doc('config/admin').set({uid:u.uid,at:new Date().toISOString()});
-      await fdb.doc('usuaris/'+u.uid).set({id:u.uid,nom:(u.email||'').split('@')[0],email:u.email,rol:'oficina',actiu:true,creat:new Date().toISOString()});isAdmin=true}
+      await fdb.doc('usuaris/'+u.uid).set({id:u.uid,nom:(u.email||'').split('@')[0],email:u.email,rol:'oficina',actiu:true,creat:new Date().toISOString()});isAdmin=true;window.fbIsAdmin=true}
     else isAdmin=cfg.data().uid===u.uid;
+    window.fbIsAdmin=isAdmin;
     const md=await fdb.doc('usuaris/'+u.uid).get();
     if(!md.exists||md.data().actiu===false){await auth.signOut();showLogin('Aquest usuari no té accés. Parla amb logística.');return}
     meData=md.data();
@@ -387,7 +388,7 @@ function view(){const k=({'#logistica':'o','#oficina':'o','#viver':'v','#comerci
   if(!allowed.includes(k)){location.hash=TABS[allowed[0]][0];return}
   $('#nav').hidden=allowed.length<2;
   for(const t in TABS){$(TABS[t][1]).hidden=!allowed.includes(t);$(TABS[t][2]).hidden=t!==k;$(TABS[t][1]).toggleAttribute('aria-current',t===k)}
-  $('#b-rols').hidden=!isEd;document.body.classList.toggle('ro',!isEd);['#r-nom','#r-camio','#r-xofer'].forEach(x=>{const e=$(x);if(e)e.readOnly=!isEd})}
+  $('#b-rols').hidden=!(isEd&&window.fbIsAdmin===true);document.body.classList.toggle('ro',!isEd);['#r-nom','#r-camio','#r-xofer'].forEach(x=>{const e=$(x);if(e)e.readOnly=!isEd})}
 addEventListener('hashchange',view);view();
 
 $('#f-data').value=date;$('#n-data').value=date;$('#r-dupd').value=date;
@@ -895,7 +896,7 @@ function comNames(){return[...new Set(allPar.flatMap(p=>[p.comercial,...(p.tipus
 document.body.insertAdjacentHTML('beforeend','<datalist id="com-names"></datalist>');
 const fillCom=()=>{$('#com-names').innerHTML=comNames().map(n=>`<option value="${esc(n)}">`).join('')};
 const rolSel=(cur)=>`<select data-r aria-label="Rol">${Object.keys(ROLN).map(r=>`<option value="${r}"${r===cur?' selected':''}>${ROLN[r]}</option>`).join('')}</select>`;
-function renderUsrs(){if(!isEd)return;
+function renderUsrs(){if(!isEd||window.fbIsAdmin!==true)return;
   $('#u-list').innerHTML=usrs.slice().sort((a,b)=>String(a.nom).localeCompare(String(b.nom))).map(u=>`<li data-id="${esc(u.id)}"${u.actiu===false?' style="opacity:.5"':''}><span></span>
     <div><b>${esc(u.nom||u.email)}</b> <span class="meta">· ${esc(u.email||'')}${u.actiu===false?' · desactivat':''}${u.id===me?' · tu':''}</span></div>
     <div class="bt">${rolSel(u.rol)}<input data-n list="com-names" aria-label="Nom a les rutes" placeholder="Nom a les rutes" value="${esc(u.com||'')}" style="max-width:150px"${u.rol==='comercial'?'':' hidden'}>
@@ -921,7 +922,7 @@ $('#u-list').addEventListener('click',async e=>{const b=e.target.closest('[data-
 async function loadRole(){
   const apply=d=>{const r=(d&&d.actiu!==false)?d.rol:'';allowed=ROLES[r]||['x'];isEd=r==='oficina';myCom=r==='comercial'?(d.com||''):'';
     $('#me-name').textContent=d?.nom||'';$('#b-exp').hidden=!isEd;view();renderC();
-    if(isEd&&!loadRole.sub){loadRole.sub=db.collection('usuaris').onSnapshot(s=>{usrs=s.docs.map(x=>({...x.data(),id:x.id}));renderUsrs()},()=>{})}
+    if(isEd&&window.fbIsAdmin===true&&!loadRole.sub){loadRole.sub=db.collection('usuaris').onSnapshot(s=>{usrs=s.docs.map(x=>({...x.data(),id:x.id}));renderUsrs()},()=>{})}
     if(d&&d.actiu===false)window.fbLogout()};
   db.doc('usuaris/'+me).onSnapshot(sn=>apply(sn.exists?sn.data():null),()=>apply(null));
 }
