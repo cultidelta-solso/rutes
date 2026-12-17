@@ -316,24 +316,29 @@ let usersCache={},meData=null,isAdmin=false;
 const loginErr=t=>{q('#l-err').textContent=t||''};
 const showLogin=t=>{q('#login').hidden=false;loginErr(t)};
 let resolveReady;const ready=new Promise(r=>resolveReady=r);
+const withTO=(p,ms)=>Promise.race([p,new Promise((_,rj)=>setTimeout(()=>rj({code:'timeout'}),ms))]);
 auth.onAuthStateChanged(async u=>{
-  if(!u){showLogin(q('#l-err').textContent);return}
+  if(!u){showLogin(q('#l-err').textContent);q('#l-ok').textContent='Entrar';return}
+  q('#l-ok').textContent='Carregant…';q('#l-err').textContent='';
   try{
-    const cfg=await fdb.doc('config/admin').get();
+    const cfg=await withTO(fdb.doc('config/admin').get({source:'server'}),15000);
     if(!cfg.exists){await fdb.doc('config/admin').set({uid:u.uid,at:new Date().toISOString()});
       await fdb.doc('usuaris/'+u.uid).set({id:u.uid,nom:(u.email||'').split('@')[0],email:u.email,rol:'oficina',actiu:true,creat:new Date().toISOString()});isAdmin=true}
     else isAdmin=cfg.data().uid===u.uid;
     const md=await fdb.doc('usuaris/'+u.uid).get();
     if(!md.exists||md.data().actiu===false){await auth.signOut();showLogin('Aquest usuari no té accés. Parla amb l\'oficina.');return}
     meData=md.data();
-  }catch(e){console.error(e);await auth.signOut();showLogin('No s\'ha pogut comprovar l\'usuari. Torna-ho a provar.');return}
+  }catch(e){console.error(e);await auth.signOut();q('#l-ok').textContent='Entrar';
+    showLogin(e&&e.code==='permission-denied'?'Sessió iniciada, però la base de dades no deixa entrar: falten les regles de seguretat de Firestore (pas 1). [permission-denied]'
+      :e&&(e.code==='timeout'||e.code==='unavailable')?'No es pot connectar amb la base de dades. Comprova que Firestore està creat. ['+e.code+']'
+      :'No s\'ha pogut comprovar l\'usuari. ['+(e&&e.code||'error')+']');return}
   fdb.collection('usuaris').onSnapshot(s=>{usersCache={};s.docs.forEach(d=>usersCache[d.id]=d.data())},()=>{});
   q('#login').hidden=true;loginErr('');resolveReady();
 });
-q('#lf').addEventListener('submit',async e=>{e.preventDefault();const b=q('#l-ok');b.disabled=true;loginErr('');
+q('#lf').addEventListener('submit',async e=>{e.preventDefault();const b=q('#l-ok');b.disabled=true;b.textContent='Entrant…';loginErr('');
   try{await auth.signInWithEmailAndPassword(q('#l-email').value.trim(),q('#l-pass').value)}
-  catch(err){loginErr(/invalid|wrong|not-found|credential/.test(err.code||'')?'Correu o contrasenya incorrectes.':err.code==='auth/too-many-requests'?'Massa intents. Espera una estona.':'No s\'ha pogut entrar. Comprova la connexió.')}
-  b.disabled=false});
+  catch(err){loginErr(/invalid|wrong|not-found|credential/.test(err.code||'')?'Correu o contrasenya incorrectes.':err.code==='auth/too-many-requests'?'Massa intents. Espera una estona.':'No s\'ha pogut entrar. ['+(err.code||'error')+']')}
+  b.disabled=false;if(!auth.currentUser)b.textContent='Entrar'});
 q('#l-forgot').addEventListener('click',async()=>{const em=q('#l-email').value.trim();if(!em){loginErr('Escriu el teu correu i torna a prémer.');return}
   try{await auth.sendPasswordResetEmail(em);loginErr('');q('#l-err').textContent='T\'hem enviat un correu per canviar la contrasenya.'}catch(e){loginErr('No s\'ha pogut enviar el correu.')}});
 window.fbLogout=async()=>{await auth.signOut();location.reload()};
