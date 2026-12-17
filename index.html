@@ -312,7 +312,18 @@ label.ck input{width:24px;height:24px}
 const FB_CFG={apiKey:"AIzaSyCGf_c0MSLJDe4MRxdh6XwRF5Dft_9iYpg",authDomain:"cultidelta-rutes.firebaseapp.com",projectId:"cultidelta-rutes",storageBucket:"cultidelta-rutes.firebasestorage.app",messagingSenderId:"151191308798",appId:"1:151191308798:web:216d976891bd31e5b3d8af"};
 const q=s=>document.querySelector(s);
 firebase.initializeApp(FB_CFG);
-const auth=firebase.auth(),fdb=firebase.firestore();
+const auth=firebase.auth(),rawdb=firebase.firestore();
+// Firestore no admet llistes dins de llistes: les línies es guarden com [{v:[...]}] i es tornen a convertir en llegir
+const enc=o=>{if(!o||typeof o!=='object')return o;const r={};for(const k in o){const v=o[k];if(v===undefined)continue;r[k]=(k==='linies'&&Array.isArray(v))?v.map(l=>({v:Array.isArray(l)?l.map(x=>x==null?'':String(x)):[]})):v}return r};
+const dec=o=>{if(!o||!Array.isArray(o.linies))return o;return{...o,linies:o.linies.map(l=>Array.isArray(l)?l:(l&&Array.isArray(l.v)?l.v:[]))}};
+const wSnapDoc=d=>({id:d.id,exists:d.exists,data:()=>dec(d.data()),metadata:d.metadata});
+const wSnapQ=s=>({docs:s.docs.map(wSnapDoc),metadata:s.metadata,size:s.size});
+const wQuery=q=>({where:(...a)=>wQuery(q.where(...a)),orderBy:(...a)=>wQuery(q.orderBy(...a)),limit:n=>wQuery(q.limit(n)),
+  onSnapshot:(cb,er)=>q.onSnapshot(s=>cb(wSnapQ(s)),er),get:async()=>wSnapQ(await q.get())});
+const fdb={collection:c=>wQuery(rawdb.collection(c)),doc:p=>{const r=rawdb.doc(p);return{id:r.id,
+  get:async(o)=>wSnapDoc(await r.get(o)),onSnapshot:(cb,er)=>r.onSnapshot(d=>cb(wSnapDoc(d)),er),
+  set:(o,opt)=>r.set(enc(o),opt),update:o=>r.update(enc(o)),delete:()=>r.delete()}},
+  enablePersistence:o=>rawdb.enablePersistence(o)};
 try{fdb.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
 let usersCache={},meData=null,isAdmin=false;
 const loginErr=t=>{q('#l-err').textContent=t||''};
@@ -761,7 +772,7 @@ $('#imp-ok').addEventListener('click',async e=>{if(!db||!imp||creating)return;co
     let o=1;for(const p of stops){const pid=uid('p_');await db.doc('parades/'+pid).set({...p,id:pid,ruta:id,ordre:o++,fet:false,fetAt:null,fetPer:null,albaraOk:false,incid:''})}
     imp=null;$('#imp-prev').hidden=true;$('#imp-file').value='';rutaId=id;ls.set('ruta',id);
     if(d!==date){date=d;$('#f-data').value=d;ls.set('data',d);subR()}
-    $('#o-msg').textContent='Ruta creada des del fitxer.';$('#b-ruta').scrollIntoView({behavior:'smooth'})}
+    $('#o-msg').textContent='Ruta creada des del fitxer.';try{$('#b-ruta').scrollIntoView({behavior:'smooth'})}catch(e){}}
   catch(err){alertMsg('No s\'ha pogut crear la ruta. Torna-ho a provar.')}
   creating=false;b.disabled=false;b.textContent='Crear ruta'});
 
