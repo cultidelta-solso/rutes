@@ -734,6 +734,12 @@ function parseMic(lines){
   return R;
 }
 
+function inferCom(R){const rec=R.stops.filter(p=>p.tipus==='recollida');
+  R.stops.forEach(p=>{if(p.tipus!=='entrega'||p.comercial)return;let c='';
+    for(const q of rec){for(const l of q.linies||[]){const cm=comOf(l)||q.comercial;if(cm&&l[3]&&sameClient(l[3],p.nom)){c=cm;break}}if(c)break}
+    if(!c){const h=allPar.filter(x=>x.tipus==='entrega'&&x.comercial&&sameClient(x.nom,p.nom));if(h.length)c=h[h.length-1].comercial}
+    if(!c){for(const q of allPar.filter(x=>x.tipus==='recollida'))for(const l of q.linies||[]){const cm=comOf(l)||q.comercial;if(cm&&l[3]&&sameClient(l[3],p.nom))c=cm}}
+    if(c)p.comercial=cap1(coms(c)[0]||c);else if(R.mic)R.warn.push(p.nom+': no s\'ha pogut saber el comercial (posa\'l editant la parada)')})}
 let imp=null;
 function loadScript(src){return new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=ko;document.head.append(sc)})}
 async function loadPdfjs(){if(!window.pdfjsLib){await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js')}}
@@ -745,6 +751,7 @@ $('#imp-file').addEventListener('change',async e=>{const f=e.target.files[0];if(
     else{await loadMammoth();const r=await mammoth.convertToHtml({arrayBuffer:await f.arrayBuffer()});
     const doc=new DOMParser().parseFromString(r.value,'text/html');imp=parseRoute(htmlToBlocks(doc))}
     if(!imp.stops.length){alertMsg('No he trobat cap parada al document.');imp=null;return}
+    inferCom(imp);
     $('#i-data').value=imp.date||date;$('#i-nom').value=imp.nom||'Ruta';$('#i-camio').value=imp.camio||'';$('#i-xofer').value='';
     renderImp();$('#imp-prev').hidden=false;$('#o-msg').textContent=''}
   catch(err){console.error('IMPERR',err&&err.message,err&&err.stack);alertMsg('No s\'ha pogut llegir el fitxer. Ha de ser un .docx o un PDF de MicGestió.')}});
