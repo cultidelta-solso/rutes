@@ -62,7 +62,7 @@ main{max-width:900px;margin:0 auto;padding:16px max(16px,3vw) 60px}
     <input type="date" id="f-data" aria-label="Dia">
     <select id="f-ruta" aria-label="Ruta"></select>
   </div>
-  <nav class="tabs" id="nav" hidden><a href="#xofer" id="t-x">Xofer</a><a href="#viver" id="t-v">Viver</a><a href="#comercial" id="t-c">Comercial</a><a href="#oficina" id="t-o">Oficina</a></nav>
+  <nav class="tabs" id="nav" hidden><a href="#xofer" id="t-x">Xofer</a><a href="#viver" id="t-v">Viver</a><a href="#comercial" id="t-c">Comercial</a><a href="#logistica" id="t-o">Logística</a></nav>
 </header>
 
 <main>
@@ -277,13 +277,13 @@ label.ck input{width:24px;height:24px}
   </div>
   <div class="box" id="b-rols" hidden>
     <h2>Usuaris i permisos</h2>
-    <p class="hint" style="margin:0 0 10px">Xofer: només la seva ruta. Viver: Viver i Xofer. Comercial: el seu panell comercial (cal posar el nom amb què surt a les rutes). Oficina: tot, i és l'únic rol que pot crear rutes i gestionar usuaris.</p>
+    <p class="hint" style="margin:0 0 10px">Xofer: només la seva ruta. Viver: Viver i Xofer. Comercial: el seu panell comercial (cal posar el nom amb què surt a les rutes). Logística: tot, i és l'únic rol que pot crear rutes i gestionar usuaris.</p>
     <h3 style="margin:6px 0">Nou usuari</h3>
     <div class="grid">
       <label class="f">Nom<input id="nu-nom" autocomplete="off"></label>
       <label class="f">Correu electrònic<input id="nu-email" type="email" autocomplete="off"></label>
       <label class="f">Contrasenya inicial<input id="nu-pass" type="text" autocomplete="new-password" placeholder="Mínim 8 caràcters"></label>
-      <label class="f">Rol<select id="nu-rol"><option value="xofer">Xofer</option><option value="viver">Viver</option><option value="comercial">Comercial</option><option value="oficina">Oficina</option></select></label>
+      <label class="f">Rol<select id="nu-rol"><option value="xofer">Xofer</option><option value="viver">Viver</option><option value="comercial">Comercial</option><option value="oficina">Logística</option></select></label>
       <label class="f" id="nu-coml" hidden>Nom a les rutes<input id="nu-com" list="com-names" placeholder="Ada, Laura…"></label>
     </div>
     <div class="acts"><button class="pri" id="nu-ok">Crear usuari</button></div>
@@ -327,7 +327,7 @@ auth.onAuthStateChanged(async u=>{
       await fdb.doc('usuaris/'+u.uid).set({id:u.uid,nom:(u.email||'').split('@')[0],email:u.email,rol:'oficina',actiu:true,creat:new Date().toISOString()});isAdmin=true}
     else isAdmin=cfg.data().uid===u.uid;
     const md=await fdb.doc('usuaris/'+u.uid).get();
-    if(!md.exists||md.data().actiu===false){await auth.signOut();showLogin('Aquest usuari no té accés. Parla amb l\'oficina.');return}
+    if(!md.exists||md.data().actiu===false){await auth.signOut();showLogin('Aquest usuari no té accés. Parla amb logística.');return}
     meData=md.data();
   }catch(e){console.error(e);await auth.signOut();q('#l-ok').textContent='Entrar';
     showLogin(e&&e.code==='permission-denied'?'Sessió iniciada, però la base de dades no deixa entrar: falten les regles de seguretat de Firestore (pas 1). [permission-denied]'
@@ -366,11 +366,11 @@ const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k
 const armF={};let db=null,user=null,me=null,rutes=[],parades=[],rutaId=ls.get('ruta')||null,uR=null,uP=null,editId=null,armed=null,pending=false,names={};
 let date=ls.get('data')||ymd(new Date());
 
-const TABS={x:['#xofer','#t-x','#v-x'],v:['#viver','#t-v','#v-v'],c:['#comercial','#t-c','#v-c'],o:['#oficina','#t-o','#v-o']};
+const TABS={x:['#xofer','#t-x','#v-x'],v:['#viver','#t-v','#v-v'],c:['#comercial','#t-c','#v-c'],o:['#logistica','#t-o','#v-o']};
 const ROLES={xofer:['x'],viver:['v','x'],comercial:['c'],oficina:['x','v','c','o']};
-const ROLN={xofer:'Xofer',viver:'Viver',comercial:'Comercial',oficina:'Oficina'};
+const ROLN={xofer:'Xofer',viver:'Viver',comercial:'Comercial',oficina:'Logística'};
 let allowed=null,isEd=false,myCom='',seenAt='',seenLoaded=false;
-function view(){const k=({'#oficina':'o','#viver':'v','#comercial':'c'})[location.hash]||'x';
+function view(){const k=({'#logistica':'o','#oficina':'o','#viver':'v','#comercial':'c'})[location.hash]||'x';
   if(!allowed){for(const t in TABS)$(TABS[t][2]).hidden=t!=='x';return}
   if(!allowed.includes(k)){location.hash=TABS[allowed[0]][0];return}
   $('#nav').hidden=allowed.length<2;
@@ -441,7 +441,7 @@ function render(){
   if(a&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT'&&a.type==='number')&&box.contains(a))pending=true;
   else{
     if(!db)box.innerHTML='<div class="msg">Cal iniciar sessió per veure les rutes.</div>';
-    else if(!rutaId)box.innerHTML='<div class="msg">No hi ha cap ruta per a aquest dia.<br>L\'oficina la pot crear a la pestanya Oficina.</div>';
+    else if(!rutaId)box.innerHTML='<div class="msg">No hi ha cap ruta per a aquest dia.<br>Logística la pot crear a la pestanya Logística.</div>';
     else if(!ps.length)box.innerHTML='<div class="msg">Aquesta ruta encara no té parades.</div>';
     else box.innerHTML=ps.map(cardX).join('');
   }
