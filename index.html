@@ -278,7 +278,7 @@ label.ck input{width:24px;height:24px}
   </div>
   <div class="box" id="b-rols" hidden>
     <h2>Usuaris i permisos</h2>
-    <p class="hint" style="margin:0 0 10px">Xofer: només la seva ruta. Viver: Viver i Xofer. Comercial: el seu panell comercial i Logística només per consultar (cal posar el nom amb què surt a les rutes). Logística: tot, i és l'únic rol que pot crear rutes. Aquest apartat només el veu l'administrador.</p>
+    <p class="hint" style="margin:0 0 10px">Xofer: només la seva ruta. Viver: Viver i Xofer. Comercial: el seu panell comercial (i el dels altres en consulta) i Logística només per consultar (cal posar el nom amb què surt a les rutes). Logística: tot, i és l'únic rol que pot crear rutes. Aquest apartat només el veu l'administrador.</p>
     <h3 style="margin:6px 0">Nou usuari</h3>
     <div class="grid">
       <label class="f">Nom<input id="nu-nom" autocomplete="off"></label>
@@ -836,7 +836,7 @@ const lineCom=(p,l)=>p.tipus==='recollida'?(comOf(l)||p.comercial||''):(p.comerc
 const isCom=(str,sel)=>!sel||coms(str).some(c=>c===sel);
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return ymd(d)};
 $('#c-des').value=ls.get('cdes')||ago(14);
-function cData(){const sel=$('#c-com').value,des=$('#c-des').value||'',show=$('#c-gest').checked,iss=[],pend=[];
+function cData(selO){const sel=selO!==undefined?selO:$('#c-com').value,des=$('#c-des').value||'',show=$('#c-gest').checked,iss=[],pend=[];
   for(const p of allPar){const r=allRut[p.ruta],d=r?.data||'';const G=p.gest||{};
     (p.linies||[]).forEach((l,i)=>{const com=lineCom(p,l);if(!isCom(com,sel))return;
       const base={p,i,l,d,com,rec:p.tipus==='recollida',cli:p.tipus==='recollida'?String(l[3]).replace(/^\d+\s*·\s*/,''):p.nom,prov:p.tipus==='recollida'?p.nom:l[3]};
@@ -854,13 +854,14 @@ function cData(){const sel=$('#c-com').value,des=$('#c-des').value||'',show=$('#
   return{iss,pend,res,sel}}
 function renderC(){if(!db)return;
   const names=[...new Set(allPar.flatMap(p=>[p.comercial,...(p.tipus==='recollida'?(p.linies||[]).map(comOf):[])]).flatMap(coms))].sort();
-  $('#l-com').hidden=!!(myCom&&!isEd);
-  const cur=(myCom&&!isEd)?myCom:($('#c-com').value||ls.get('com')||'');const opts='<option value="">Tots</option>'+names.map(n=>`<option${n===cur?' selected':''}>${esc(n)}</option>`).join('');
-  const opts2=(myCom&&!isEd&&!names.includes(myCom))?opts+`<option selected>${esc(myCom)}</option>`:opts;
+  $('#l-com').hidden=false;const roCom=!!(myCom&&!isEd);
+  const stc=ls.get('com');const cur=$('#c-com').dataset.t?$('#c-com').value:(stc!==null&&stc!==undefined?stc:(myCom||''));const opts='<option value="">Tots</option>'+names.map(n=>`<option${n===cur?' selected':''}>${esc(n)}</option>`).join('');
+  const opts2=(myCom&&!names.includes(myCom))?opts+`<option${myCom===cur?' selected':''}>${esc(myCom)}</option>`:opts;
   if($('#c-com').dataset.o!==opts2){$('#c-com').innerHTML=opts2;$('#c-com').dataset.o=opts2}
-  $('#c-com').value=(myCom&&!isEd)?myCom:(names.includes(cur)?cur:'');
+  $('#c-com').value=(names.includes(cur)||cur===myCom)?cur:'';
   const {iss,pend,res}=cData();const open=iss.filter(x=>!x.g);
-  const nous=(allowed||[]).includes('c')&&seenLoaded&&(!isEd||$('#c-com').value)?open.filter(x=>/^(rec|recep)-|^inc$/.test(x.k)).filter(x=>x.at&&x.at>seenAt):[];
+  const alertSrc=roCom?cData(myCom).iss.filter(x=>!x.g):open;
+  const nous=(allowed||[]).includes('c')&&seenLoaded&&(roCom||$('#c-com').value)?alertSrc.filter(x=>/^(rec|recep)-|^inc$/.test(x.k)).filter(x=>x.at&&x.at>seenAt):[];
   const isNew=new Set(nous.map(x=>x.p.id+'|'+x.k));
   $('#t-c').innerHTML='Comercial'+(nous.length?`<span class="badge">${nous.length}</span>`:'');
   try{document.title=(nous.length?'('+nous.length+') ':'')+'Rutes del dia'}catch(e){}
@@ -873,11 +874,11 @@ function renderC(){if(!db)return;
     return h+`<div class="it${x.g?' gest':''}" data-p="${esc(x.p.id)}" data-k="${esc(x.k)}"><div><div class="mot ${esc(x.cls)}">${esc(x.mot)}${isNew.has(x.p.id+'|'+x.k)?'<span class="nou">Nou</span>':''}</div>
     ${x.l?`<div><span class="q">${esc(x.l[0])}</span> <b>${esc(x.l[1])}</b> ${esc(x.l[2]||'')}</div>`:''}
     <div class="d">${x.rec?'Proveïdor: '+esc(x.p.nom)+(x.l?' → per a '+esc(x.cli):''):'Client: '+esc(x.cli)+(x.prov&&x.prov!=='Propi'?' · origen '+esc(x.prov):'')}${x.com?' · '+esc(x.com):''}${x.g?' · gestionat '+esc(fmtD(String(x.g.at||'').slice(0,10))):''}</div></div>
-    <button data-c="gest" aria-pressed="${!!x.g}">${x.g?'Gestionat ✓':'Gestionat'}</button></div>`}).join(''):'<div class="msg">Res pendent. Cap falta en aquest període.</div>';
+    ${(!roCom||isCom(x.com,myCom))?`<button data-c="gest" aria-pressed="${!!x.g}">${x.g?'Gestionat ✓':'Gestionat'}</button>`:`<span class="meta">${x.g?'Gestionat ✓':''}</span>`}</div>`}).join(''):'<div class="msg">Res pendent. Cap falta en aquest període.</div>';
   $('#c-pend').innerHTML=pend.length?pend.map(x=>`<div class="it"><div><div><span class="q">${esc(x.l[0])}</span> <b>${esc(x.l[1])}</b> ${esc(x.l[2]||'')}</div><div class="d">${esc(x.st)} · ${esc(x.p.nom)} → per a ${esc(x.cli)}${x.com?' · '+esc(x.com):''}</div></div><span></span></div>`).join(''):'<div class="msg">No hi ha planta comprada pendent d\'arribar.</div>';
   $('#c-res').innerHTML=res.length?groupBy(res,x=>String(x.l[3]).replace(/^\d+\s*·\s*/,'')).map(([cl,xs])=>`<div class="grp"><h3>${esc(cl)} <small>${xs.length} línies</small></h3>${xs.map(x=>`<div class="it"><div><div><span class="q">${esc(x.rc?.s==='parcial'&&x.rc.q?x.rc.q:x.l[0])}</span> <b>${esc(x.l[1])}</b> ${esc(x.l[2]||'')}</div><div class="d">${x.rp.ubi?'<b>'+esc(x.rp.ubi)+'</b> · ':'Sense ubicació · '}rebut ${esc(fmtD(x.d))} (${esc(days(x.rp.at))})</div></div><span></span></div>`).join('')}</div>`).join(''):'<div class="msg">No hi ha planta en reserva.</div>';
 }
-$('#c-com').addEventListener('change',e=>{ls.set('com',e.target.value);renderC()});
+$('#c-com').addEventListener('change',e=>{e.target.dataset.t='1';ls.set('com',e.target.value);renderC()});
 async function loadSeen(){try{seenAt=ls.get('seen')||''}catch(e){}
   if(me){try{const ref=db.doc('data/users/'+me+'/prefs');const h=sn=>{const v=sn.exists?sn.data().seenAt:'';if(v&&v>seenAt){seenAt=v;ls.set('seen',v)}seenLoaded=true;renderC()};
     if(ref.onSnapshot)ref.onSnapshot(h,()=>{seenLoaded=true;renderC()});else h(await ref.get())}catch(e){seenLoaded=true}}else seenLoaded=true;
@@ -886,7 +887,7 @@ $('#c-alert').addEventListener('click',async e=>{if(e.target.id!=='c-vist')retur
   if(me&&db){try{await db.doc('data/users/'+me+'/prefs').set({seenAt})}catch(err){}}});
 $('#c-des').addEventListener('change',e=>{ls.set('cdes',e.target.value);renderC()});
 $('#c-gest').addEventListener('change',renderC);
-$('#c-falta').addEventListener('click',async e=>{const b=e.target.closest('[data-c="gest"]');if(!b||!db)return;const it=b.closest('.it'),p=allPar.find(x=>x.id===it.dataset.p),k=it.dataset.k;if(!p)return;
+$('#c-falta').addEventListener('click',async e=>{const b=e.target.closest('[data-c="gest"]');if(!b||!db)return;if(myCom&&!isEd&&!isCom(cData().iss.find(x=>x.p.id===b.closest('.it').dataset.p&&x.k===b.closest('.it').dataset.k)?.com||'',myCom))return;const it=b.closest('.it'),p=allPar.find(x=>x.id===it.dataset.p),k=it.dataset.k;if(!p)return;
   const G={...(p.gest||{})};if(G[k])delete G[k];else G[k]={at:new Date().toISOString(),per:me||null};b.disabled=true;
   try{await db.doc('parades/'+p.id).update({gest:G})}catch(err){b.disabled=false;alertMsg('No s\'ha pogut desar.')}});
 function subAll(){
