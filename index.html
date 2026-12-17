@@ -15,6 +15,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
+.ro .edonly{display:none!important}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -214,7 +215,7 @@ label.ck input{width:24px;height:24px}
   <div class="box"><h2>En reserva per als seus clients</h2><div id="c-res"></div></div>
 </section>
 <section id="v-o" hidden>
-  <div class="box" id="b-imp">
+  <div class="box edonly" id="b-imp">
     <h2>Importar ruta (Word o PDF de MicGestió)</h2>
     <p class="hint" style="margin:0 0 10px">Puja el .docx de l'ordre del dia o el PDF de la hoja de ruta de MicGestió. L'app en treu les parades en el mateix ordre i les línies; revisa-ho abans de crear la ruta.</p>
     <input type="file" id="imp-file" accept=".docx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
@@ -239,13 +240,13 @@ label.ck input{width:24px;height:24px}
       <label class="f">Camió<input id="r-camio"></label>
       <label class="f">Xofer<input id="r-xofer"></label>
     </div>
-    <div class="acts"><button id="r-save">Desar canvis de la ruta</button><button id="r-dup">Duplicar a un altre dia</button><input type="date" id="r-dupd" aria-label="Dia de destí" style="max-width:180px"><button id="r-del" class="del">Eliminar ruta</button></div>
+    <div class="acts edonly"><button id="r-save">Desar canvis de la ruta</button><button id="r-dup">Duplicar a un altre dia</button><input type="date" id="r-dupd" aria-label="Dia de destí" style="max-width:180px"><button id="r-del" class="del">Eliminar ruta</button></div>
     <h2 style="margin-top:18px">Parades en ordre de ruta</h2>
     <ul class="ol" id="olist"></ul>
-    <div class="acts"><button class="pri" id="p-new">+ Afegir parada</button></div>
+    <div class="acts edonly"><button class="pri" id="p-new">+ Afegir parada</button></div>
   </div>
 
-  <div class="box" id="b-ed" hidden>
+  <div class="box edonly" id="b-ed" hidden>
     <h2 id="ed-tit">Nova parada</h2>
     <div class="grid">
       <label class="f">Tipus<select id="p-tipus"><option value="entrega">Entrega</option><option value="recollida">Recollida a proveïdor</option></select></label>
@@ -265,7 +266,7 @@ label.ck input{width:24px;height:24px}
     <div class="acts"><button class="pri" id="p-save">Desar parada</button><button id="p-cancel">Cancel·lar</button></div>
   </div>
 
-  <div class="box">
+  <div class="box edonly">
     <h2>Nova ruta</h2>
     <div class="grid">
       <label class="f">Dia<input type="date" id="n-data"></label>
@@ -277,7 +278,7 @@ label.ck input{width:24px;height:24px}
   </div>
   <div class="box" id="b-rols" hidden>
     <h2>Usuaris i permisos</h2>
-    <p class="hint" style="margin:0 0 10px">Xofer: només la seva ruta. Viver: Viver i Xofer. Comercial: el seu panell comercial (cal posar el nom amb què surt a les rutes). Logística: tot, i és l'únic rol que pot crear rutes i gestionar usuaris.</p>
+    <p class="hint" style="margin:0 0 10px">Xofer: només la seva ruta. Viver: Viver i Xofer. Comercial: el seu panell comercial i Logística només per consultar (cal posar el nom amb què surt a les rutes). Logística: tot, i és l'únic rol que pot crear rutes i gestionar usuaris.</p>
     <h3 style="margin:6px 0">Nou usuari</h3>
     <div class="grid">
       <label class="f">Nom<input id="nu-nom" autocomplete="off"></label>
@@ -367,7 +368,7 @@ const armF={};let db=null,user=null,me=null,rutes=[],parades=[],rutaId=ls.get('r
 let date=ls.get('data')||ymd(new Date());
 
 const TABS={x:['#xofer','#t-x','#v-x'],v:['#viver','#t-v','#v-v'],c:['#comercial','#t-c','#v-c'],o:['#logistica','#t-o','#v-o']};
-const ROLES={xofer:['x'],viver:['v','x'],comercial:['c'],oficina:['x','v','c','o']};
+const ROLES={xofer:['x'],viver:['v','x'],comercial:['c','o'],oficina:['x','v','c','o']};
 const ROLN={xofer:'Xofer',viver:'Viver',comercial:'Comercial',oficina:'Logística'};
 let allowed=null,isEd=false,myCom='',seenAt='',seenLoaded=false;
 function view(){const k=({'#logistica':'o','#oficina':'o','#viver':'v','#comercial':'c'})[location.hash]||'x';
@@ -375,7 +376,7 @@ function view(){const k=({'#logistica':'o','#oficina':'o','#viver':'v','#comerci
   if(!allowed.includes(k)){location.hash=TABS[allowed[0]][0];return}
   $('#nav').hidden=allowed.length<2;
   for(const t in TABS){$(TABS[t][1]).hidden=!allowed.includes(t);$(TABS[t][2]).hidden=t!==k;$(TABS[t][1]).toggleAttribute('aria-current',t===k)}
-  $('#b-rols').hidden=!isEd}
+  $('#b-rols').hidden=!isEd;document.body.classList.toggle('ro',!isEd);['#r-nom','#r-camio','#r-xofer'].forEach(x=>{const e=$(x);if(e)e.readOnly=!isEd})}
 addEventListener('hashchange',view);view();
 
 $('#f-data').value=date;$('#n-data').value=date;$('#r-dupd').value=date;
@@ -463,7 +464,7 @@ function renderO(ps){
       return `<br><span class="meta">Línies: ${st.ok} ✓ · ${st.pa} parcials · ${st.fa} falten · ${st.pe} pendents</span>${bad.map(([l,x])=>`<br><span class="hasinc">${x.s==='falta'?'Falta':'Parcial ('+esc(x.q||'?')+' de '+esc(l[0])+')'}: ${esc(l[1])}${l[3]?' — per a '+esc(l[3]):''}</span>`).join('')}`})():''}
     ${p.incid?`<br><span class="hasinc">Incidència: ${esc(p.incid)}</span>`:''}
     ${p.tipus!=='recollida'?resAlert(p.nom):''}</div>
-    <div class="bt"><button data-o="up" aria-label="Pujar">↑</button><button data-o="dn" aria-label="Baixar">↓</button><button data-o="ed">Editar</button><button data-o="del" class="del">${del?'Segur?':'Eliminar'}</button></div></li>`}).join(''):'<li><span></span><span class="meta">Encara no hi ha parades. Afegeix-ne amb el botó de sota.</span></li>';
+    <div class="bt edonly"><button data-o="up" aria-label="Pujar">↑</button><button data-o="dn" aria-label="Baixar">↓</button><button data-o="ed">Editar</button><button data-o="del" class="del">${del?'Segur?':'Eliminar'}</button></div></li>`}).join(''):'<li><span></span><span class="meta">Encara no hi ha parades. Afegeix-ne amb el botó de sota.</span></li>';
 }
 async function resolveNames(ps){if(!user)return;const ids=[...new Set(ps.map(p=>p.fetPer).filter(Boolean))].filter(i=>!names[i]);if(!ids.length)return;
   try{const r=await user.profiles(ids);let ch=false;for(const i of ids){const n=r?.[i]?.name||'';if(n){names[i]=n;ch=true}}if(ch)render()}catch(e){}}
