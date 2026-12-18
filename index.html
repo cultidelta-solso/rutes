@@ -9,7 +9,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f4f6f2,#0f1712);--card:light-dark(#fff,#18231c);--ink:light-dark(#14201a,#e8efe9);--mute:light-dark(#5d6b62,#9fb0a5);--line:light-dark(#d9e0da,#2b3a31);--g:#1f5c3c;--g2:light-dark(#e3efe6,#1c3326);--o:#c2621d;--o2:light-dark(#fbeadb,#3a2615);--red:light-dark(#b42318,#ff8a7f);--redbg:light-dark(#fde4e1,#3b1b18);--yel:light-dark(#fbefc4,#3a3215)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -34,8 +34,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 </style>
 <div id="login" hidden>
   <form id="lf" novalidate>
-    <h1>Rutes del dia</h1>
-    <p class="hint" style="margin:0">Cultidelta · entra amb el teu usuari</p>
+    <div class="lhead"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#fff"/><path d="M11 22h26v20H11z" fill="#1f5c3c"/><path d="M37 27h9l6 7v8H37z" fill="#1f5c3c"/><path d="M40 29.5h5l3.6 4.3H40z" fill="#fff"/><circle cx="20" cy="44" r="5" fill="#1f5c3c"/><circle cx="20" cy="44" r="2.2" fill="#fff"/><circle cx="45" cy="44" r="5" fill="#1f5c3c"/><circle cx="45" cy="44" r="2.2" fill="#fff"/><path d="M17 37c0-7 5-11 13-11-1 8-5 11-13 11z" fill="#e8833a"/></svg><div><h1>Rutes del dia</h1><p class="hint" style="margin:0">Cultidelta · entra amb el teu usuari</p></div></div>
     <label class="f">Correu electrònic<input id="l-email" type="email" autocomplete="username" required></label>
     <label class="f">Contrasenya<input id="l-pass" type="password" autocomplete="current-password" required></label>
     <p class="err" id="l-err" role="alert"></p>
@@ -57,13 +56,13 @@ main{max-width:900px;margin:0 auto;padding:16px max(16px,3vw) 60px}
 .msg{padding:28px 18px;text-align:center;color:var(--mute);background:var(--card);border:1px dashed var(--line);border-radius:12px}
 </style>
 <header class="top">
-  <h1>Rutes del dia</h1>
-  <div class="sub"><span id="who">Cultidelta · repartiment i recollides</span> · <span id="me-name"></span> <button id="logout" class="link" style="color:#fff;min-height:32px">Sortir</button></div>
+  <div class="bar1"><div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#fff"/><path d="M11 22h26v20H11z" fill="#1f5c3c"/><path d="M37 27h9l6 7v8H37z" fill="#1f5c3c"/><path d="M40 29.5h5l3.6 4.3H40z" fill="#fff"/><circle cx="20" cy="44" r="5" fill="#1f5c3c"/><circle cx="20" cy="44" r="2.2" fill="#fff"/><circle cx="45" cy="44" r="5" fill="#1f5c3c"/><circle cx="45" cy="44" r="2.2" fill="#fff"/><path d="M17 37c0-7 5-11 13-11-1 8-5 11-13 11z" fill="#e8833a"/></svg><div><h1>Rutes del dia</h1><div class="sub" id="who">Cultidelta · repartiment i recollides</div></div></div>
+  <div class="usr"><span class="avatar" aria-hidden="true"></span><span id="me-name"></span><button id="logout" class="link">Sortir</button></div></div>
   <div class="ctl">
     <input type="date" id="f-data" aria-label="Dia">
     <select id="f-ruta" aria-label="Ruta"></select>
   </div>
-  <nav class="tabs" id="nav" hidden><a href="#xofer" id="t-x">Xofer</a><a href="#viver" id="t-v">Viver</a><a href="#comercial" id="t-c">Comercial</a><a href="#logistica" id="t-o">Logística</a></nav>
+  <nav class="tabs" id="nav" hidden><a href="#xofer" id="t-x"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h11v9H2zM13 10h4l3.5 3.5V16H13z"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg><span>Xofer</span></a><a href="#viver" id="t-v"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-8M12 13c0-5 3.5-8 8-8 0 5-3.5 8-8 8zM12 15c0-4-2.8-6.5-7-6.5 0 4 2.8 6.5 7 6.5z"/></svg><span>Viver</span></a><a href="#comercial" id="t-c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v11H3zM8 8V5h8v3M3 13h18"/></svg><span>Comercial</span></a><a href="#logistica" id="t-o"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v17H6zM9 2.5h6v3H9zM9 10h6M9 14h6M9 18h4"/></svg><span>Logística</span></a></nav>
 </header>
 
 <main>
@@ -149,6 +148,7 @@ label.f{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mute)}
 .ol .rec .n{background:var(--o)}.ol .fet .n{background:var(--mute)}
 .ol .bt{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
 .ol .bt button{min-width:44px;padding:6px 10px}
+.ol details.dl{margin-top:6px}.ol details.dl table{font-size:13px}
 .del{color:var(--red)}
 .hint{font-size:14px;color:var(--mute);margin:6px 0 0}
 .warn{margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--yel);font-size:15px}
@@ -177,6 +177,7 @@ label.f{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mute)}
 .resv{display:inline-block;margin-top:4px;padding:4px 8px;border-radius:6px;background:var(--o2);font-size:14px;font-weight:600}
 </style>
 <section id="v-v" hidden>
+<div class="cols">
   <div class="box">
     <div class="vh"><h2>Recepció al viver</h2><span class="meta" id="rc-cnt"></span></div>
     <p class="hint" style="margin:0 0 6px">Planta de les recollides del dia seleccionat que es descarrega al viver, agrupada per client. Marca-la com a rebuda i apunta on la deixes (carril o carro de la zona de reserva).</p>
@@ -188,6 +189,7 @@ label.f{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mute)}
     <input id="rs-q" type="search" placeholder="Busca client, espècie, comercial o ubicació" aria-label="Cerca a la reserva">
     <div id="rs-list"></div>
   </div>
+</div>
 </section>
 <style>
 .it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:10px 8px;border-bottom:1px solid var(--line)}
@@ -206,13 +208,17 @@ label.ck input{width:24px;height:24px}
     <div class="grid">
       <label class="f" id="l-com">Comercial<select id="c-com"></select></label>
       <label class="f">Faltes des del dia<input type="date" id="c-des"></label>
+      <label class="f desk-grid">Cerca<input id="c-q" type="search" placeholder="Proveïdor, client, espècie…" autocomplete="off"></label>
       <label class="ck"><input type="checkbox" id="c-gest"> Mostra també els gestionats</label>
     </div>
   </div>
   <div class="sum" id="c-sum"></div>
-  <div class="box"><h2>Planta que falta o ha arribat incompleta</h2><p class="hint" style="margin:0 0 6px">Faltes i parcials a la recollida, planta que no ha arribat al viver, línies sense estoc i incidències. Marca "Gestionat" quan ho hagis resolt amb el proveïdor o el client.</p><div id="c-falta"></div></div>
-  <div class="box"><h2>Comprada, pendent d'arribar al viver</h2><p class="hint" style="margin:0 0 6px">Recollides cap al viver que encara no s'han rebut, de qualsevol dia.</p><div id="c-pend"></div></div>
+  <div class="cols cols-c"><div class="col">
+  <div class="box"><h2>Planta que falta o ha arribat incompleta</h2><p class="hint" style="margin:0 0 6px">Faltes i parcials a la recollida, planta que no ha arribat al viver, línies sense estoc i incidències. Marca "Gestionat" quan ho hagis resolt amb el proveïdor o el client.</p><div id="c-falta" class="mob-only"></div><div id="c-falta-t" class="desk-only"></div></div>
+  </div><div class="col">
+  <div class="box"><h2>Comprada, pendent d'arribar al viver</h2><p class="hint" style="margin:0 0 6px">Recollides cap al viver que encara no s'han rebut, de qualsevol dia.</p><div id="c-pend" class="mob-only"></div><div id="c-pend-t" class="desk-only"></div></div>
   <div class="box"><h2>En reserva per als seus clients</h2><div id="c-res"></div></div>
+  </div></div>
 </section>
 <section id="v-o" hidden>
   <div class="box edonly" id="b-imp">
@@ -232,7 +238,8 @@ label.ck input{width:24px;height:24px}
     </div>
   </div>
   <div class="sum" id="sum"></div>
-
+  <div class="box desk-only" id="b-otab"><div class="vh"><h2>Resum de parades</h2><span class="meta">Clica una fila per veure'n el detall</span></div><div class="tw" id="otab"></div></div>
+  <div class="cols cols-o"><div class="col">
   <div class="box" id="b-ruta">
     <h2 id="r-tit">Ruta seleccionada</h2>
     <div class="grid">
@@ -266,6 +273,7 @@ label.ck input{width:24px;height:24px}
     <div class="acts"><button class="pri" id="p-save">Desar parada</button><button id="p-cancel">Cancel·lar</button></div>
   </div>
 
+  </div><div class="col">
   <div class="box edonly">
     <h2>Nova ruta</h2>
     <div class="grid">
@@ -300,9 +308,126 @@ label.ck input{width:24px;height:24px}
     </div>
     <div class="acts"><button class="pri" id="x-ok">Exportar</button></div>
   </div>
+  </div></div>
   <p class="hint" id="o-msg" role="status"></p>
 </section>
 </main>
+<style id="theme">
+:root{--bg:light-dark(#eef2ec,#0d1410);--card:light-dark(#ffffff,#16211a);--ink:light-dark(#13201a,#e6eee8);--mute:light-dark(#5b6b61,#9db0a4);--line:light-dark(#dfe6e0,#26362c);--g:#1f5c3c;--g-d:#174a30;--g2:light-dark(#e2f0e6,#173323);--o:#d46f22;--o2:light-dark(#fdeedf,#3a2614);--sh:0 1px 2px rgba(10,30,20,.06),0 8px 24px rgba(10,30,20,.07)}
+body{font-size:16px;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.top h1{font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif;letter-spacing:.1px}
+button{border-radius:12px;transition:background .15s,transform .1s}
+button:active{transform:scale(.98)}
+input,select,textarea{border-radius:12px;background:var(--card);min-height:46px}
+input:focus,select:focus,textarea:focus{border-color:var(--g);outline:3px solid color-mix(in srgb,var(--g) 25%,transparent);outline-offset:0}
+.pri{background:var(--g);color:#fff;border-color:var(--g)}.pri:hover{background:var(--g-d)}
+.link{min-height:36px}
+/* capçalera */
+.top{background:linear-gradient(180deg,#1f5c3c,#1a5034);padding:10px max(14px,3vw) 0;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.bar1{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:1200px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{width:40px;height:40px;flex:none;border-radius:11px}
+.top h1{font-size:clamp(22px,4.5vw,30px);margin:0}
+.top .sub{font-size:13px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.usr{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
+.usr .avatar{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.18) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23fff'%3E%3Ccircle cx='12' cy='9' r='4'/%3E%3Cpath d='M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z'/%3E%3C/svg%3E") center/62% no-repeat}
+.usr #logout{color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:4px 12px;text-decoration:none;font-weight:600;min-height:32px}
+.ctl{max-width:1200px;margin:10px auto 0;display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:8px}
+.ctl input,.ctl select{border:0;font-weight:600;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.tabs{max-width:1200px;margin:10px auto 0;gap:6px}
+.tabs a{display:flex;align-items:center;justify-content:center;gap:8px;max-width:none;padding:10px 14px;border-radius:12px 12px 0 0;font-size:15px;position:relative}
+.tabs svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
+.tabs a[aria-current]{background:var(--bg)}
+.badge{position:absolute;top:4px;right:calc(50% - 28px);margin:0}
+main{max-width:1200px;padding:16px max(14px,3vw) 40px}
+/* blocs */
+.box{border:0;border-radius:18px;box-shadow:var(--sh);padding:18px}
+.box h2{font-size:21px}
+.sum{gap:10px}
+.sum div{border:0;border-radius:16px;box-shadow:var(--sh);padding:14px 16px}
+.sum b{font-size:32px;color:var(--g);font-family:"Barlow Semi Condensed",Barlow,sans-serif}
+.msg{border:0;background:var(--card);border-radius:16px;box-shadow:var(--sh);padding:34px 18px;font-size:16px}
+.cols{display:grid;gap:16px;align-items:start}
+.cols>.col,.cols>.box{min-width:0}
+.cols .box{margin-bottom:16px}
+@media(min-width:1000px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cols-o{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}.cols>.box{margin-bottom:0}}
+/* xofer */
+.prog{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0 10px;margin:0 0 6px}
+.bar{height:14px;border-radius:8px;background:var(--line)}
+.bar i{background:linear-gradient(90deg,#2e7d52,#1f5c3c);border-radius:8px}
+#xlist{display:grid;gap:14px}
+@media(min-width:900px){#xlist{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+.stop{border:0;border-left:0;border-radius:20px;box-shadow:var(--sh);padding:0;overflow:hidden;margin:0}
+.stop>*:not(header){margin-left:16px;margin-right:16px}
+.stop>:last-child{margin-bottom:16px}
+.stop header{background:var(--g2);padding:14px 16px;margin:0 0 4px;align-items:center}
+.stop.recollida header{background:var(--o2)}
+.stop.done header{background:var(--line)}
+.stop h3{font-size:22px;font-family:"Barlow Semi Condensed",Barlow,sans-serif}
+.kind{display:inline-block;font-size:12px;text-transform:none;letter-spacing:.2px;background:var(--card);border-radius:999px;padding:2px 10px;margin-bottom:4px}
+.n{box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.row{background:light-dark(#f6f8f5,#1b2820);border-radius:12px;padding:8px 12px}
+.row a{margin-left:auto;background:var(--g);color:#fff;text-decoration:none;border-radius:999px;padding:6px 14px;font-size:14px}
+.recollida .row a{background:var(--o)}
+.big{border-radius:14px;min-height:60px;font-size:19px;box-shadow:0 4px 14px color-mix(in srgb,var(--g) 35%,transparent)}
+.recollida .big{box-shadow:0 4px 14px color-mix(in srgb,var(--o) 35%,transparent)}
+.ok{border-radius:14px}
+.cl li{border-radius:12px;padding:10px 8px}
+.cl .b3 button{min-width:52px;min-height:48px;font-size:18px}
+details summary{color:var(--g);padding:6px 0}
+table{border-radius:12px;overflow:hidden}
+tbody tr:nth-child(even){background:light-dark(#f7f9f6,#1a2620)}
+.tag{border-radius:999px;padding:2px 9px}
+/* llistes */
+.ol li{gap:12px}
+.rl li,.it{border-radius:12px}
+.it{background:light-dark(#fafbf9,#18241d);border:0;margin-bottom:8px}
+#c-alert{border-radius:16px;box-shadow:var(--sh)}
+/* login */
+#login{background:radial-gradient(1200px 600px at 10% 0%,#2e7d52 0,transparent 60%),radial-gradient(900px 500px at 100% 100%,#174a30 0,transparent 60%),#1f5c3c}
+#login form{border-radius:22px;box-shadow:0 20px 60px rgba(0,0,0,.3);padding:28px}
+.lhead{display:flex;gap:12px;align-items:center}.lhead .logo{width:52px;height:52px;box-shadow:inset 0 0 0 2px var(--g2)}
+/* mòbil: navegació inferior */
+@media(max-width:759px){
+  .top{padding-bottom:12px}
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0;background:var(--card);box-shadow:0 -4px 18px rgba(0,0,0,.12);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));gap:2px}
+  .tabs a{flex:1;flex-direction:column;gap:2px;font-size:12px;color:var(--mute);opacity:1;border-radius:12px;padding:6px 2px;min-height:54px}
+  .tabs a[aria-current]{background:var(--g2);color:var(--g)}
+  .badge{top:2px;right:calc(50% - 24px)}
+  main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  .usr #me-name{display:none}
+  .box{padding:16px;border-radius:16px}
+  .sum{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sum b{font-size:28px}
+}
+.stop .big,.stop .ok,.stop .inc,.stop .cl,.stop .cltop,.stop .chk,.stop details,.stop .row,.stop .nota,.stop .warnx{width:auto}
+.stop button.big{display:block;width:calc(100% - 32px)}
+.row a,.recollida .row a{color:#fff!important}
+.box .msg{box-shadow:none;background:light-dark(#f5f7f4,#1a2620)}
+input[type=file]{padding:8px;min-height:52px}
+input[type=file]::file-selector-button{font:inherit;font-weight:600;border:0;border-radius:10px;background:var(--g);color:#fff;padding:8px 14px;margin-right:10px;cursor:pointer}
+#c-alert .acts a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;background:var(--red);color:#fff;text-decoration:none;font-weight:600}
+.desk-only,.desk-grid{display:none}
+table.dt{width:100%;font-size:14px;border-collapse:separate;border-spacing:0}
+table.dt th{position:sticky;top:0;background:var(--card);border-bottom:2px solid var(--line);padding:0;white-space:nowrap}
+table.dt th button.ths{all:unset;cursor:pointer;display:block;padding:8px 8px;font-size:13px;font-weight:700;color:var(--mute)}
+table.dt th button.ths:focus-visible{outline:3px solid var(--o)}
+table.dt td{padding:8px;vertical-align:middle;border-bottom:1px solid var(--line)}
+table.dt tbody tr:hover{background:var(--g2)}
+#otab tbody tr{cursor:pointer}
+table.dt tr.gest{opacity:.55}
+table.dt td button{min-height:36px;padding:4px 10px;font-size:14px}
+table.dt td button[aria-pressed=true]{background:var(--g);color:#fff;border-color:var(--g)}
+.tag.rc{background:var(--o2);color:var(--o)}.tag.en{background:var(--g2);color:var(--g)}
+.ol li.flash{background:var(--yel);transition:background .3s}
+@media(min-width:1000px){.desk-only{display:block}.desk-only[hidden]{display:none!important}.desk-grid{display:grid}.mob-only{display:none!important}
+  .cols-c{grid-template-columns:minmax(0,1fr)}.cols-c>.col:last-child{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;align-items:start}.cols-c>.col:last-child>.box{margin-bottom:0}
+  #v-c>.box:first-child .grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1000px){.ol li{align-items:start}.ol li>.n{margin-top:4px}}
+@media(min-width:1400px){main,.bar1,.ctl,.tabs{max-width:1560px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -420,6 +545,13 @@ function fillRuta(){const r=rutaSel();$('#b-ruta').hidden=!r;if(!r)return;
   $('#who').textContent='Cultidelta · '+(r.camio?'camió '+r.camio:'')+(r.xofer?' · '+r.xofer:'')}
 
 function stTag(v){v=String(v||'').trim().toUpperCase();return v?`<span class="st st-${esc(v[0])}">${esc(v)}</span>`:''}
+const openO=new Set();
+function linesO(p){const L=p.linies||[];if(!L.length)return'';const rec=p.tipus==='recollida',c=(COLS[p.tipus]||COLS.entrega).slice();
+  if(rec)c.push('Recollida','Viver');
+  const rs=i=>{const x=(p.rec||[])[i];return !x?'':x.s==='ok'?'<span class="tag ok">Recollit</span>':x.s==='parcial'?`<span class="tag pa">Parcial ${esc(x.q||'?')}</span>`:'<span class="tag fa">Falta</span>'};
+  const vs=i=>{const x=(p.recep||[])[i];return !x?'':x.s==='rebut'?`<span class="tag ok">Rebut${x.ubi?' · '+esc(x.ubi):''}</span>`:'<span class="tag fa">No arribat</span>'};
+  return `<details class="dl" data-d="${esc(p.id)}"${openO.has(p.id)?' open':''}><summary>${L.length} línie${L.length>1?'s':''}</summary><div class="tw"><table class="stack"><thead><tr>${c.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${
+    L.map((r,i)=>`<tr>${(COLS[p.tipus]||COLS.entrega).map((h,j)=>`<td data-l="${esc(h)}">${h==='Estat'?stTag(r[j]):esc(r[j])}</td>`).join('')}${rec?`<td data-l="Recollida">${rs(i)}</td><td data-l="Viver">${vs(i)}</td>`:''}</tr>`).join('')}</tbody></table></div></details>`}
 function linesTable(p){const c=COLS[p.tipus]||COLS.entrega,L=p.linies||[];if(!L.length)return'';
   return `<details${p.fet?'':' open'}><summary>${L.length} línie${L.length>1?'s':''}</summary><div class="tw"><table class="stack"><thead><tr>${c.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${
   L.map(r=>`<tr>${c.map((h,i)=>`<td data-l="${esc(h)}">${h==='Estat'?stTag(r[i]):esc(r[i])}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`}
@@ -460,10 +592,16 @@ function render(){
   }
   const d=ps.filter(p=>p.fet).length;$('#prog').hidden=!ps.length;
   $('#bar').style.width=(ps.length?d/ps.length*100:0)+'%';$('#progt').textContent=d+' / '+ps.length+' parades';
-  renderO(ps);resolveNames(ps);
+  renderO(ps);try{renderDeskO(ps)}catch(e){console.error(e)}resolveNames(ps);
 }
 function resAlert(nom){let r=[];try{r=resFor(nom)}catch(e){}if(!r.length)return'';const ub=[...new Set(r.map(x=>x.rp.ubi).filter(Boolean))];
   return `<br><span class="resv">Planta en reserva per a aquest client: ${r.length} línies${ub.length?' · '+esc(ub.join(', ')):''}</span>`}
+function renderDeskO(ps){if(!$('#otab'))return;$('#b-otab').hidden=!ps.length;if(!ps.length){$('#otab').innerHTML='';return}
+  const st=p=>p.fet?`<span class="tag ok">${p.tipus==='recollida'?'Recollit':'Entregat'} ${esc(hhmm(p.fetAt))}</span>`:'<span class="tag">Pendent</span>';
+  const det=p=>{if(p.tipus!=='recollida'){const f=(p.linies||[]).filter(l=>/^F/i.test(l[5]||'')).length,sb=(p.linies||[]).filter(l=>/^S/i.test(l[5]||'')).length;return [f&&`<span class="tag fa">${f} sense estoc</span>`,sb&&`<span class="tag pa">${sb} substitució</span>`].filter(Boolean).join(' ')}
+    const k=recSt(p),rp=(p.recep||[]).filter(x=>x&&x.s==='rebut').length,rf=(p.recep||[]).filter(x=>x&&x.s==='falta').length;
+    return [k.ok&&`<span class="tag ok">${k.ok} ✓</span>`,k.pa&&`<span class="tag pa">${k.pa} parcial</span>`,k.fa&&`<span class="tag fa">${k.fa} falta</span>`,k.pe&&`<span class="tag">${k.pe} pendent</span>`,(rp||rf)&&`<span class="tag ${rf?'fa':'ok'}">Viver ${rp}/${k.n}</span>`].filter(Boolean).join(' ')};
+  $('#otab').innerHTML=`<table class="dt"><thead><tr><th>#</th><th>Tipus</th><th>Client / proveïdor</th><th>Doc.</th><th>Comercial</th><th>Línies</th><th>Estat</th><th>Detall</th><th>Incidència</th></tr></thead><tbody>${ps.map((p,i)=>`<tr data-id="${esc(p.id)}" class="${p.tipus==='recollida'?'trr':''}"><td><b>${i+1}</b></td><td>${p.tipus==='recollida'?'<span class="tag rc">Recollida</span>':'<span class="tag en">Entrega</span>'}</td><td><b>${esc(p.nom)}</b>${p.horari?`<br><span class="meta">${esc(p.horari)}</span>`:''}</td><td>${esc(p.albara||'')}</td><td>${esc(p.comercial||[...new Set((p.linies||[]).map(l=>p.tipus==='recollida'?comOf(l):'').filter(Boolean))].join(', '))}</td><td>${(p.linies||[]).length}</td><td>${st(p)}</td><td>${det(p)}</td><td>${p.incid?`<span class="hasinc">${esc(p.incid)}</span>`:''}</td></tr>`).join('')}</tbody></table>`}
 function renderO(ps){
   const E=ps.filter(p=>p.tipus!=='recollida'),R=ps.filter(p=>p.tipus==='recollida'),I=ps.filter(p=>p.incid),A=R.filter(p=>p.fet&&!p.albaraOk),LF=R.reduce((n,p)=>n+recSt(p).fa+recSt(p).pa,0);
   $('#sum').innerHTML=[[E.filter(p=>p.fet).length+' / '+E.length,'Entregues fetes'],[R.filter(p=>p.fet).length+' / '+R.length,'Recollides fetes'],[I.length,'Incidències'],[LF,'Línies de recollida que falten o parcials'],[A.length,'Recollides sense albarà revisat']]
@@ -475,7 +613,8 @@ function renderO(ps){
     ${p.tipus==='recollida'&&(p.linies||[]).length?(()=>{const st=recSt(p);const bad=(p.linies||[]).map((l,j)=>[l,(p.rec||[])[j]]).filter(([l,x])=>x&&(x.s==='falta'||x.s==='parcial'));
       return `<br><span class="meta">Línies: ${st.ok} ✓ · ${st.pa} parcials · ${st.fa} falten · ${st.pe} pendents</span>${bad.map(([l,x])=>`<br><span class="hasinc">${x.s==='falta'?'Falta':'Parcial ('+esc(x.q||'?')+' de '+esc(l[0])+')'}: ${esc(l[1])}${l[3]?' — per a '+esc(l[3]):''}</span>`).join('')}`})():''}
     ${p.incid?`<br><span class="hasinc">Incidència: ${esc(p.incid)}</span>`:''}
-    ${p.tipus!=='recollida'?resAlert(p.nom):''}</div>
+    ${p.tipus!=='recollida'?resAlert(p.nom):''}
+    ${linesO(p)}</div>
     <div class="bt edonly"><button data-o="up" aria-label="Pujar">↑</button><button data-o="dn" aria-label="Baixar">↓</button><button data-o="ed">Editar</button><button data-o="del" class="del">${del?'Segur?':'Eliminar'}</button></div></li>`}).join(''):'<li><span></span><span class="meta">Encara no hi ha parades. Afegeix-ne amb el botó de sota.</span></li>';
 }
 async function resolveNames(ps){if(!user)return;const ids=[...new Set(ps.map(p=>p.fetPer).filter(Boolean))].filter(i=>!names[i]);if(!ids.length)return;
@@ -540,6 +679,8 @@ $('#p-save').addEventListener('click',async()=>{if(!db||!rutaId)return;const o={
   try{if(editId)await db.doc('parades/'+editId).update(o);
     else{const id=uid('p_'),max=Math.max(0,...parades.map(p=>p.ordre||0));await db.doc('parades/'+id).set({...o,id,ruta:rutaId,ordre:max+1,fet:false,fetAt:null,fetPer:null,albaraOk:false,incid:''})}
     $('#b-ed').hidden=true;editId=null;$('#o-msg').textContent='Parada desada.'}catch(e){alertMsg('No s\'ha pogut desar la parada.')}});
+$('#v-o').addEventListener('click',e=>{const tr=e.target.closest('#otab tr[data-id]');if(!tr)return;const li=$('#olist li[data-id="'+tr.dataset.id+'"]');if(!li)return;const d=li.querySelector('details.dl');if(d){d.open=true;openO.add(tr.dataset.id)}try{li.scrollIntoView({behavior:'smooth',block:'center'})}catch(x){}li.classList.add('flash');setTimeout(()=>li.classList.remove('flash'),1600)});
+$('#olist').addEventListener('toggle',e=>{const d=e.target.closest&&e.target.closest('details.dl');if(!d)return;if(d.open)openO.add(d.dataset.d);else openO.delete(d.dataset.d)},true);
 $('#olist').addEventListener('click',async e=>{const b=e.target.closest('[data-o]');if(!b||!db)return;const id=b.closest('li').dataset.id,ps=sorted(),i=ps.findIndex(p=>p.id===id),p=ps[i];
   try{
     if(b.dataset.o==='ed')openEd(p);
@@ -830,6 +971,7 @@ $('#v-v').addEventListener('click',e=>{const b=e.target.closest('button[data-v]'
   if(v==='out')setRecep(pid,i,c=>({...c,out:ymd(new Date()),outAt:now,outPer:me||null}))});
 $('#v-v').addEventListener('change',e=>{if(e.target.dataset.v!=='ubi')return;const li=e.target.closest('li');setRecep(li.dataset.p,+li.dataset.i,c=>({...(c||{s:'rebut',at:new Date().toISOString()}),ubi:e.target.value.trim()}))});
 // ---- Panell comercial ----
+const TCI=$('#t-c').querySelector('svg').outerHTML;
 const cap1=t=>t?t[0].toUpperCase()+t.slice(1).toLowerCase():'';
 const coms=x=>String(x||'').split(/[\/,]|\s+i\s+/).map(t=>cap1(t.trim())).filter(t=>t&&t.length<16);
 const lineCom=(p,l)=>p.tipus==='recollida'?(comOf(l)||p.comercial||''):(p.comercial||'');
@@ -863,7 +1005,7 @@ function renderC(){if(!db)return;
   const alertSrc=roCom?cData(myCom).iss.filter(x=>!x.g):open;
   const nous=(allowed||[]).includes('c')&&seenLoaded&&(roCom||$('#c-com').value)?alertSrc.filter(x=>/^(rec|recep)-|^inc$/.test(x.k)).filter(x=>x.at&&x.at>seenAt):[];
   const isNew=new Set(nous.map(x=>x.p.id+'|'+x.k));
-  $('#t-c').innerHTML='Comercial'+(nous.length?`<span class="badge">${nous.length}</span>`:'');
+  $('#t-c').innerHTML=TCI+'<span>Comercial</span>'+(nous.length?`<span class="badge">${nous.length}</span>`:'');
   try{document.title=(nous.length?'('+nous.length+') ':'')+'Rutes del dia'}catch(e){}
   if(nous.length){$('#c-alert').hidden=false;$('#c-alert').innerHTML=`<b>${nous.length} ${nous.length>1?'avisos nous':'avís nou'}</b><ul>${nous.slice(0,6).map(x=>`<li>${esc(x.mot)}${x.l?': '+esc(x.l[0]+' '+x.l[1]):''} — ${esc(x.rec?x.p.nom+(x.l?' → '+x.cli:''):x.cli)}</li>`).join('')}${nous.length>6?`<li>i ${nous.length-6} més…</li>`:''}</ul><div class="acts"><a href="#comercial">Veure-ho al panell</a><button id="c-vist">Vist</button></div>`}
   else $('#c-alert').hidden=true;
@@ -875,9 +1017,26 @@ function renderC(){if(!db)return;
     ${x.l?`<div><span class="q">${esc(x.l[0])}</span> <b>${esc(x.l[1])}</b> ${esc(x.l[2]||'')}</div>`:''}
     <div class="d">${x.rec?'Proveïdor: '+esc(x.p.nom)+(x.l?' → per a '+esc(x.cli):''):'Client: '+esc(x.cli)+(x.prov&&x.prov!=='Propi'?' · origen '+esc(x.prov):'')}${x.com?' · '+esc(x.com):''}${x.g?' · gestionat '+esc(fmtD(String(x.g.at||'').slice(0,10))):''}</div></div>
     ${(!roCom||isCom(x.com,myCom))?`<button data-c="gest" aria-pressed="${!!x.g}">${x.g?'Gestionat ✓':'Gestionat'}</button>`:`<span class="meta">${x.g?'Gestionat ✓':''}</span>`}</div>`}).join(''):'<div class="msg">Res pendent. Cap falta en aquest període.</div>';
+  try{renderDeskC(iss,pend,isNew,roCom)}catch(e){console.error(e)}
   $('#c-pend').innerHTML=pend.length?pend.map(x=>`<div class="it"><div><div><span class="q">${esc(x.l[0])}</span> <b>${esc(x.l[1])}</b> ${esc(x.l[2]||'')}</div><div class="d">${esc(x.st)} · ${esc(x.p.nom)} → per a ${esc(x.cli)}${x.com?' · '+esc(x.com):''}</div></div><span></span></div>`).join(''):'<div class="msg">No hi ha planta comprada pendent d\'arribar.</div>';
   $('#c-res').innerHTML=res.length?groupBy(res,x=>String(x.l[3]).replace(/^\d+\s*·\s*/,'')).map(([cl,xs])=>`<div class="grp"><h3>${esc(cl)} <small>${xs.length} línies</small></h3>${xs.map(x=>`<div class="it"><div><div><span class="q">${esc(x.rc?.s==='parcial'&&x.rc.q?x.rc.q:x.l[0])}</span> <b>${esc(x.l[1])}</b> ${esc(x.l[2]||'')}</div><div class="d">${x.rp.ubi?'<b>'+esc(x.rp.ubi)+'</b> · ':'Sense ubicació · '}rebut ${esc(fmtD(x.d))} (${esc(days(x.rp.at))})</div></div><span></span></div>`).join('')}</div>`).join(''):'<div class="msg">No hi ha planta en reserva.</div>';
 }
+let cSort={k:'d',dir:-1},pSort={k:'d',dir:1};
+const sortBy=(a,S)=>a.slice().sort((x,y)=>{const A=x[S.k],B=y[S.k];const n=Number(A),m=Number(B);const c=(!isNaN(n)&&!isNaN(m)&&A!==''&&B!=='')?n-m:String(A||'').localeCompare(String(B||''),'ca');return c*S.dir});
+const thS=(cols,S,tab)=>`<thead><tr>${cols.map(([k,t])=>`<th><button class="ths" data-tab="${tab}" data-s="${k}">${t}${S.k===k?(S.dir>0?' ▲':' ▼'):''}</button></th>`).join('')}</tr></thead>`;
+function renderDeskC(iss,pend,isNew,roCom){if(!$('#c-falta-t'))return;const q=norm($('#c-q').value.trim());
+  const flt=r=>!q||norm(Object.values(r).filter(v=>typeof v==='string').join(' ')).includes(q);
+  const F=iss.map(x=>({x,d:x.d||'',mot:x.mot,qt:x.l?x.l[0]:'',esp:x.l?x.l[1]:'',fmt:x.l?x.l[2]||'':'',prov:x.rec?x.p.nom:(x.prov&&x.prov!=='Propi'?x.prov:''),cli:x.cli||'',com:x.com||'',g:x.g?'1':''})).filter(flt);
+  const cols=[['d','Data'],['mot','Què passa'],['qt','Qt'],['esp','Espècie'],['fmt','Format'],['prov','Proveïdor'],['cli','Client'],['com','Comercial'],['g','Gestionat']];
+  $('#c-falta-t').innerHTML=F.length?`<div class="tw"><table class="dt">${thS(cols,cSort,'f')}<tbody>${sortBy(F,cSort).map(r=>{const x=r.x;const can=!roCom||isCom(x.com,myCom);
+    return `<tr data-p="${esc(x.p.id)}" data-k="${esc(x.k)}" class="${x.g?'gest':''}"><td>${esc(fmtD(r.d))}</td><td><span class="mot ${esc(x.cls)}">${esc(r.mot)}</span>${isNew.has(x.p.id+'|'+x.k)?'<span class="nou">Nou</span>':''}</td><td><b>${esc(r.qt)}</b></td><td>${esc(r.esp)}</td><td>${esc(r.fmt)}</td><td>${esc(r.prov)}</td><td>${esc(r.cli)}</td><td>${esc(r.com)}</td><td>${can?`<button data-c="gest" aria-pressed="${!!x.g}">${x.g?'Gestionat ✓':'Gestionat'}</button>`:(x.g?'✓':'')}</td></tr>`}).join('')}</tbody></table></div>`
+    :`<div class="msg">${q?'Cap resultat amb aquesta cerca.':'Res pendent. Cap falta en aquest període.'}</div>`;
+  const P=pend.map(x=>({d:x.d||'',qt:x.l[0],esp:x.l[1],fmt:x.l[2]||'',prov:x.p.nom,cli:x.cli||'',com:x.com||'',st:x.st})).filter(flt);
+  const pc=[['d','Data'],['qt','Qt'],['esp','Espècie'],['fmt','Format'],['prov','Proveïdor'],['cli','Per a'],['com','Comercial'],['st','Estat']];
+  $('#c-pend-t').innerHTML=P.length?`<div class="tw"><table class="dt">${thS(pc,pSort,'p')}<tbody>${sortBy(P,pSort).map(r=>`<tr><td>${esc(fmtD(r.d))}</td><td><b>${esc(r.qt)}</b></td><td>${esc(r.esp)}</td><td>${esc(r.fmt)}</td><td>${esc(r.prov)}</td><td>${esc(r.cli)}</td><td>${esc(r.com)}</td><td>${esc(r.st)}</td></tr>`).join('')}</tbody></table></div>`
+    :`<div class="msg">${q?'Cap resultat amb aquesta cerca.':'No hi ha planta comprada pendent d\'arribar.'}</div>`}
+$('#c-q').addEventListener('input',()=>renderC());
+$('#v-c').addEventListener('click',e=>{const b=e.target.closest('button.ths');if(!b)return;const S=b.dataset.tab==='f'?cSort:pSort;if(S.k===b.dataset.s)S.dir*=-1;else{S.k=b.dataset.s;S.dir=1}renderC()});
 $('#c-com').addEventListener('change',e=>{e.target.dataset.t='1';ls.set('com',e.target.value);renderC()});
 async function loadSeen(){try{seenAt=ls.get('seen')||''}catch(e){}
   if(me){try{const ref=db.doc('data/users/'+me+'/prefs');const h=sn=>{const v=sn.exists?sn.data().seenAt:'';if(v&&v>seenAt){seenAt=v;ls.set('seen',v)}seenLoaded=true;renderC()};
@@ -887,7 +1046,7 @@ $('#c-alert').addEventListener('click',async e=>{if(e.target.id!=='c-vist')retur
   if(me&&db){try{await db.doc('data/users/'+me+'/prefs').set({seenAt})}catch(err){}}});
 $('#c-des').addEventListener('change',e=>{ls.set('cdes',e.target.value);renderC()});
 $('#c-gest').addEventListener('change',renderC);
-$('#c-falta').addEventListener('click',async e=>{const b=e.target.closest('[data-c="gest"]');if(!b||!db)return;if(myCom&&!isEd&&!isCom(cData().iss.find(x=>x.p.id===b.closest('.it').dataset.p&&x.k===b.closest('.it').dataset.k)?.com||'',myCom))return;const it=b.closest('.it'),p=allPar.find(x=>x.id===it.dataset.p),k=it.dataset.k;if(!p)return;
+$('#v-c').addEventListener('click',async e=>{const b=e.target.closest('[data-c="gest"]');if(!b||!db)return;if(myCom&&!isEd&&!isCom(cData().iss.find(x=>x.p.id===b.closest('[data-k]').dataset.p&&x.k===b.closest('[data-k]').dataset.k)?.com||'',myCom))return;const it=b.closest('[data-k]'),p=allPar.find(x=>x.id===it.dataset.p),k=it.dataset.k;if(!p)return;
   const G={...(p.gest||{})};if(G[k])delete G[k];else G[k]={at:new Date().toISOString(),per:me||null};b.disabled=true;
   try{await db.doc('parades/'+p.id).update({gest:G})}catch(err){b.disabled=false;alertMsg('No s\'ha pogut desar.')}});
 function subAll(){
