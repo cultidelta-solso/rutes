@@ -237,6 +237,11 @@ label.ck input{width:24px;height:24px}
   <div id="cp-list"></div>
 </section>
 <section id="v-o" hidden>
+  <div class="box edonly" id="b-xa">
+    <h2>Xofer de cada ruta</h2>
+    <p class="hint" style="margin:0 0 10px">Rutes d'avui en endavant. Tria el xofer al desplegable i prem <b>Desar</b>. Cada xofer només veurà les rutes que té assignades.</p>
+    <div id="xa-list"></div>
+  </div>
   <div class="box edonly" id="b-imp">
     <h2>Importar ruta (Word o PDF de MicGestió)</h2>
     <p class="hint" style="margin:0 0 10px">Puja el .docx de l'ordre del dia o el PDF de la hoja de ruta de MicGestió. L'app en treu les parades en el mateix ordre i les línies; revisa-ho abans de crear la ruta.</p>
@@ -475,6 +480,7 @@ table.dt td button[aria-pressed=true]{background:var(--g);color:#fff;border-colo
 .cpc td[data-l=Comercial]{order:6;color:var(--mute);font-size:14px}
 .cpc td[data-l=Xofer]{order:8}.cpc td[data-l=Viver]{order:9}.cpc td[data-l="Albarà físic"]{order:10;margin-left:auto}
 .cpf .f,.cpf .cpn{flex-basis:100%}.cpw{margin-left:0}}
+.xat select{min-width:180px}.xab{display:flex;gap:10px;align-items:center}.xas{font-size:14px;font-weight:600;color:var(--g);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
@@ -609,7 +615,7 @@ function xoOpts(sel,curId,curName){if(!sel)return;const o=['<option value="">Sen
   sel.innerHTML=o.join('');sel.value=curId||(curName?'?':'');sel.dataset.leg=curName||''}
 function readXo(sel){const v=sel.value;if(!v)return{xoferId:'',xofer:''};if(v==='?')return{xoferId:'',xofer:sel.dataset.leg||''};
   const x=xofers.find(x=>x.id===v);return{xoferId:v,xofer:x?x.nom:(sel.selectedOptions[0]?.text||'')}}
-function refillXo(){const r=rutaSel();if(r)fillRuta();[['#n-xofer'],['#i-xofer']].forEach(([id])=>{const e=$(id);if(!e)return;const v=e.value;xoOpts(e,v&&v!=='?'?v:'',v==='?'?e.dataset.leg:'')})}
+function refillXo(){try{renderXA()}catch(e){}const r=rutaSel();if(r)fillRuta();[['#n-xofer'],['#i-xofer']].forEach(([id])=>{const e=$(id);if(!e)return;const v=e.value;xoOpts(e,v&&v!=='?'?v:'',v==='?'?e.dataset.leg:'')})}
 function stTag(v){v=String(v||'').trim().toUpperCase();return v?`<span class="st st-${esc(v[0])}">${esc(v)}</span>`:''}
 const openO=new Set();
 function linesO(p){const L=p.linies||[];if(!L.length)return'';const rec=p.tipus==='recollida',c=(COLS[p.tipus]||COLS.entrega).slice();
@@ -1214,11 +1220,30 @@ $('#cp-xls').addEventListener('click',async e=>{const b=e.target;b.disabled=true
     XLSX.writeFile(wb,'Compres_'+($('#cp-des').value||'')+'_'+($('#cp-fins').value||'')+'.xlsx')}
   catch(err){console.error(err);alertMsg('No s\'ha pogut exportar.')}
   b.disabled=false;b.textContent='Exportar a Excel'});
+// ---- Assignació de xofers ----
+const xaDirty={};let xaPend=false;
+function renderXA(){const box=$('#xa-list');if(!box||!isEd)return;const a=document.activeElement;if(a&&a.tagName==='SELECT'&&box.contains(a)){xaPend=true;return}
+  const td=ymd(new Date()),R=Object.values(allRut).filter(r=>(r.data||'')>=td).sort((x,y)=>String(x.data).localeCompare(String(y.data))||String(x.nom).localeCompare(String(y.nom))).slice(0,40);
+  if(!R.length){box.innerHTML='<div class="msg">No hi ha rutes creades d\'avui en endavant.</div>';return}
+  const th=t=>`<th><span class="thl">${t}</span></th>`;
+  box.innerHTML=`<div class="tw"><table class="dt stack xat"><thead><tr>${['Dia','Ruta','Camió','Xofer',''].map(th).join('')}</tr></thead><tbody>${R.map(r=>{const dj=r.id in xaDirty;
+    return `<tr data-r="${esc(r.id)}"><td data-l="Dia">${esc(cap1(diaSet(r.data)))}</td><td data-l="Ruta"><b>${esc(r.nom||'Ruta')}</b></td><td data-l="Camió">${esc(r.camio||'')}</td>
+      <td data-l="Xofer"><select data-xa aria-label="Xofer de ${esc(r.nom||'la ruta')}"></select></td>
+      <td><div class="xab"><button data-xa-save class="${dj?'pri':''}"${dj?'':' disabled'}>Desar</button><span class="xas">${dj?'<span class="hasinc">Sense desar</span>':r.xoferId?'✓ Assignada':r.xofer?'<span class="hasinc">Sense usuari</span>':'<span class="hasinc">Sense xofer</span>'}</span></div></td></tr>`}).join('')}</tbody></table></div>`;
+  box.querySelectorAll('tr[data-r]').forEach(tr=>{const r=allRut[tr.dataset.r],sel=tr.querySelector('select');xoOpts(sel,r.xoferId,r.xofer);if(tr.dataset.r in xaDirty)sel.value=xaDirty[tr.dataset.r]})}
+$('#xa-list').addEventListener('change',e=>{const sel=e.target.closest('select[data-xa]');if(!sel)return;const tr=sel.closest('tr'),id=tr.dataset.r,r=allRut[id];
+  const orig=r?.xoferId||(r?.xofer?'?':'');if(sel.value===orig)delete xaDirty[id];else xaDirty[id]=sel.value;
+  const b=tr.querySelector('[data-xa-save]'),dj=id in xaDirty;b.disabled=!dj;b.classList.toggle('pri',dj);tr.querySelector('.xas').innerHTML=dj?'<span class="hasinc">Sense desar</span>':''});
+$('#xa-list').addEventListener('focusout',()=>setTimeout(()=>{if(xaPend&&!$('#xa-list').contains(document.activeElement)){xaPend=false;renderXA()}},50));
+$('#xa-list').addEventListener('click',async e=>{const b=e.target.closest('[data-xa-save]');if(!b||!db)return;const tr=b.closest('tr'),id=tr.dataset.r,sel=tr.querySelector('select');
+  b.disabled=true;b.textContent='Desant…';const v=readXo(sel),prev=xaDirty[id];delete xaDirty[id];
+  try{await db.doc('rutes/'+id).update(v);renderXA();if(id===rutaId)setTimeout(fillRuta,0)}
+  catch(err){xaDirty[id]=prev;renderXA();alertMsg('No s\'ha pogut desar el xofer.')}});
 function subAll(){
   uAR&&uAR();uRT&&uRT();
   const hp=s=>{allPar=s.docs.map(d=>({...d.data(),id:d.id}));allRec=allPar.filter(p=>p.tipus==='recollida');renderV();render()};
   try{uAR=db.collection('parades').onSnapshot(hp,e=>{})}catch(e){uAR=db.collection('parades').where('ruta','>=','').onSnapshot(hp,()=>{})}
-  const rq=db.collection('rutes');const h=s=>{allRut={};s.docs.forEach(d=>{allRut[d.id]={...d.data(),id:d.id}});renderV()};
+  const rq=db.collection('rutes');const h=s=>{allRut={};s.docs.forEach(d=>{allRut[d.id]={...d.data(),id:d.id}});renderV();try{renderXA()}catch(e){}};
   try{uRT=rq.onSnapshot(h,e=>{})}catch(e){uRT=rq.where('data','>=','0').onSnapshot(h,()=>{})}
 }
 
