@@ -626,7 +626,7 @@ function showRutes(force){rutes=onlyMine()?rutesAll.filter(mine):rutesAll.slice(
 function subP(){
   uP&&uP();parades=[];
   if(!rutaId){render();return}
-  uP=db.collection('parades').where('ruta','==',rutaId).onSnapshot(s=>{parades=s.docs.map(d=>({...d.data(),id:d.id,...(armF[d.id]?{armF:1}:{})}));render()},e=>render());
+  uP=db.collection('parades').where('ruta','==',rutaId).onSnapshot(s=>{parades=s.docs.map(d=>cleanStop({...d.data(),id:d.id,...(armF[d.id]?{armF:1}:{})}));render()},e=>render());
 }
 
 function fillRuta(){const r=rutaSel();$('#b-ruta').hidden=!r;if(!r)return;
@@ -978,6 +978,44 @@ function inferCom(R){const rec=R.stops.filter(p=>p.tipus==='recollida');
     if(!c){const h=allPar.filter(x=>x.tipus==='entrega'&&x.comercial&&sameClient(x.nom,p.nom));if(h.length)c=h[h.length-1].comercial}
     if(!c){for(const q of allPar.filter(x=>x.tipus==='recollida'))for(const l of q.linies||[]){const cm=comOf(l)||q.comercial;if(cm&&l[3]&&sameClient(l[3],p.nom))c=cm}}
     if(c)p.comercial=cap1(coms(c)[0]||c);else if(R.mic)R.warn.push(p.nom+': no s\'ha pogut saber el comercial (posa\'l editant la parada)')})}
+const csPH=/(?:\+34[\s.]?)?[6-9](?:[\s.]?\d){8}\b/;
+const csPHG=new RegExp(csPH.source,'g');
+const csADR=/(^|[\s(])(C\/|C\.\s|Carrer|Calle|C\.?\s?de\b|Av\.|Avda\.?|Avgda\.?|Avinguda|Avenida|Ctra\.?|Carretera|Carr\.|Cam[ií]\b|Camino|Passeig|Pg\.|Pla[çc]a|Plaza|Urbanitzaci[óo]|Urbanizaci[óo]n|Urb\.|Pol[íi]gon|Pol\.\s?Ind|Poligono|Ronda|Traves(?:sera|ía))/i;
+const csCP=/\b(?:cp\.?\s*)?(?:0[1-9]|[1-4]\d|5[0-2])\d{3}\b/i;
+function cleanStop(p){
+  const o={...p};let adr=String(o.adreca||'').trim(),con=String(o.contacte||'').trim(),nota=String(o.nota||'').trim(),nom=String(o.nom||'').trim();
+  const key=v=>v.replace(/\D/g,'').replace(/^34(?=\d{9}$)/,'');
+  const addC=v=>{v=String(v).replace(/^(?:Tf|Tlf|Telf|Tel|Tel[eèé]fon[o]?|M[oò]bil|Contacte|Contacto)\.?\s*:?\s*/i,'').replace(/^[\s:·,;–\-\/]+|[\s:·,;–\-\/.]+$/g,'').trim();if(!v)return;
+    const k=key(v);if(k&&con&&key(con).includes(k))return;con=con?con+' · '+v:v};
+  const addA=v=>{v=String(v).replace(/\bcp\.?\s*(\d{5})/i,'$1').replace(/\s+\.\s+/g,', ').replace(/^[\s:·,;–\-]+|[\s:·,;–\-]+$/g,'').trim();if(!v)return;adr=adr?adr.replace(/[.,\s]+$/,'')+', '+v:v};
+  // 1) telèfons i noms dins l'adreça
+  if(adr){let i=adr.search(/\s\/\/\s|\s\/\s(?=\D*\d{3})/);const pm=adr.match(csPH);let j=pm?adr.indexOf(pm[0]):-1;
+    let cut=i>=0?(j>=0?Math.min(i,j):i):j;
+    if(cut>=0){let head=adr.slice(0,cut),tail=adr.slice(cut).replace(/^\s*\/\/?\s*/,'');
+      // nom de contacte al final del cap (p. ex. "..., Valencia Enrique Arias")
+      const lc=head.lastIndexOf(','),seg=head.slice(lc+1).trim(),w=seg.split(/\s+/);
+      if(w.length>=3&&w.slice(-2).every(x=>/^[A-ZÀ-Ý][a-zà-ÿ]+$/.test(x))){tail=w.slice(-2).join(' ')+' '+tail;head=head.slice(0,lc+1)+' '+w.slice(0,-2).join(' ')}
+      adr=head.replace(/[\s,;:\-–]+$/,'').trim();addC(tail)}}
+  // 2) segments de la nota
+  const keep=[];
+  for(const seg of nota.split(/\s+·\s+/)){const s=seg.trim();if(!s)continue;
+    const parts=s.split(/\s+[–]\s+|\s+-\s+(?=(?:\+34\s?)?[6-9]\d)/);
+    const isAddr=x=>x.length<110&&!/^\*/.test(x)&&!/\b(recollir|recollirem|deixar|deixem|truca|trucar|descarreg|enviaran|portar|etiquet)/i.test(x)&&(csADR.test(x)||/\bcp\.?\s*\d{5}/i.test(x)||(csCP.test(x)&&/[A-Za-zÀ-ÿ]{4,}/.test(x)&&!/\b(CT|AF|cc|L)\b/.test(x)));
+    if(isAddr(s)&&!csPH.test(s)){addA(s);continue}
+    const rest=[];
+    for(const x of parts){const y=x.trim();if(!y)continue;
+      const noPh=y.replace(csPHG,'').replace(/(?:Tf|Tlf|Telf|Tel)\.?\s*:?/ig,'').replace(/[\s.,:;–\-\/]+/g,' ').trim();
+      if(csPH.test(y)&&noPh.split(/\s+/).filter(Boolean).length<=3){addC(y);continue}
+      if(csPH.test(y)){(y.match(csPHG)||[]).forEach(addC);rest.push(y);continue}
+      if(isAddr(y)){addA(y);continue}
+      rest.push(y)}
+    if(rest.length)keep.push(rest.join(' – '))}
+  nota=keep.join(' · ');
+  // 3) nom amb restes de carros o parèntesis
+  let m=nom.match(/^(.+?)[\s).,]*((?:½|¼|¾|\d+(?:[.,]\d+)?)\s*carr\w*)\.?$/i);if(m){nom=m[1].trim();if(!o.carros)o.carros=m[2]}
+  if((nom.match(/\)/g)||[]).length>(nom.match(/\(/g)||[]).length)nom=nom.replace(/[\s.,]*\)[\s.,]*$/,'').replace(/\s*\)\s*/,' ').trim();
+  o.adreca=adr;o.contacte=con;o.nota=nota;o.nom=nom;return o}
+
 let imp=null;
 function loadScript(src){return new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=ko;document.head.append(sc)})}
 async function loadPdfjs(){if(!window.pdfjsLib){await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js')}}
@@ -989,6 +1027,7 @@ $('#imp-file').addEventListener('change',async e=>{const f=e.target.files[0];if(
     else{await loadMammoth();const r=await mammoth.convertToHtml({arrayBuffer:await f.arrayBuffer()});
     const doc=new DOMParser().parseFromString(r.value,'text/html');imp=parseRoute(htmlToBlocks(doc))}
     if(!imp.stops.length){alertMsg('No he trobat cap parada al document.');imp=null;return}
+    imp.stops=imp.stops.map(cleanStop);
     inferCom(imp);
     $('#i-data').value=imp.date||date;$('#i-nom').value=imp.nom||'Ruta';$('#i-camio').value=imp.camio||'';xoOpts($('#i-xofer'),'','');
     renderImp();$('#imp-prev').hidden=false;$('#o-msg').textContent=''}
