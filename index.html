@@ -186,7 +186,7 @@ label.f{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mute)}
   <div class="box">
     <div class="vh"><h2>Planta en reserva</h2><span class="meta" id="rs-cnt"></span></div>
     <p class="hint" style="margin:0 0 8px">Tot el que s'ha rebut i encara no ha sortit amb la comanda del client, de qualsevol dia. Quan surti, marca-ho amb "Ha sortit".</p>
-    <input id="rs-q" type="search" placeholder="Busca client, espècie, comercial o ubicació" aria-label="Cerca a la reserva">
+    <div class="rsbar"><input id="rs-q" type="search" placeholder="Busca client, espècie, comercial o ubicació" aria-label="Cerca a la reserva"><select id="rs-g" aria-label="Agrupa"><option value="cli">Agrupa per client</option><option value="ubi">Agrupa per ubicació</option></select></div>
     <div id="rs-list"></div>
   </div>
 </div>
@@ -428,6 +428,12 @@ table.dt td button[aria-pressed=true]{background:var(--g);color:#fff;border-colo
   #v-c>.box:first-child .grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(min-width:1000px){.ol li{align-items:start}.ol li>.n{margin-top:4px}}
 @media(min-width:1400px){main,.bar1,.ctl,.tabs{max-width:1560px}}
+.ub{flex-wrap:wrap}.ub input{flex:1;max-width:260px!important}.ub .sv{font-size:14px;font-weight:600;color:var(--g)}
+.ubi{display:inline-block;background:var(--g);color:#fff;border-radius:8px;padding:2px 10px;font-weight:700;font-size:14px}
+.ubi.no{background:var(--redbg);color:var(--red)}
+.ubl{margin-top:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ubl .link{min-height:32px;padding:0 4px;font-size:14px}
+.rsbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,200px);gap:8px}
+@media(max-width:600px){.rsbar{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
@@ -498,6 +504,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const optim={};const curArr=(p,f)=>{const o=optim[p.id+'|'+f];return((o&&Date.now()-o.t<15000)?o.a:(p[f]||[])).slice()};const putArr=(p,f,a)=>{optim[p.id+'|'+f]={a:a.slice(),t:Date.now()}};
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const hhmm=iso=>{try{const d=new Date(iso);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}catch(e){return''}};
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -553,10 +560,10 @@ function linesO(p){const L=p.linies||[];if(!L.length)return'';const rec=p.tipus=
   if(rec)c.push('Recollida','Viver');
   const rs=i=>{const x=(p.rec||[])[i];return !x?'':x.s==='ok'?'<span class="tag ok">Recollit</span>':x.s==='parcial'?`<span class="tag pa">Parcial ${esc(x.q||'?')}</span>`:'<span class="tag fa">Falta</span>'};
   const vs=i=>{const x=(p.recep||[])[i];return !x?'':x.s==='rebut'?`<span class="tag ok">Rebut${x.ubi?' · '+esc(x.ubi):''}</span>`:'<span class="tag fa">No arribat</span>'};
-  return `<details class="dl" data-d="${esc(p.id)}"${openO.has(p.id)?' open':''}><summary>${L.length} línie${L.length>1?'s':''}</summary><div class="tw"><table class="stack"><thead><tr>${c.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${
+  return `<details class="dl" data-d="${esc(p.id)}"${openO.has(p.id)?' open':''}><summary>${L.length} ${L.length>1?'línies':'línia'}</summary><div class="tw"><table class="stack"><thead><tr>${c.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${
     L.map((r,i)=>`<tr>${(COLS[p.tipus]||COLS.entrega).map((h,j)=>`<td data-l="${esc(h)}">${h==='Estat'?stTag(r[j]):esc(r[j])}</td>`).join('')}${rec?`<td data-l="Recollida">${rs(i)}</td><td data-l="Viver">${vs(i)}</td>`:''}</tr>`).join('')}</tbody></table></div></details>`}
 function linesTable(p){const c=COLS[p.tipus]||COLS.entrega,L=p.linies||[];if(!L.length)return'';
-  return `<details${p.fet?'':' open'}><summary>${L.length} línie${L.length>1?'s':''}</summary><div class="tw"><table class="stack"><thead><tr>${c.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${
+  return `<details${p.fet?'':' open'}><summary>${L.length} ${L.length>1?'línies':'línia'}</summary><div class="tw"><table class="stack"><thead><tr>${c.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${
   L.map(r=>`<tr>${c.map((h,i)=>`<td data-l="${esc(h)}">${h==='Estat'?stTag(r[i]):esc(r[i])}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`}
 const mapsOk=u=>/^https:\/\/\S+$/.test(String(u||''));
 function tel(s){const m=String(s||'').match(/\+?\d[\d ]{7,}\d/);return m?m[0].replace(/\s/g,''):''}
@@ -628,10 +635,10 @@ $('#xlist').addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]');if(!b||!db)return;const card=b.closest('.stop'),id=card.dataset.id,ref=db.doc('parades/'+id);
   try{
     const p=parades.find(x=>x.id===id);
-    const setRec=async(i,v)=>{const r=(p.rec||[]).slice();while(r.length<(p.linies||[]).length)r.push(null);r[i]=v?{...v,at:new Date().toISOString(),per:me||null}:null;await ref.update({rec:r})};
-    if(['lok','lpa','lfa'].includes(b.dataset.act)){const i=+b.closest('li').dataset.li,s={lok:'ok',lpa:'parcial',lfa:'falta'}[b.dataset.act],cur=(p.rec||[])[i];
+    const setRec=async(i,v)=>{const r=curArr(p,'rec');while(r.length<(p.linies||[]).length)r.push(null);r[i]=v?{...v,at:new Date().toISOString(),per:me||null}:null;putArr(p,'rec',r);await ref.update({rec:r})};
+    if(['lok','lpa','lfa'].includes(b.dataset.act)){const i=+b.closest('li').dataset.li,s={lok:'ok',lpa:'parcial',lfa:'falta'}[b.dataset.act],cur=curArr(p,'rec')[i];
       await setRec(i,cur&&cur.s===s?null:{s,q:s==='parcial'?(cur?.q||''):''});return}
-    if(b.dataset.act==='allok'){const r=(p.linies||[]).map((l,i)=>(p.rec||[])[i]||{s:'ok',q:'',at:new Date().toISOString(),per:me||null});await ref.update({rec:r});return}
+    if(b.dataset.act==='allok'){const r0=curArr(p,'rec');const r=(p.linies||[]).map((l,i)=>r0[i]||{s:'ok',q:'',at:new Date().toISOString(),per:me||null});putArr(p,'rec',r);await ref.update({rec:r});return}
     if(b.dataset.act==='fet'){if(p&&p.tipus==='recollida'&&recSt(p).pe&&!armF[id]){armF[id]=1;p.armF=1;render();setTimeout(()=>{delete armF[id];if(p)delete p.armF},6000);return}
       delete armF[id];b.disabled=true;await ref.update({fet:true,fetAt:new Date().toISOString(),fetPer:me||null})}
     if(b.dataset.act==='desfer')await ref.update({fet:false,fetAt:null,fetPer:null});
@@ -640,8 +647,8 @@ $('#xlist').addEventListener('click',async e=>{
 });
 $('#xlist').addEventListener('change',async e=>{
   if(e.target.dataset.act==='lq'&&db){const id=e.target.closest('.stop').dataset.id,i=+e.target.closest('li').dataset.li,p=parades.find(x=>x.id===id);
-    const r=(p.rec||[]).slice();while(r.length<(p.linies||[]).length)r.push(null);r[i]={...(r[i]||{s:'parcial'}),q:e.target.value,at:new Date().toISOString(),per:me||null};
-    try{await db.doc('parades/'+id).update({rec:r})}catch(err){alertMsg('No s\'ha pogut desar la quantitat.')}return}
+    const r=curArr(p,'rec');while(r.length<(p.linies||[]).length)r.push(null);r[i]={...(r[i]||{s:'parcial'}),q:e.target.value,at:new Date().toISOString(),per:me||null};
+    putArr(p,'rec',r);try{await db.doc('parades/'+id).update({rec:r})}catch(err){alertMsg('No s\'ha pogut desar la quantitat.')}return}
   if(e.target.dataset.act!=='alb'||!db)return;const id=e.target.closest('.stop').dataset.id;
   try{await db.doc('parades/'+id).update({albaraOk:e.target.checked})}catch(err){e.target.checked=!e.target.checked}});
 
@@ -937,7 +944,7 @@ const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u03
 const keys=t=>norm(t).split(/[^a-z0-9]+/).filter(w=>w.length>3&&!GEN.has(w));
 const cmp=t=>norm(t).split(/[^a-z0-9]+/).filter(w=>w&&!GEN.has(w)).join('');
 const sameClient=(a,b)=>{const A=keys(a),B=new Set(keys(b));if(A.length&&A.some(w=>B.has(w)))return true;const ca=cmp(a),cb=cmp(b);return ca.length>=5&&cb.length>=5&&(cb.includes(ca)||ca.includes(cb))};
-function recItems(){const out=[];for(const p of allRec){const r=allRut[p.ruta];(p.linies||[]).forEach((l,i)=>{if(!toViver(l))return;out.push({p,i,l,d:r?.data||'',ruta:r,rc:(p.rec||[])[i]||null,rp:(p.recep||[])[i]||null})})}return out}
+function recItems(){const out=[];for(const p of allRec){const r=allRut[p.ruta];(p.linies||[]).forEach((l,i)=>{if(!toViver(l))return;out.push({p,i,l,d:r?.data||'',ruta:r,rc:(p.rec||[])[i]||null,rp:curArr(p,'recep')[i]||null})})}return out}
 function reserva(){return recItems().filter(x=>x.rp&&x.rp.s==='rebut'&&!x.rp.out)}
 function resFor(nom){return reserva().filter(x=>sameClient(x.l[3],nom))}
 const fmtD=d=>d?d.split('-').reverse().slice(0,2).join('/'):'';
@@ -954,25 +961,39 @@ function renderV(){
   $('#rc-list').innerHTML=items.length?groupBy(items,x=>String(x.l[3]).replace(/^\d+\s*·\s*/,'')).map(([cl,xs])=>`<div class="grp"><h3>${esc(cl)} <small>${esc([...new Set(xs.map(x=>comOf(x.l)).filter(Boolean))].join(', '))}</small></h3><ul class="rl">${xs.map(x=>{const s=x.rp?.s||'',k=x.p.id+'-'+x.i;
     return `<li class="${esc(s)}" data-p="${esc(x.p.id)}" data-i="${x.i}"><div><span class="q">${esc(x.l[0])}</span> <b>${esc(x.l[1])}</b> ${esc(x.l[2]||'')}<div class="d">${esc(x.p.nom)} · ${drvTag(x)}</div></div>
     <div class="b2"><button data-v="rebut" aria-pressed="${s==='rebut'}">Rebut</button><button data-v="falta" class="fx" aria-pressed="${s==='falta'}">Falta</button></div>
-    ${s==='rebut'?`<div class="ub"><label for="ub-${esc(k)}">Ubicació</label><input id="ub-${esc(k)}" data-v="ubi" value="${esc(x.rp.ubi||'')}" placeholder="Carril 3, carro 12…"></div>`:''}</li>`}).join('')}</ul></div>`).join('')
+    ${s==='rebut'?`<div class="ub"><label for="ub-${esc(k)}">On la deixes?</label><input id="ub-${esc(k)}" data-v="ubi" value="${esc(x.rp.ubi||'')}" placeholder="Carril 3, carro 12…" enterkeyhint="done"><button data-v="usave" class="pri">Desar</button><span class="sv">${x.rp.ubi?'✓ Desada':'<span class="hasinc">Falta la ubicació</span>'}</span></div>`:''}</li>`}).join('')}</ul></div>`).join('')
     :'<div class="msg">Cap recollida d\'aquest dia va al viver.</div>';
   const q=norm($('#rs-q').value.trim());
   const rs=reserva().filter(x=>!q||norm([x.l[3],x.l[1],comOf(x.l),x.rp.ubi,x.p.nom].join(' ')).includes(q));
   $('#rs-cnt').textContent=reserva().length+' línies en reserva';
-  $('#rs-list').innerHTML=rs.length?groupBy(rs,x=>String(x.l[3]).replace(/^\d+\s*·\s*/,'')).map(([cl,xs])=>`<div class="grp"><h3>${esc(cl)} <small>${xs.length} línies · ${esc([...new Set(xs.map(x=>comOf(x.l)).filter(Boolean))].join(', '))}</small></h3><ul class="rl">${xs.map(x=>{const qn=x.rc?.s==='parcial'&&x.rc.q?x.rc.q:x.l[0];
-    return `<li data-p="${esc(x.p.id)}" data-i="${x.i}"><div><span class="q">${esc(qn)}</span> <b>${esc(x.l[1])}</b> ${esc(x.l[2]||'')}<div class="d">${x.rp.ubi?'<b>'+esc(x.rp.ubi)+'</b> · ':'Sense ubicació · '}${esc(x.p.nom)} · rebut ${esc(fmtD(x.d))} (${esc(days(x.rp.at))})</div></div>
-    <div class="b2"><button data-v="out">Ha sortit</button></div></li>`}).join('')}</ul></div>`).join('')
+  const gby=$('#rs-g').value;
+  $('#rs-list').innerHTML=rs.length?groupBy(rs,x=>gby==='ubi'?(x.rp.ubi||'Sense ubicació'):String(x.l[3]).replace(/^\d+\s*·\s*/,'')).map(([cl,xs])=>`<div class="grp"><h3>${gby==='ubi'?`<span class="ubi${cl==='Sense ubicació'?' no':''}">${esc(cl)}</span>`:esc(cl)} <small>${xs.length} ${xs.length>1?'línies':'línia'}${gby==='cli'?' · '+esc([...new Set(xs.map(x=>comOf(x.l)).filter(Boolean))].join(', ')):''}</small></h3><ul class="rl">${xs.map(x=>{const qn=x.rc?.s==='parcial'&&x.rc.q?x.rc.q:x.l[0],k=x.p.id+'-'+x.i,ed=editUbi===k;
+    return `<li data-p="${esc(x.p.id)}" data-i="${x.i}"><div><span class="q">${esc(qn)}</span> <b>${esc(x.l[1])}</b> ${esc(x.l[2]||'')}
+      <div class="ubl">${gby==='cli'?(x.rp.ubi?`<span class="ubi">${esc(x.rp.ubi)}</span>`:'<span class="ubi no">Sense ubicació</span>'):`<span class="meta">Per a ${esc(String(x.l[3]).replace(/^\d+\s*·\s*/,''))}</span>`} <button class="link" data-v="uedit">${x.rp.ubi?'Canviar':'Posar ubicació'}</button></div>
+      <div class="d">${esc(x.p.nom)} · rebut ${esc(fmtD(x.d))} (${esc(days(x.rp.at))})</div></div>
+    <div class="b2"><button data-v="out">Ha sortit</button></div>
+    ${ed?`<div class="ub"><label for="ue-${esc(k)}">Ubicació</label><input id="ue-${esc(k)}" data-v="ubi" value="${esc(x.rp.ubi||'')}" placeholder="Carril 3, carro 12…" enterkeyhint="done"><button data-v="usave" class="pri">Desar</button></div>`:''}</li>`}).join('')}</ul></div>`).join('')
     :`<div class="msg">${q?'Cap resultat.':'No hi ha planta en reserva.'}</div>`;
+  if(focusUbi){const el=document.getElementById(focusUbi);focusUbi='';if(el){el.focus();try{el.select()}catch(e){}}}
 }
-let pendV=false;
+let pendV=false,editUbi='',focusUbi='';const ubiT={};
+$('#rs-g').addEventListener('change',renderV);
 $('#v-v').addEventListener('focusout',()=>setTimeout(()=>{if(pendV&&!$('#v-v').contains(document.activeElement)){pendV=false;renderV()}},50));
 $('#rs-q').addEventListener('input',renderV);
-async function setRecep(pid,i,fn){const p=allRec.find(x=>x.id===pid);if(!p)return;const r=(p.recep||[]).slice();while(r.length<(p.linies||[]).length)r.push(null);
-  r[i]=fn(r[i]);try{await db.doc('parades/'+pid).update({recep:r})}catch(e){alertMsg('No s\'ha pogut desar.')}}
+async function setRecep(pid,i,fn){const p=allRec.find(x=>x.id===pid);if(!p)return false;const r=curArr(p,'recep');while(r.length<(p.linies||[]).length)r.push(null);
+  r[i]=fn(r[i]);putArr(p,'recep',r);try{await db.doc('parades/'+pid).update({recep:r});return true}catch(e){alertMsg('No s\'ha pogut desar.');return false}}
 $('#v-v').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b||!db)return;const li=b.closest('li'),pid=li.dataset.p,i=+li.dataset.i,v=b.dataset.v,now=new Date().toISOString();
-  if(v==='rebut'||v==='falta')setRecep(pid,i,c=>c&&c.s===v?null:{s:v,ubi:c?.ubi||'',at:now,per:me||null});
+  if(v==='rebut'||v==='falta'){const was=curArr(allRec.find(x=>x.id===pid)||{},'recep')[i];setRecep(pid,i,c=>c&&c.s===v?null:{s:v,ubi:c?.ubi||'',at:now,per:me||null});if(v==='rebut'&&!(was&&was.s==='rebut')){focusUbi='ub-'+pid+'-'+i;setTimeout(renderV,0)}}
+  if(v==='uedit'){editUbi=editUbi===pid+'-'+i?'':pid+'-'+i;focusUbi='ue-'+pid+'-'+i;renderV()}
+  if(v==='usave'){const inp=li.querySelector('input[data-v="ubi"]');saveUbi(li,inp.value)}
   if(v==='out')setRecep(pid,i,c=>({...c,out:ymd(new Date()),outAt:now,outPer:me||null}))});
-$('#v-v').addEventListener('change',e=>{if(e.target.dataset.v!=='ubi')return;const li=e.target.closest('li');setRecep(li.dataset.p,+li.dataset.i,c=>({...(c||{s:'rebut',at:new Date().toISOString()}),ubi:e.target.value.trim()}))});
+async function saveUbi(li,val){const pid=li.dataset.p,i=+li.dataset.i,k=pid+'-'+i;clearTimeout(ubiT[k]);val=String(val||'').trim();
+  const cur=curArr(allRec.find(x=>x.id===pid)||{},'recep')[i];if(cur&&(cur.ubi||'')===val&&editUbi!==k){const sv=li.querySelector('.sv');if(sv)sv.innerHTML=val?'✓ Desada':'<span class="hasinc">Falta la ubicació</span>';return}
+  const ok=await setRecep(pid,i,c=>({...(c||{s:'rebut',at:new Date().toISOString(),per:me||null}),ubi:val}));
+  if(ok){const sv=li.querySelector('.sv');if(sv)sv.innerHTML=val?'✓ Desada':'<span class="hasinc">Falta la ubicació</span>';if(editUbi===k){editUbi='';document.activeElement?.blur?.();setTimeout(renderV,0)}}}
+$('#v-v').addEventListener('change',e=>{if(e.target.dataset.v!=='ubi')return;saveUbi(e.target.closest('li'),e.target.value)});
+$('#v-v').addEventListener('input',e=>{if(e.target.dataset.v!=='ubi')return;const li=e.target.closest('li'),k=li.dataset.p+'-'+li.dataset.i;const sv=li.querySelector('.sv');if(sv)sv.textContent='Sense desar…';clearTimeout(ubiT[k]);ubiT[k]=setTimeout(()=>saveUbi(li,e.target.value),900)});
+$('#v-v').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.v==='ubi'){e.preventDefault();saveUbi(e.target.closest('li'),e.target.value);e.target.blur()}});
 // ---- Panell comercial ----
 const TCI=$('#t-c').querySelector('svg').outerHTML;
 const cap1=t=>t?t[0].toUpperCase()+t.slice(1).toLowerCase():'';
@@ -1022,7 +1043,7 @@ function renderC(){if(!db)return;
     ${(!roCom||isCom(x.com,myCom))?`<button data-c="gest" aria-pressed="${!!x.g}">${x.g?'Gestionat ✓':'Gestionat'}</button>`:`<span class="meta">${x.g?'Gestionat ✓':''}</span>`}</div>`}).join(''):'<div class="msg">Res pendent. Cap falta en aquest període.</div>';
   try{renderDeskC(iss,pend,isNew,roCom)}catch(e){console.error(e)}
   $('#c-pend').innerHTML=pend.length?pendGroups(pend).map(g=>`<div class="grp"><h3>${esc(g.tit)} <small${g.late?' class="hasinc"':''}>${esc(g.sub)}</small></h3>${g.xs.map(x=>`<div class="it"><div><div><span class="q">${esc(x.l[0])}</span> <b>${esc(x.l[1])}</b> ${esc(x.l[2]||'')}</div><div class="d">Per a ${esc(x.cli)}${x.com?' · '+esc(x.com):''}${lineSt(x)?' · '+esc(lineSt(x)):''}</div></div><span></span></div>`).join('')}</div>`).join(''):'<div class="msg">No hi ha planta comprada pendent d\'arribar.</div>';
-  $('#c-res').innerHTML=res.length?groupBy(res,x=>String(x.l[3]).replace(/^\d+\s*·\s*/,'')).map(([cl,xs])=>`<div class="grp"><h3>${esc(cl)} <small>${xs.length} línies</small></h3>${xs.map(x=>`<div class="it"><div><div><span class="q">${esc(x.rc?.s==='parcial'&&x.rc.q?x.rc.q:x.l[0])}</span> <b>${esc(x.l[1])}</b> ${esc(x.l[2]||'')}</div><div class="d">${x.rp.ubi?'<b>'+esc(x.rp.ubi)+'</b> · ':'Sense ubicació · '}rebut ${esc(fmtD(x.d))} (${esc(days(x.rp.at))})</div></div><span></span></div>`).join('')}</div>`).join(''):'<div class="msg">No hi ha planta en reserva.</div>';
+  $('#c-res').innerHTML=res.length?groupBy(res,x=>String(x.l[3]).replace(/^\d+\s*·\s*/,'')).map(([cl,xs])=>`<div class="grp"><h3>${esc(cl)} <small>${xs.length} ${xs.length>1?'línies':'línia'}</small></h3>${xs.map(x=>`<div class="it"><div><div><span class="q">${esc(x.rc?.s==='parcial'&&x.rc.q?x.rc.q:x.l[0])}</span> <b>${esc(x.l[1])}</b> ${esc(x.l[2]||'')}</div><div class="d">${x.rp.ubi?'<b>'+esc(x.rp.ubi)+'</b> · ':'Sense ubicació · '}rebut ${esc(fmtD(x.d))} (${esc(days(x.rp.at))})</div></div><span></span></div>`).join('')}</div>`).join(''):'<div class="msg">No hi ha planta en reserva.</div>';
 }
 const DIES=['diumenge','dilluns','dimarts','dimecres','dijous','divendres','dissabte'];
 const diaSet=d=>{if(!d)return'';const t=new Date(d+'T12:00:00');return DIES[t.getDay()]+' '+fmtD(d)};
