@@ -183,7 +183,7 @@ label.f{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mute)}
 .resv{display:inline-block;margin-top:4px;padding:4px 8px;border-radius:6px;background:var(--o2);font-size:14px;font-weight:600}
 </style>
 <section id="v-v" hidden>
-<div class="box" id="b-agv" hidden><div class="vh"><h2>Càrrega d'agències</h2><span class="meta" id="agv-cnt"></span></div><p class="hint" style="margin:0 0 8px">Camions d'empreses externes que vénen a buscar planta. Obre la càrrega per marcar què surt de cada comanda i els bultos.</p><ul class="rl" id="agv-list"></ul></div>
+<div class="box" id="b-agv" hidden><div class="vh"><h2>Càrrega d'agències</h2><span class="meta" id="agv-cnt"></span></div><p class="hint" style="margin:0 0 8px">Camions d'empreses externes que vénen a buscar planta. Obre la càrrega per marcar què surt de cada comanda i els bultos.</p><ul class="rl" id="agv-list"></ul><div id="agv-cards"></div></div>
 <div class="cols">
   <div class="box">
     <div class="vh"><h2>Recepció al viver</h2><span class="meta" id="rc-cnt"></span></div>
@@ -511,6 +511,9 @@ table.dt td button[aria-pressed=true]{background:var(--g);color:#fff;border-colo
 .bul{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#f2f6fb;border-radius:12px;padding:10px 12px;margin:8px 0}
 .bul label{font-weight:700;font-size:14px;width:100%}.bul input{flex:1;min-width:150px}.bul .meta{width:100%}
 .n.agn{background:#1d4f86;color:#fff;display:grid;place-items:center}.n.agn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.d.trk{display:flex;align-items:center;gap:6px;font-weight:600;color:var(--ink)}.d.trk svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.stop.agencia .b3 [data-act=lok][aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}.stop.agencia .b3 [data-act=lfa][aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.agc{display:grid;gap:14px;margin-top:12px}@media(min-width:1000px){.agc{grid-template-columns:1fr 1fr}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
@@ -620,7 +623,7 @@ function subR(){
 }
 const onlyMine=()=>myRol==='xofer';
 const firstW=t=>norm(t).split(/[^a-z0-9]+/).filter(w=>w.length>2);
-const mine=r=>r.xoferId?r.xoferId===me:!!(myName&&r.xofer&&firstW(r.xofer).includes(firstW(myName)[0]));
+const mine=r=>isAg(r)?false:r.xoferId?r.xoferId===me:!!(myName&&r.xofer&&firstW(r.xofer).includes(firstW(myName)[0]));
 let lastShow='';
 function showRutes(force){rutes=onlyMine()?rutesAll.filter(mine):rutesAll.slice();
     if(!rutes.find(r=>r.id===rutaId))rutaId=rutes[0]?.id||null;
@@ -712,10 +715,11 @@ function render(){
   else{
     if(!db)box.innerHTML='<div class="msg">Cal iniciar sessió per veure les rutes.</div>';
     else if(!rutaId)box.innerHTML=onlyMine()?'<div class="msg">No tens cap ruta assignada per a aquest dia.<br>Si n\'hauries de tenir, avisa Logística.</div>':'<div class="msg">No hi ha cap ruta per a aquest dia.<br>Logística la pot crear a la pestanya Logística.</div>';
+    else if(isAg(rutaSel()))box.innerHTML='<div class="msg">Aquesta és una càrrega d\'agència: no és una ruta de xofer.<br>La càrrega es comprova a la pestanya <a href="#viver">Viver</a>.</div>';
     else if(!ps.length)box.innerHTML='<div class="msg">Aquesta ruta encara no té parades.</div>';
     else box.innerHTML=ps.map(cardX).join('');
   }
-  const d=ps.filter(p=>p.fet).length;$('#prog').hidden=!ps.length;
+  const d=ps.filter(p=>p.fet).length;$('#prog').hidden=!ps.length||isAg(rutaSel());
   $('#bar').style.width=(ps.length?d/ps.length*100:0)+'%';$('#progt').textContent=d+' / '+ps.length+(ps.length&&ps.every(p=>p.tipus==='agencia')?' comandes carregades':' parades');
   renderO(ps);try{renderDeskO(ps)}catch(e){console.error(e)}resolveNames(ps);
 }
@@ -749,27 +753,30 @@ async function resolveNames(ps){if(!user)return;const ids=[...new Set(ps.map(p=>
   try{const r=await user.profiles(ids);let ch=false;for(const i of ids){const n=r?.[i]?.name||'';if(n){names[i]=n;ch=true}}if(ch)render()}catch(e){}}
 
 $('#xlist').addEventListener('focusout',()=>setTimeout(()=>{if(pending&&!$('#xlist').contains(document.activeElement)){pending=false;render()}},50));
-$('#xlist').addEventListener('click',async e=>{
+const stopById=id=>parades.find(x=>x.id===id)||allPar.find(x=>x.id===id);
+async function onStopClick(e){
   const b=e.target.closest('[data-act]');if(!b||!db)return;const card=b.closest('.stop'),id=card.dataset.id,ref=db.doc('parades/'+id);
   try{
-    const p=parades.find(x=>x.id===id);
+    const p=stopById(id);
     const setRec=async(i,v)=>{const r=curArr(p,'rec');while(r.length<(p.linies||[]).length)r.push(null);r[i]=v?{...v,at:new Date().toISOString(),per:me||null}:null;putArr(p,'rec',r);await ref.update({rec:r})};
     if(['lok','lpa','lfa'].includes(b.dataset.act)){const i=+b.closest('li').dataset.li,s={lok:'ok',lpa:'parcial',lfa:'falta'}[b.dataset.act],cur=curArr(p,'rec')[i];
       await setRec(i,cur&&cur.s===s?null:{s,q:s==='parcial'?(cur?.q||(String((p.linies||[])[i]?.[6]||'').match(/realment\s+(?:aniran|van|surten|surt)\s+(\d+)/i)||[])[1]||''):''});return}
     if(b.dataset.act==='allok'){const r0=curArr(p,'rec');const r=(p.linies||[]).map((l,i)=>r0[i]||{s:'ok',q:'',at:new Date().toISOString(),per:me||null});putArr(p,'rec',r);await ref.update({rec:r});return}
     if(b.dataset.act==='bout'){const v=card.querySelector('[data-f="bout"]').value.trim();await ref.update({bout:v,boutAt:new Date().toISOString(),boutPer:me||null});b.textContent='✓ Desat';setTimeout(()=>{b.textContent='Desar'},1500);return}
-    if(b.dataset.act==='fet'){if(p&&(p.tipus==='recollida'||p.tipus==='agencia')&&recSt(p).pe&&!armF[id]){armF[id]=1;p.armF=1;render();setTimeout(()=>{delete armF[id];if(p)delete p.armF},6000);return}
+    if(b.dataset.act==='fet'){if(p&&(p.tipus==='recollida'||p.tipus==='agencia')&&recSt(p).pe&&!armF[id]){armF[id]=1;p.armF=1;render();try{renderAgV(true)}catch(x){}setTimeout(()=>{delete armF[id];if(p)delete p.armF;try{renderAgV(true)}catch(x){}},6000);return}
       delete armF[id];b.disabled=true;await ref.update({fet:true,fetAt:new Date().toISOString(),fetPer:me||null})}
     if(b.dataset.act==='desfer')await ref.update({fet:false,fetAt:null,fetPer:null});
     if(b.dataset.act==='inc'){const v=card.querySelector('textarea').value.trim();await ref.update({incid:v,incidAt:new Date().toISOString()});b.textContent='Desat';pending=false;setTimeout(render,800)}
   }catch(err){b.disabled=false;alertMsg('No s\'ha pogut desar. Torna-ho a provar.')}
-});
-$('#xlist').addEventListener('change',async e=>{
-  if(e.target.dataset.act==='lq'&&db){const id=e.target.closest('.stop').dataset.id,i=+e.target.closest('li').dataset.li,p=parades.find(x=>x.id===id);
+}
+$('#xlist').addEventListener('click',onStopClick);
+async function onStopChange(e){
+  if(e.target.dataset.act==='lq'&&db){const id=e.target.closest('.stop').dataset.id,i=+e.target.closest('li').dataset.li,p=stopById(id);
     const r=curArr(p,'rec');while(r.length<(p.linies||[]).length)r.push(null);r[i]={...(r[i]||{s:'parcial'}),q:e.target.value,at:new Date().toISOString(),per:me||null};
     putArr(p,'rec',r);try{await db.doc('parades/'+id).update({rec:r})}catch(err){alertMsg('No s\'ha pogut desar la quantitat.')}return}
   if(e.target.dataset.act!=='alb'||!db)return;const id=e.target.closest('.stop').dataset.id;
-  try{await db.doc('parades/'+id).update({albaraOk:e.target.checked})}catch(err){e.target.checked=!e.target.checked}});
+  try{await db.doc('parades/'+id).update({albaraOk:e.target.checked})}catch(err){e.target.checked=!e.target.checked}}
+$('#xlist').addEventListener('change',onStopChange);
 
 function alertMsg(t){$('#o-msg').textContent=t;const m=document.createElement('div');m.className='msg';m.textContent=t;m.style.cssText='position:fixed;left:16px;right:16px;bottom:16px;border-style:solid;color:var(--red);z-index:9';document.body.append(m);setTimeout(()=>m.remove(),3500)}
 
@@ -1141,7 +1148,7 @@ function renderV(){
   const nR=items.filter(x=>x.rp?.s==='rebut').length;
   $('#rc-cnt').textContent=items.length?nR+' / '+items.length+' línies rebudes':'';
   $('#rc-list').innerHTML=items.length?groupBy(items,x=>String(x.l[3]).replace(/^\d+\s*·\s*/,'')).map(([cl,xs])=>`<div class="grp"><h3>${esc(cl)} <small>${esc([...new Set(xs.map(x=>comOf(x.l)).filter(Boolean))].join(', '))}</small></h3><ul class="rl">${xs.map(x=>{const s=x.rp?.s||'',k=x.p.id+'-'+x.i;
-    return `<li class="${esc(s)}" data-p="${esc(x.p.id)}" data-i="${x.i}"><div><span class="q">${esc(x.l[0])}</span> <b>${esc(x.l[1])}</b> ${esc(x.l[2]||'')}<div class="d">${esc(x.p.nom)} · ${drvTag(x)}</div></div>
+    return `<li class="${esc(s)}" data-p="${esc(x.p.id)}" data-i="${x.i}"><div><span class="q">${esc(x.l[0])}</span> <b>${esc(x.l[1])}</b> ${esc(x.l[2]||'')}<div class="d">${esc(x.p.nom)} · ${drvTag(x)}</div>${(x.ruta?.camio||x.ruta?.xofer)?`<div class="d trk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h11v9H2zM13 10h4l3.5 3.5V16H13z"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg>${esc([x.ruta.camio&&"Camió "+x.ruta.camio,x.ruta.xofer].filter(Boolean).join(" · "))}</div>`:""}</div>
     <div class="b2"><button data-v="rebut" aria-pressed="${s==='rebut'}">Rebut</button><button data-v="falta" class="fx" aria-pressed="${s==='falta'}">Falta</button></div>
     ${s==='rebut'?`<div class="ub"><label for="ub-${esc(k)}">On la deixes?</label><input id="ub-${esc(k)}" data-v="ubi" value="${esc(x.rp.ubi||'')}" placeholder="Carril 3, carro 12…" enterkeyhint="done"><button data-v="usave" class="pri">Desar</button><span class="sv">${x.rp.ubi?'✓ Desada':'<span class="hasinc">Falta la ubicació</span>'}</span></div>`:''}</li>`}).join('')}</ul></div>`).join('')
     :'<div class="msg">Cap recollida d\'aquest dia va al viver.</div>';
@@ -1163,7 +1170,7 @@ const ptrWatch=(sec,k,flush)=>{$(sec).addEventListener('pointerdown',()=>{ptrIn[
   let t=null;const done=()=>{clearTimeout(t);if(!ptrIn[k])return;ptrIn[k]=false;flush()};
   addEventListener('click',()=>{if(ptrIn[k])setTimeout(done,0)},true);
   const up=()=>{if(!ptrIn[k])return;clearTimeout(t);t=setTimeout(done,700)};addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true)};
-ptrWatch('#v-v','v',()=>{const a=document.activeElement;if(pendV&&!(a&&a.tagName==='INPUT'&&$('#v-v').contains(a)&&a.id!=='rs-q')){pendV=false;renderV()}});
+ptrWatch('#v-v','v',()=>{const a=document.activeElement;if(pendV&&!(a&&a.tagName==='INPUT'&&$('#v-v').contains(a)&&a.id!=='rs-q')){pendV=false;renderV()}if(agPend&&!(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&$('#agv-cards').contains(a))){agPend=false;try{renderAgV()}catch(x){}}});
 $('#rs-g').addEventListener('change',renderV);
 $('#v-v').addEventListener('focusout',()=>setTimeout(()=>{if(pendV&&!$('#v-v').contains(document.activeElement)){pendV=false;renderV()}},50));
 $('#rs-q').addEventListener('input',renderV);
@@ -1359,11 +1366,18 @@ $('#xa-list').addEventListener('click',async e=>{const b=e.target.closest('[data
   b.disabled=true;b.textContent='Desant…';const v=readXo(sel),prev=xaDirty[id];delete xaDirty[id];
   try{await db.doc('rutes/'+id).update(v);renderXA();if(id===rutaId)setTimeout(fillRuta,0)}
   catch(err){xaDirty[id]=prev;renderXA();alertMsg('No s\'ha pogut desar el xofer.')}});
-function renderAgV(){const box=$('#b-agv');if(!box)return;const AR=Object.values(allRut).filter(r=>isAg(r)&&r.data===date);box.hidden=!AR.length;if(!AR.length)return;
+let agOpen='',agPend=false;
+function renderAgV(force){const box=$('#b-agv');if(!box)return;const AR=Object.values(allRut).filter(r=>isAg(r)&&r.data===date);box.hidden=!AR.length;if(!AR.length){$('#agv-cards').innerHTML='';return}
+  const ae=document.activeElement;if(!force&&(ptrIn.v||(ae&&/^(INPUT|TEXTAREA)$/.test(ae.tagName)&&$('#agv-cards').contains(ae)))){agPend=true;return}
+  if(agOpen&&!AR.some(r=>r.id===agOpen))agOpen='';
   const ps=allPar.filter(p=>AR.some(r=>r.id===p.ruta));$('#agv-cnt').textContent=ps.filter(p=>p.fet).length+' / '+ps.length+' carregades';
   $('#agv-list').innerHTML=AR.map(r=>{const q=ps.filter(p=>p.ruta===r.id).sort((a,b)=>(a.ordre||0)-(b.ordre||0));
-    return `<li data-r="${esc(r.id)}"><div><b>${esc(r.nom||'Agències')}</b><div class="d">${q.map(p=>`${p.fet?'✓':'○'} ${esc(p.nom)}${p.agencia?' · '+esc(p.agencia):''}${(p.bout||p.carros)?' · '+esc(p.bout||p.carros):''}`).join('<br>')}</div></div><div class="b2"><button class="pri" data-agv="open">Obrir la càrrega</button></div></li>`}).join('')}
-$('#agv-list').addEventListener('click',e=>{const b=e.target.closest('[data-agv]');if(!b)return;const id=b.closest('li').dataset.r;rutaId=id;ls.set('ruta',id);lastShow='';showRutes(true);location.hash='#xofer'});
+    return `<li data-r="${esc(r.id)}"><div><b>${esc(r.nom||'Agències')}</b><div class="d">${q.map(p=>`${p.fet?'✓':'○'} ${esc(p.nom)}${p.agencia?' · '+esc(p.agencia):''}${(p.bout||p.carros)?' · '+esc(p.bout||p.carros):''}`).join('<br>')}</div></div><div class="b2"><button class="${agOpen===r.id?'':'pri'}" data-agv="open">${agOpen===r.id?'Tancar':'Obrir la càrrega'}</button></div></li>`}).join('');
+  const C=agOpen?ps.filter(p=>p.ruta===agOpen).sort((a,b)=>(a.ordre||0)-(b.ordre||0)).map(p=>cleanStop({...p,...(armF[p.id]?{armF:1}:{})})):[];
+  $('#agv-cards').innerHTML=C.length?`<div class="agc">${C.map((p,i)=>cardAg(p,i)).join('')}</div>`:''}
+$('#agv-list').addEventListener('click',e=>{const b=e.target.closest('[data-agv]');if(!b)return;const id=b.closest('li').dataset.r;agOpen=agOpen===id?'':id;renderAgV(true);if(agOpen)setTimeout(()=>{try{$('#agv-cards').scrollIntoView({behavior:'smooth',block:'start'})}catch(x){}},50)});
+$('#agv-cards').addEventListener('click',onStopClick);$('#agv-cards').addEventListener('change',onStopChange);
+$('#agv-cards').addEventListener('focusout',()=>setTimeout(()=>{if(agPend&&!$('#agv-cards').contains(document.activeElement)){agPend=false;renderAgV()}},60));
 function subAll(){
   uAR&&uAR();uRT&&uRT();
   const hp=s=>{allPar=s.docs.map(d=>({...d.data(),id:d.id}));allRec=allPar.filter(p=>p.tipus==='recollida');renderV();render()};
