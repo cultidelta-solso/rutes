@@ -277,7 +277,7 @@ label.ck input{width:24px;height:24px}
     </div>
     <p class="hint" id="r-xwarn" hidden></p>
     <div class="acts edonly"><button id="r-save">Desar canvis de la ruta</button><button id="r-dup">Duplicar a un altre dia</button><input type="date" id="r-dupd" aria-label="Dia de destí" style="max-width:180px"><button id="r-del" class="del">Eliminar ruta</button></div>
-    <h2 style="margin-top:18px">Parades en ordre de ruta</h2>
+    <h2 style="margin-top:18px" id="olist-h">Parades en ordre de ruta</h2>
     <ul class="ol" id="olist"></ul>
     <div class="acts edonly"><button class="pri" id="p-new">+ Afegir parada</button></div>
   </div>
@@ -510,6 +510,7 @@ table.dt td button[aria-pressed=true]{background:var(--g);color:#fff;border-colo
 .stop.agencia header{background:#e6eef8}.tag.ag{background:#dbe7f5;color:#1d4f86}
 .bul{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#f2f6fb;border-radius:12px;padding:10px 12px;margin:8px 0}
 .bul label{font-weight:700;font-size:14px;width:100%}.bul input{flex:1;min-width:150px}.bul .meta{width:100%}
+.n.agn{background:#1d4f86;color:#fff;display:grid;place-items:center}.n.agn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
@@ -693,7 +694,7 @@ function cardX(p,i){if(p.tipus==='agencia')return cardAg(p,i);const rec=p.tipus=
 function cardAg(p,i){const st=recSt(p);
   const meta=[p.albara&&'Comanda '+p.albara,p.obra,p.comercial].filter(Boolean).map(esc).join(' · ');
   return `<article class="stop agencia${p.fet?' done':''}" data-id="${esc(p.id)}">
-  <header><span class="n">${i+1}</span><div><div class="kind">Agència${p.agencia?' · '+esc(p.agencia):''}${p.lloc?' · carrega a '+esc(p.lloc):''}</div><h3>${esc(p.nom||'—')}</h3>${meta?`<p class="meta">${meta}</p>`:''}</div></header>
+  <header><span class="n agn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/></svg></span><div><div class="kind">Agència${p.agencia?' · '+esc(p.agencia):''}${p.lloc?' · carrega a '+esc(p.lloc):''}</div><h3>${esc(p.nom||'—')}</h3>${meta?`<p class="meta">${meta}</p>`:''}</div></header>
   <div class="bul"><label for="bo-${esc(p.id)}">Bultos que surten</label><input id="bo-${esc(p.id)}" data-f="bout" value="${esc(p.bout!=null&&p.bout!==''?p.bout:(p.carros||''))}" placeholder="Ex. 2 palets, 1 carry, 3 caixes"><button data-act="bout">Desar</button>${p.carros?`<span class="meta">Previst: ${esc(p.carros)}</span>`:''}</div>
   ${p.adreca?`<div class="row"><span><span class="meta">Destí:</span> ${esc(p.adreca)}</span></div>`:''}
   ${p.contacte?`<div class="row"><span><span class="meta">Contacte:</span> ${esc(p.contacte)}</span></div>`:''}
@@ -715,7 +716,7 @@ function render(){
     else box.innerHTML=ps.map(cardX).join('');
   }
   const d=ps.filter(p=>p.fet).length;$('#prog').hidden=!ps.length;
-  $('#bar').style.width=(ps.length?d/ps.length*100:0)+'%';$('#progt').textContent=d+' / '+ps.length+' parades';
+  $('#bar').style.width=(ps.length?d/ps.length*100:0)+'%';$('#progt').textContent=d+' / '+ps.length+(ps.length&&ps.every(p=>p.tipus==='agencia')?' comandes carregades':' parades');
   renderO(ps);try{renderDeskO(ps)}catch(e){console.error(e)}resolveNames(ps);
 }
 function resAlert(nom){let r=[];try{r=resFor(nom)}catch(e){}if(!r.length)return'';const ub=[...new Set(r.map(x=>x.rp.ubi).filter(Boolean))];
@@ -725,13 +726,14 @@ function renderDeskO(ps){if(!$('#otab'))return;$('#b-otab').hidden=!ps.length;if
   const det=p=>{if(p.tipus!=='recollida'&&p.tipus!=='agencia'){const f=(p.linies||[]).filter(l=>/^F/i.test(l[5]||'')).length,sb=(p.linies||[]).filter(l=>/^S/i.test(l[5]||'')).length;return [f&&`<span class="tag fa">${f} sense estoc</span>`,sb&&`<span class="tag pa">${sb} substitució</span>`].filter(Boolean).join(' ')}
     const k=recSt(p),rp=(p.recep||[]).filter(x=>x&&x.s==='rebut').length,rf=(p.recep||[]).filter(x=>x&&x.s==='falta').length;
     return [k.ok&&`<span class="tag ok">${k.ok} ✓</span>`,k.pa&&`<span class="tag pa">${k.pa} parcial</span>`,k.fa&&`<span class="tag fa">${k.fa} falta</span>`,k.pe&&`<span class="tag">${k.pe} pendent</span>`,(rp||rf)&&`<span class="tag ${rf?'fa':'ok'}">Viver ${rp}/${k.n}</span>`].filter(Boolean).join(' ')};
-  $('#otab').innerHTML=`<table class="dt"><thead><tr><th>#</th><th>Tipus</th><th>Client / proveïdor</th><th>Doc.</th><th>Comercial</th><th>Línies</th><th>Estat</th><th>Detall</th><th>Incidència</th></tr></thead><tbody>${ps.map((p,i)=>`<tr data-id="${esc(p.id)}" class="${p.tipus==='recollida'?'trr':''}"><td><b>${i+1}</b></td><td>${p.tipus==='recollida'?'<span class="tag rc">Recollida</span>':p.tipus==='agencia'?'<span class="tag ag">Agència</span>'+(p.agencia?`<br><span class="meta">${esc(p.agencia)}</span>`:''):'<span class="tag en">Entrega</span>'}</td><td><b>${esc(p.nom)}</b>${p.horari?`<br><span class="meta">${esc(p.horari)}</span>`:''}</td><td>${esc(p.albara||'')}</td><td>${esc(p.comercial||[...new Set((p.linies||[]).map(l=>p.tipus==='recollida'?comOf(l):'').filter(Boolean))].join(', '))}</td><td>${(p.linies||[]).length}</td><td>${st(p)}</td><td>${det(p)}</td><td>${p.incid?`<span class="hasinc">${esc(p.incid)}</span>`:''}</td></tr>`).join('')}</tbody></table>`}
+  $('#otab').innerHTML=`<table class="dt"><thead><tr><th>#</th><th>Tipus</th><th>Client / proveïdor</th><th>Doc.</th><th>Comercial</th><th>Línies</th><th>Estat</th><th>Detall</th><th>Incidència</th></tr></thead><tbody>${ps.map((p,i)=>`<tr data-id="${esc(p.id)}" class="${p.tipus==='recollida'?'trr':''}"><td><b>${p.tipus==='agencia'?'':i+1}</b></td><td>${p.tipus==='recollida'?'<span class="tag rc">Recollida</span>':p.tipus==='agencia'?'<span class="tag ag">Agència</span>'+(p.agencia?`<br><span class="meta">${esc(p.agencia)}</span>`:''):'<span class="tag en">Entrega</span>'}</td><td><b>${esc(p.nom)}</b>${p.horari?`<br><span class="meta">${esc(p.horari)}</span>`:''}</td><td>${esc(p.albara||'')}</td><td>${esc(p.comercial||[...new Set((p.linies||[]).map(l=>p.tipus==='recollida'?comOf(l):'').filter(Boolean))].join(', '))}</td><td>${(p.linies||[]).length}</td><td>${st(p)}</td><td>${det(p)}</td><td>${p.incid?`<span class="hasinc">${esc(p.incid)}</span>`:''}</td></tr>`).join('')}</tbody></table>`}
 function renderO(ps){
   const AG=ps.filter(p=>p.tipus==='agencia'),E=ps.filter(p=>p.tipus!=='recollida'&&p.tipus!=='agencia'),R=ps.filter(p=>p.tipus==='recollida'),I=ps.filter(p=>p.incid),A=R.filter(p=>p.fet&&!p.albaraOk),LF=R.reduce((n,p)=>n+recSt(p).fa+recSt(p).pa,0);
   $('#sum').innerHTML=[[E.filter(p=>p.fet).length+' / '+E.length,'Entregues fetes'],[R.filter(p=>p.fet).length+' / '+R.length,'Recollides fetes'],[I.length,'Incidències'],[LF,'Línies de recollida que falten o parcials'],[A.length,'Recollides sense albarà revisat']].filter(x=>!AG.length||!/Recollid/.test(x[1])||R.length).concat(AG.length?[[AG.filter(p=>p.fet).length+' / '+AG.length,'Comandes carregades a agència'],[AG.reduce((n,p)=>n+recSt(p).fa+recSt(p).pa,0),'Línies que no surten o amb altra qt']]:[]).filter(x=>!AG.length||E.length||!/Entregues/.test(x[1]))
     .map(([b,s])=>`<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
-  $('#olist').innerHTML=ps.length?ps.map((p,i)=>{const del=armed===p.id;
-    return `<li class="${p.tipus==='recollida'?'rec':''}${p.fet?' fet':''}" data-id="${esc(p.id)}"><span class="n">${i+1}</span>
+  {const h=$('#olist-h');if(h)h.textContent=ps.length&&ps.every(p=>p.tipus==='agencia')?'Comandes':'Parades en ordre de ruta'}
+  $('#olist').innerHTML=ps.length?ps.map((p,i)=>{const del=armed===p.id,ag=p.tipus==='agencia';
+    return `<li class="${p.tipus==='recollida'?'rec':''}${p.fet?' fet':''}" data-id="${esc(p.id)}">${ag?'<span class="n agn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/></svg></span>':`<span class="n">${i+1}</span>`}
     <div><b>${esc(p.nom||'—')}</b> <span class="meta">· ${p.tipus==='recollida'?'Recollida':p.tipus==='agencia'?'Agència '+esc(p.agencia||''):'Entrega'}${p.albara?(p.tipus==='agencia'?' · Comanda ':' · Alb. ')+esc(p.albara):''}${p.tipus==='agencia'&&(p.bout||p.carros)?' · '+esc(p.bout||p.carros):''}</span><br>
     <span class="meta">${p.fet?'✓ fet a les '+esc(hhmm(p.fetAt))+(names[p.fetPer]?' per '+esc(names[p.fetPer]):''):'Pendent'}${p.tipus==='recollida'&&p.fet?(p.albaraOk?' · albarà OK':' · albarà no revisat'):''}</span>
     ${p.tipus==='agencia'&&(p.linies||[]).length?(()=>{const st=recSt(p);const bad=(p.linies||[]).map((l,j)=>[l,(p.rec||[])[j]]).filter(([l,x])=>x&&(x.s==='falta'||x.s==='parcial'));
@@ -741,7 +743,7 @@ function renderO(ps){
     ${p.incid?`<br><span class="hasinc">Incidència: ${esc(p.incid)}</span>`:''}
     ${p.tipus!=='recollida'?resAlert(p.nom):''}
     ${linesO(p)}</div>
-    <div class="bt edonly"><button data-o="up" aria-label="Pujar">↑</button><button data-o="dn" aria-label="Baixar">↓</button><button data-o="ed">Editar</button><button data-o="del" class="del">${del?'Segur?':'Eliminar'}</button></div></li>`}).join(''):'<li><span></span><span class="meta">Encara no hi ha parades. Afegeix-ne amb el botó de sota.</span></li>';
+    <div class="bt edonly">${ag?'':'<button data-o="up" aria-label="Pujar">↑</button><button data-o="dn" aria-label="Baixar">↓</button>'}<button data-o="ed">Editar</button><button data-o="del" class="del">${del?'Segur?':'Eliminar'}</button></div></li>`}).join(''):'<li><span></span><span class="meta">Encara no hi ha parades. Afegeix-ne amb el botó de sota.</span></li>';
 }
 async function resolveNames(ps){if(!user)return;const ids=[...new Set(ps.map(p=>p.fetPer).filter(Boolean))].filter(i=>!names[i]);if(!ids.length)return;
   try{const r=await user.profiles(ids);let ch=false;for(const i of ids){const n=r?.[i]?.name||'';if(n){names[i]=n;ch=true}}if(ch)render()}catch(e){}}
