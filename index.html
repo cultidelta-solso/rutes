@@ -62,7 +62,7 @@ main{max-width:900px;margin:0 auto;padding:16px max(16px,3vw) 60px}
     <input type="date" id="f-data" aria-label="Dia">
     <select id="f-ruta" aria-label="Ruta"></select>
   </div>
-  <nav class="tabs" id="nav" hidden><a href="#xofer" id="t-x"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h11v9H2zM13 10h4l3.5 3.5V16H13z"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg><span>Xofer</span></a><a href="#viver" id="t-v"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-8M12 13c0-5 3.5-8 8-8 0 5-3.5 8-8 8zM12 15c0-4-2.8-6.5-7-6.5 0 4 2.8 6.5 7 6.5z"/></svg><span>Viver</span></a><a href="#comercial" id="t-c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v11H3zM8 8V5h8v3M3 13h18"/></svg><span>Comercial</span></a><a href="#logistica" id="t-o"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v17H6zM9 2.5h6v3H9zM9 10h6M9 14h6M9 18h4"/></svg><span>Logística</span></a></nav>
+  <nav class="tabs" id="nav" hidden><a href="#xofer" id="t-x"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h11v9H2zM13 10h4l3.5 3.5V16H13z"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg><span>Xofer</span></a><a href="#viver" id="t-v"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-8M12 13c0-5 3.5-8 8-8 0 5-3.5 8-8 8zM12 15c0-4-2.8-6.5-7-6.5 0 4 2.8 6.5 7 6.5z"/></svg><span>Viver</span></a><a href="#comercial" id="t-c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v11H3zM8 8V5h8v3M3 13h18"/></svg><span>Comercial</span></a><a href="#compres" id="t-p"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3"/></svg><span>Compres</span></a><a href="#logistica" id="t-o"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v17H6zM9 2.5h6v3H9zM9 10h6M9 14h6M9 18h4"/></svg><span>Logística</span></a></nav>
 </header>
 
 <main>
@@ -220,6 +220,22 @@ label.ck input{width:24px;height:24px}
   <div class="box"><h2>En reserva per als seus clients</h2><div id="c-res"></div></div>
   </div></div>
 </section>
+<section id="v-p" hidden>
+  <div class="box">
+    <div class="vh"><h2>Control de compres</h2><button id="cp-xls">Exportar a Excel</button></div>
+    <p class="hint" style="margin:0 0 10px">Planta recollida a proveïdors segons les rutes. Contrasta cada recollida amb l'albarà físic: marca cada línia amb ✓ si coincideix o ≠ si no, i apunta el número d'albarà del proveïdor.</p>
+    <div class="grid">
+      <label class="f">Des del dia<input type="date" id="cp-des"></label>
+      <label class="f">Fins al dia<input type="date" id="cp-fins"></label>
+      <label class="f">Proveïdor<select id="cp-prov"><option value="">Tots</option></select></label>
+      <label class="f">Agrupa<select id="cp-g"><option value="dia">Per dia</option><option value="prov">Per proveïdor</option></select></label>
+      <label class="f">Cerca<input id="cp-q" type="search" placeholder="Espècie, client, núm. d'albarà…" autocomplete="off"></label>
+      <label class="ck"><input type="checkbox" id="cp-pend"> Només pendents de contrastar</label>
+    </div>
+  </div>
+  <div class="sum" id="cp-sum"></div>
+  <div id="cp-list"></div>
+</section>
 <section id="v-o" hidden>
   <div class="box edonly" id="b-imp">
     <h2>Importar ruta (Word o PDF de MicGestió)</h2>
@@ -286,7 +302,7 @@ label.ck input{width:24px;height:24px}
   </div>
   <div class="box" id="b-rols" hidden>
     <h2>Usuaris i permisos</h2>
-    <p class="hint" style="margin:0 0 10px">Xofer: només la seva ruta. Viver: Viver i Xofer. Comercial: el seu panell comercial (i el dels altres en consulta) i Logística només per consultar (cal posar el nom amb què surt a les rutes). Logística: tot, i és l'únic rol que pot crear rutes. Aquest apartat només el veu l'administrador.</p>
+    <p class="hint" style="margin:0 0 10px">Xofer: només la seva ruta. Viver: Viver i Xofer. Comercial: el seu panell comercial (i el dels altres en consulta) i Logística només per consultar (cal posar el nom amb què surt a les rutes). Compres: la pestanya Compres per contrastar les recollides amb els albarans, i Logística i Comercial per consultar. Logística: tot, i és l'únic rol que pot crear rutes. Aquest apartat només el veu l'administrador.</p>
     <h3 style="margin:6px 0">Nou usuari</h3>
     <div class="grid">
       <label class="f">Nom<input id="nu-nom" autocomplete="off"></label>
@@ -434,6 +450,30 @@ table.dt td button[aria-pressed=true]{background:var(--g);color:#fff;border-colo
 .ubl{margin-top:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ubl .link{min-height:32px;padding:0 4px;font-size:14px}
 .rsbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,200px);gap:8px}
 @media(max-width:600px){.rsbar{grid-template-columns:1fr}}
+.cpg>h2{margin:20px 0 8px;font-size:20px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.cpg>h2 small{font-size:14px;font-weight:500;color:var(--mute)}
+.cpc{background:var(--card);border-radius:16px;box-shadow:var(--sh);border-left:8px solid var(--o);padding:14px 16px;margin-bottom:12px}
+.cpc.done{border-left-color:var(--g)}.cpc.dif{border-left-color:var(--red)}
+.cph{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start;margin-bottom:6px}.cph h3{margin:0;font-size:18px}
+.cptags{display:flex;gap:6px;flex-wrap:wrap}
+.cpc tr.cpok td{background:var(--g2)}.cpc tr.cpdif td{background:var(--redbg)}
+.cpb{display:flex;gap:4px;align-items:center}.cpb button{min-width:44px;min-height:38px;padding:4px 8px;font-size:17px}
+.cpb button[aria-pressed=true]{background:var(--g);color:#fff;border-color:var(--g)}.cpb button.fx[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.cpb input{width:96px;min-height:38px;padding:4px 8px}
+.cpf{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:10px}.cpf .f{flex:0 1 230px}.cpf .cpn{flex:1 1 280px}.cpw{margin-left:auto}
+@media(max-width:760px){.tabs a span{font-size:12px}}
+.cpc table.dt tbody tr:hover{background:none}
+@media(max-width:700px){
+.cpc table.dt thead{display:none}.cpc table.dt,.cpc table.dt tbody{display:block}
+.cpc table.dt tr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:10px 8px;border-bottom:1px solid var(--line);border-radius:8px}
+.cpc table.dt tr::before,.cpc table.dt tr::after{content:'';flex-basis:100%;height:0}
+.cpc table.dt tr::before{order:4}.cpc table.dt tr::after{order:7}
+.cpc table.dt td{display:block;border:0;padding:0;background:none!important}.cpc table.dt td::before{content:none!important}
+.cpc table.dt tr.cpok{background:var(--g2)}.cpc table.dt tr.cpdif{background:var(--redbg)}
+.cpc td[data-l=Qt]{order:1;font-size:18px}.cpc td[data-l=Article]{order:2;font-weight:700}.cpc td[data-l=Format]{order:3}
+.cpc td[data-l="Per a"]{order:5;color:var(--mute);font-size:14px}.cpc td[data-l="Per a"]::after{content:' ·'}
+.cpc td[data-l=Comercial]{order:6;color:var(--mute);font-size:14px}
+.cpc td[data-l=Xofer]{order:8}.cpc td[data-l=Viver]{order:9}.cpc td[data-l="Albarà físic"]{order:10;margin-left:auto}
+.cpf .f,.cpf .cpn{flex-basis:100%}.cpw{margin-left:0}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
@@ -509,16 +549,17 @@ const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Stri
 const hhmm=iso=>{try{const d=new Date(iso);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}catch(e){return''}};
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const COLS={entrega:['Qt','Espècie / varietat','Format','Origen','Arribada','Estat','Observacions'],recollida:['Qt','Article','Format','Per a (albarà / client)','Destí','Observacions']};
+const ptrIn={v:false,p:false};
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
 const armF={};let db=null,user=null,me=null,rutes=[],parades=[],rutaId=ls.get('ruta')||null,uR=null,uP=null,editId=null,armed=null,pending=false,names={};
 let date=ls.get('data')||ymd(new Date());
 
-const TABS={x:['#xofer','#t-x','#v-x'],v:['#viver','#t-v','#v-v'],c:['#comercial','#t-c','#v-c'],o:['#logistica','#t-o','#v-o']};
-const ROLES={xofer:['x'],viver:['v','x'],comercial:['c','o'],oficina:['x','v','c','o']};
-const ROLN={xofer:'Xofer',viver:'Viver',comercial:'Comercial',oficina:'Logística'};
-let allowed=null,isEd=false,myCom='',seenAt='',seenLoaded=false;
-function view(){const k=({'#logistica':'o','#oficina':'o','#viver':'v','#comercial':'c'})[location.hash]||'x';
+const TABS={x:['#xofer','#t-x','#v-x'],v:['#viver','#t-v','#v-v'],c:['#comercial','#t-c','#v-c'],p:['#compres','#t-p','#v-p'],o:['#logistica','#t-o','#v-o']};
+const ROLES={xofer:['x'],viver:['v','x'],comercial:['c','o'],compres:['p','o','c'],oficina:['x','v','c','p','o']};
+const ROLN={xofer:'Xofer',viver:'Viver',comercial:'Comercial',compres:'Compres',oficina:'Logística'};
+let allowed=null,isEd=false,myCom='',myRol='',seenAt='',seenLoaded=false;
+function view(){const k=({'#logistica':'o','#oficina':'o','#viver':'v','#comercial':'c','#compres':'p'})[location.hash]||'x';
   if(!allowed){for(const t in TABS)$(TABS[t][2]).hidden=t!=='x';return}
   if(!allowed.includes(k)){location.hash=TABS[allowed[0]][0];return}
   $('#nav').hidden=allowed.length<2;
@@ -954,8 +995,9 @@ function drvTag(x){const l=x.l,rc=x.rc;if(!x.p.fet&&!rc)return'<span class="tag"
 function groupBy(arr,f){const m=new Map();arr.forEach(x=>{const k=f(x)||'Sense client';if(!m.has(k))m.set(k,[]);m.get(k).push(x)});return[...m.entries()].sort((a,b)=>a[0].localeCompare(b[0]))}
 function renderV(){
   try{renderC()}catch(e){console.error(e)}
-  if(!db)return;const a=document.activeElement;if(a&&a.tagName==='INPUT'&&$('#v-v').contains(a)&&a.id!=='rs-q'){pendV=true;return}
-  const items=recItems().filter(x=>x.d===date);
+  try{renderP()}catch(e){console.error(e)}
+  if(!db)return;const a=document.activeElement;if(ptrIn.v||(a&&a.tagName==='INPUT'&&$('#v-v').contains(a)&&a.id!=='rs-q')){pendV=true;return}
+  const items=recItems().filter(x=>x.d===date);const recDay=new Set(items.map(x=>x.p.id+'-'+x.i));
   const nR=items.filter(x=>x.rp?.s==='rebut').length;
   $('#rc-cnt').textContent=items.length?nR+' / '+items.length+' línies rebudes':'';
   $('#rc-list').innerHTML=items.length?groupBy(items,x=>String(x.l[3]).replace(/^\d+\s*·\s*/,'')).map(([cl,xs])=>`<div class="grp"><h3>${esc(cl)} <small>${esc([...new Set(xs.map(x=>comOf(x.l)).filter(Boolean))].join(', '))}</small></h3><ul class="rl">${xs.map(x=>{const s=x.rp?.s||'',k=x.p.id+'-'+x.i;
@@ -969,7 +1011,7 @@ function renderV(){
   const gby=$('#rs-g').value;
   $('#rs-list').innerHTML=rs.length?groupBy(rs,x=>gby==='ubi'?(x.rp.ubi||'Sense ubicació'):String(x.l[3]).replace(/^\d+\s*·\s*/,'')).map(([cl,xs])=>`<div class="grp"><h3>${gby==='ubi'?`<span class="ubi${cl==='Sense ubicació'?' no':''}">${esc(cl)}</span>`:esc(cl)} <small>${xs.length} ${xs.length>1?'línies':'línia'}${gby==='cli'?' · '+esc([...new Set(xs.map(x=>comOf(x.l)).filter(Boolean))].join(', ')):''}</small></h3><ul class="rl">${xs.map(x=>{const qn=x.rc?.s==='parcial'&&x.rc.q?x.rc.q:x.l[0],k=x.p.id+'-'+x.i,ed=editUbi===k;
     return `<li data-p="${esc(x.p.id)}" data-i="${x.i}"><div><span class="q">${esc(qn)}</span> <b>${esc(x.l[1])}</b> ${esc(x.l[2]||'')}
-      <div class="ubl">${gby==='cli'?(x.rp.ubi?`<span class="ubi">${esc(x.rp.ubi)}</span>`:'<span class="ubi no">Sense ubicació</span>'):`<span class="meta">Per a ${esc(String(x.l[3]).replace(/^\d+\s*·\s*/,''))}</span>`} <button class="link" data-v="uedit">${x.rp.ubi?'Canviar':'Posar ubicació'}</button></div>
+      <div class="ubl">${gby==='cli'?(x.rp.ubi?`<span class="ubi">${esc(x.rp.ubi)}</span>`:'<span class="ubi no">Sense ubicació</span>'):`<span class="meta">Per a ${esc(String(x.l[3]).replace(/^\d+\s*·\s*/,''))}</span>`} ${x.d===date&&recDay.has(k)?(x.rp.ubi?'':'<span class="meta">posa-la a Recepció, a dalt</span>'):`<button class="link" data-v="uedit">${x.rp.ubi?'Canviar':'Posar ubicació'}</button>`}</div>
       <div class="d">${esc(x.p.nom)} · rebut ${esc(fmtD(x.d))} (${esc(days(x.rp.at))})</div></div>
     <div class="b2"><button data-v="out">Ha sortit</button></div>
     ${ed?`<div class="ub"><label for="ue-${esc(k)}">Ubicació</label><input id="ue-${esc(k)}" data-v="ubi" value="${esc(x.rp.ubi||'')}" placeholder="Carril 3, carro 12…" enterkeyhint="done"><button data-v="usave" class="pri">Desar</button></div>`:''}</li>`}).join('')}</ul></div>`).join('')
@@ -977,6 +1019,11 @@ function renderV(){
   if(focusUbi){const el=document.getElementById(focusUbi);focusUbi='';if(el){el.focus();try{el.select()}catch(e){}}}
 }
 let pendV=false,editUbi='',focusUbi='';const ubiT={};
+const ptrWatch=(sec,k,flush)=>{$(sec).addEventListener('pointerdown',()=>{ptrIn[k]=true},true);
+  let t=null;const done=()=>{clearTimeout(t);if(!ptrIn[k])return;ptrIn[k]=false;flush()};
+  addEventListener('click',()=>{if(ptrIn[k])setTimeout(done,0)},true);
+  const up=()=>{if(!ptrIn[k])return;clearTimeout(t);t=setTimeout(done,700)};addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true)};
+ptrWatch('#v-v','v',()=>{const a=document.activeElement;if(pendV&&!(a&&a.tagName==='INPUT'&&$('#v-v').contains(a)&&a.id!=='rs-q')){pendV=false;renderV()}});
 $('#rs-g').addEventListener('change',renderV);
 $('#v-v').addEventListener('focusout',()=>setTimeout(()=>{if(pendV&&!$('#v-v').contains(document.activeElement)){pendV=false;renderV()}},50));
 $('#rs-q').addEventListener('input',renderV);
@@ -1079,6 +1126,79 @@ $('#c-gest').addEventListener('change',renderC);
 $('#v-c').addEventListener('click',async e=>{const b=e.target.closest('[data-c="gest"]');if(!b||!db)return;if(myCom&&!isEd&&!isCom(cData().iss.find(x=>x.p.id===b.closest('[data-k]').dataset.p&&x.k===b.closest('[data-k]').dataset.k)?.com||'',myCom))return;const it=b.closest('[data-k]'),p=allPar.find(x=>x.id===it.dataset.p),k=it.dataset.k;if(!p)return;
   const G={...(p.gest||{})};if(G[k])delete G[k];else G[k]={at:new Date().toISOString(),per:me||null};b.disabled=true;
   try{await db.doc('parades/'+p.id).update({gest:G})}catch(err){b.disabled=false;alertMsg('No s\'ha pogut desar.')}});
+// ---- Control de compres ----
+let pendP=false,focusCp='';
+const canP=()=>isEd||myRol==='compres';
+$('#cp-des').value=ls.get('cpdes')||ago(7);$('#cp-fins').value=ls.get('cpfins')||ymd(new Date());$('#cp-g').value=ls.get('cpg')||'dia';
+const provK=t=>norm(t).replace(/\s+/g,' ').trim();
+const cliOf=l=>String(l[3]||'').replace(/^\d+\s*·\s*/,'');
+function cpSt(p){const n=(p.linies||[]).length,c=curArr(p,'compL');let ok=0,dif=0;for(let i=0;i<n;i++){const x=c[i];if(x&&x.s==='ok')ok++;else if(x&&x.s==='dif')dif++}
+  return{n,ok,dif,done:n>0?ok+dif===n:!!p.compA}}
+function cpStops(only){const des=$('#cp-des').value||'0000',fins=$('#cp-fins').value||'9999',pv=$('#cp-prov').value,q=norm($('#cp-q').value.trim());
+  return allRec.map(p=>({p,r:allRut[p.ruta],d:allRut[p.ruta]?.data||''})).filter(x=>x.d>=des&&x.d<=fins)
+    .filter(x=>!pv||provK(x.p.nom)===pv).filter(x=>!only||!cpSt(x.p).done)
+    .filter(x=>!q||norm([x.p.nom,x.p.albara,x.p.compA,x.p.compN,...(x.p.linies||[]).map(l=>l.join(' '))].join(' ')).includes(q))
+    .sort((a,b)=>b.d.localeCompare(a.d)||String(a.r?.nom||'').localeCompare(String(b.r?.nom||''))||((a.p.ordre||0)-(b.p.ordre||0)))}
+const expQ=(p,i,l)=>{const rc=(p.rec||[])[i];return !rc||rc.s==='ok'?String(l[0]):rc.s==='parcial'?String(rc.q||'?'):'0'};
+function cpDrv(p,i){const rc=(p.rec||[])[i];if(rc)return rc.s==='ok'?'<span class="tag ok">Recollit</span>':rc.s==='parcial'?`<span class="tag pa">Parcial: ${esc(rc.q||'?')}</span>`:'<span class="tag fa">No recollit</span>';
+  return p.fet?'<span class="tag">Sense revisar</span>':'<span class="meta">Pendent</span>'}
+function cpViv(p,i,l){if(!toViver(l))return `<span class="meta">${esc(l[4]||'Directe')}</span>`;const rp=(p.recep||[])[i];if(!rp)return'<span class="meta">—</span>';
+  return rp.s==='rebut'?`<span class="tag ok">Rebut</span>${rp.ubi?' <span class="meta">'+esc(rp.ubi)+'</span>':''}`:'<span class="tag fa">No arribat</span>'}
+function cpCell(p,i,ed){const c=curArr(p,'compL')[i],s=c?.s||'';
+  if(!ed)return s==='ok'?'<span class="tag ok">Coincideix</span>':s==='dif'?`<span class="tag fa">Diferència${c.q?': '+esc(c.q):''}</span>`:'<span class="meta">Pendent</span>';
+  return `<div class="cpb"><button data-cp="ok" aria-pressed="${s==='ok'}" aria-label="Coincideix amb l'albarà" title="Coincideix amb l'albarà">✓</button><button data-cp="dif" class="fx" aria-pressed="${s==='dif'}" aria-label="No coincideix" title="No coincideix">≠</button>${s==='dif'?`<input data-cp="q" inputmode="decimal" aria-label="Quantitat que diu l'albarà" placeholder="Qt albarà" value="${esc(c.q||'')}">`:''}</div>`}
+function cpCard(x,ed){const p=x.p,st=cpSt(p),L=p.linies||[],td=ymd(new Date());
+  const pk=p.fet?`<span class="tag ok">Recollida ${esc(hhmm(p.fetAt))}</span>`:x.d<td?'<span class="tag fa">Sense confirmar pel xofer</span>':x.d===td?'<span class="tag">Es recull avui</span>':'<span class="tag">Prevista</span>';
+  const cs=st.done?(st.dif?`<span class="tag fa">Amb diferències (${st.dif})</span>`:'<span class="tag ok">Contrastada</span>'):`<span class="tag pa">Pendent de contrastar${st.ok+st.dif?' · '+(st.ok+st.dif)+'/'+st.n:''}</span>`;
+  const th=t=>`<th><span class="thl">${t}</span></th>`;
+  return `<article class="cpc${st.done?(st.dif?' dif':' done'):''}" data-p="${esc(p.id)}">
+  <div class="cph"><div><h3>${esc(p.nom)}</h3><div class="meta">${esc(diaSet(x.d))} · ${esc(x.r?.nom||'')}${p.albara?' · doc. ruta '+esc(p.albara):''}</div></div><div class="cptags">${pk}${p.albaraOk?'<span class="tag ok">Albarà revisat pel xofer</span>':''}${cs}</div></div>
+  ${L.length?`<div class="tw"><table class="dt stack"><thead><tr>${['Qt','Article','Format','Per a','Comercial','Xofer','Viver','Albarà físic'].map(th).join('')}</tr></thead><tbody>${L.map((l,i)=>{const c=curArr(p,'compL')[i],e=expQ(p,i,l);
+    return `<tr data-i="${i}" class="${c?.s==='dif'?'cpdif':c?.s==='ok'?'cpok':''}"><td data-l="Qt"><b>${esc(l[0])}</b>${e!==String(l[0])?` <span class="meta">(recollit ${esc(e)})</span>`:''}</td><td data-l="Article">${esc(l[1])}</td><td data-l="Format">${esc(l[2]||'')}</td><td data-l="Per a">${esc(cliOf(l))}</td><td data-l="Comercial">${esc(comOf(l)||p.comercial||'')}</td><td data-l="Xofer">${cpDrv(p,i)}</td><td data-l="Viver">${cpViv(p,i,l)}</td><td data-l="Albarà físic">${cpCell(p,i,ed)}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="meta">Recollida sense línies a la ruta.</p>'}
+  <div class="cpf">${ed?`<label class="f">Núm. albarà proveïdor<input data-cp="alb" value="${esc(p.compA||'')}" placeholder="Número de l'albarà en paper"></label><label class="f cpn">Observacions<input data-cp="nota" value="${esc(p.compN||'')}" placeholder="Diferències, preu, factura…"></label>${L.length&&!st.done?'<button data-cp="allok" class="pri">Tot coincideix</button>':''}`
+    :`<span class="meta">${p.compA?'Albarà proveïdor: <b>'+esc(p.compA)+'</b>':'Sense núm. d\'albarà'}${p.compN?' · '+esc(p.compN):''}</span>`}${p.compAt?`<span class="meta cpw">Contrastat el ${esc(fmtD(String(p.compAt).slice(0,10)))}${names[p.compPer]?' per '+esc(names[p.compPer]):''}</span>`:''}</div>
+  </article>`}
+function renderP(){if(!db||!$('#cp-list'))return;const a=document.activeElement;if(ptrIn.p||(a&&a.tagName==='INPUT'&&a.dataset.cp&&$('#v-p').contains(a))){pendP=true;return}
+  const ed=canP();document.body.classList.toggle('cpro',!ed);
+  const des=$('#cp-des').value||'0000',fins=$('#cp-fins').value||'9999';
+  const pm=new Map();allRec.forEach(p=>{const d=allRut[p.ruta]?.data||'';if(d<des||d>fins)return;const k=provK(p.nom);if(k&&!pm.has(k))pm.set(k,p.nom)});
+  const cur=$('#cp-prov').value;const opts='<option value="">Tots</option>'+[...pm.entries()].sort((x,y)=>String(x[1]).localeCompare(String(y[1]),'ca')).map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join('');
+  if($('#cp-prov').dataset.o!==opts){$('#cp-prov').innerHTML=opts;$('#cp-prov').dataset.o=opts}$('#cp-prov').value=pm.has(cur)?cur:'';
+  const A=cpStops(false),St=A.map(x=>cpSt(x.p));
+  $('#cp-sum').innerHTML=[[A.length,'Recollides'],[St.reduce((n,t)=>n+t.n,0),'Línies'],[St.filter(t=>t.done&&!t.dif).length,'Contrastades OK'],[St.filter(t=>t.dif).length,'Amb diferències'],[St.filter(t=>!t.done).length,'Pendents de contrastar']]
+    .map(([b,t])=>`<div><b>${esc(b)}</b><span>${esc(t)}</span></div>`).join('');
+  const S=$('#cp-pend').checked?A.filter((x,k)=>!St[k].done):A,g=$('#cp-g').value;
+  const G=g==='prov'?groupBy(S,x=>String(x.p.nom||'Sense proveïdor')):(()=>{const m=new Map();S.forEach(x=>{if(!m.has(x.d))m.set(x.d,[]);m.get(x.d).push(x)});return[...m.entries()]})();
+  $('#cp-list').innerHTML=S.length?G.map(([k,xs])=>`<section class="cpg"><h2>${esc(g==='prov'?k:cap1(diaSet(k)||'Sense data'))} <small>${xs.length} ${xs.length>1?'recollides':'recollida'}</small></h2>${xs.map(x=>cpCard(x,ed)).join('')}</section>`).join('')
+    :`<div class="msg">${A.length?'Tot contrastat en aquest període.':'Cap recollida a proveïdor en aquest període.'}</div>`;
+  if(focusCp){const [pid,i]=focusCp.split('|');focusCp='';const el=document.querySelector(`#cp-list [data-p="${CSS.escape(pid)}"] tr[data-i="${i}"] input[data-cp="q"]`);if(el)el.focus()}}
+async function setComp(pid,i,fn){const p=allRec.find(x=>x.id===pid);if(!p)return;const c=curArr(p,'compL');while(c.length<(p.linies||[]).length)c.push(null);
+  if(i<0)for(let k=0;k<c.length;k++)c[k]=fn(c[k],k);else c[i]=fn(c[i],i);putArr(p,'compL',c);renderP();
+  try{await db.doc('parades/'+pid).update({compL:c,compAt:new Date().toISOString(),compPer:me||null})}catch(e){alertMsg('No s\'ha pogut desar.')}}
+$('#v-p').addEventListener('click',e=>{const b=e.target.closest('button[data-cp]');if(!b||!db||!canP())return;const pid=b.closest('[data-p]').dataset.p,v=b.dataset.cp,now=new Date().toISOString(),mk=s=>({s,q:'',at:now,per:me||null});
+  if(v==='allok'){setComp(pid,-1,c=>c||mk('ok'));return}
+  const i=+b.closest('tr').dataset.i;
+  if(v==='ok')setComp(pid,i,c=>c&&c.s==='ok'?null:mk('ok'));
+  if(v==='dif'){const was=curArr(allRec.find(x=>x.id===pid)||{},'compL')[i];if(!(was&&was.s==='dif'))focusCp=pid+'|'+i;setComp(pid,i,c=>c&&c.s==='dif'?null:mk('dif'))}});
+$('#v-p').addEventListener('change',e=>{const t=e.target,k=t.dataset.cp;if(!k||!db||!canP())return;const pid=t.closest('[data-p]').dataset.p,now=new Date().toISOString();
+  if(k==='q'){const i=+t.closest('tr').dataset.i;setComp(pid,i,c=>({...(c||{s:'dif',at:now,per:me||null}),q:t.value.trim()}))}
+  if(k==='alb'||k==='nota'){db.doc('parades/'+pid).update({[k==='alb'?'compA':'compN']:t.value.trim(),compAt:now,compPer:me||null}).catch(()=>alertMsg('No s\'ha pogut desar.'))}});
+$('#v-p').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.cp){e.preventDefault();e.target.blur()}});
+ptrWatch('#v-p','p',()=>{const a=document.activeElement;if(pendP&&!(a&&a.tagName==='INPUT'&&a.dataset.cp&&$('#v-p').contains(a))){pendP=false;renderP()}});
+$('#v-p').addEventListener('focusout',()=>setTimeout(()=>{if(pendP&&!$('#v-p').contains(document.activeElement)){pendP=false;renderP()}},50));
+[['#cp-des','cpdes'],['#cp-fins','cpfins'],['#cp-g','cpg']].forEach(([id,k])=>$(id).addEventListener('change',e=>{ls.set(k,e.target.value);renderP()}));
+$('#cp-prov').addEventListener('change',renderP);$('#cp-pend').addEventListener('change',renderP);$('#cp-q').addEventListener('input',renderP);
+$('#cp-xls').addEventListener('click',async e=>{const b=e.target;b.disabled=true;b.textContent='Preparant…';
+  try{if(!window.XLSX)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+    const S=cpStops($('#cp-pend').checked).slice().reverse(),rows=[],RC={ok:'Recollit',parcial:'Parcial',falta:'No recollit'};
+    for(const x of S){const p=x.p,c=curArr(p,'compL');(p.linies||[]).forEach((l,i)=>{const rc=(p.rec||[])[i],rp=(p.recep||[])[i],k=c[i];
+      rows.push({Data:x.d,Ruta:x.r?.nom||'',Proveïdor:p.nom,'Doc. ruta':p.albara||'','Albarà proveïdor':p.compA||'','Qt demanada':l[0],Article:l[1],Format:l[2]||'','Per a':cliOf(l),Comercial:comOf(l)||p.comercial||'',
+        Xofer:rc?RC[rc.s]:(p.fet?'Sense revisar':'Pendent'),'Qt recollida':expQ(p,i,l),Viver:!toViver(l)?(l[4]||'Directe'):rp?(rp.s==='rebut'?'Rebut':'No arribat'):'',Ubicació:rp?.ubi||'',
+        'Contrast albarà':k?(k.s==='ok'?'Coincideix':'Diferència'):'Pendent','Qt albarà':k?.s==='dif'?k.q||'':'',Observacions:p.compN||''})})}
+    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows.length?rows:[{Info:'Sense dades en aquest període'}]),'Compres');
+    XLSX.writeFile(wb,'Compres_'+($('#cp-des').value||'')+'_'+($('#cp-fins').value||'')+'.xlsx')}
+  catch(err){console.error(err);alertMsg('No s\'ha pogut exportar.')}
+  b.disabled=false;b.textContent='Exportar a Excel'});
 function subAll(){
   uAR&&uAR();uRT&&uRT();
   const hp=s=>{allPar=s.docs.map(d=>({...d.data(),id:d.id}));allRec=allPar.filter(p=>p.tipus==='recollida');renderV();render()};
@@ -1117,8 +1237,8 @@ $('#u-list').addEventListener('click',async e=>{const b=e.target.closest('[data-
     if(b.dataset.u2==='pw'){await window.fbReset(u.email);alertMsg('S\'ha enviat un correu a '+u.email+' per canviar la contrasenya.')}}
   catch(err){alertMsg('No s\'ha pogut desar.')}});
 async function loadRole(){
-  const apply=d=>{const r=(d&&d.actiu!==false)?d.rol:'';allowed=ROLES[r]||['x'];isEd=r==='oficina';myCom=r==='comercial'?(d.com||''):'';
-    $('#me-name').textContent=d?.nom||'';$('#b-exp').hidden=!isEd;view();renderC();
+  const apply=d=>{const r=(d&&d.actiu!==false)?d.rol:'';allowed=ROLES[r]||['x'];isEd=r==='oficina';myRol=r;myCom=r==='comercial'?(d.com||''):'';
+    $('#me-name').textContent=d?.nom||'';$('#b-exp').hidden=!isEd;view();renderC();try{renderP()}catch(e){}
     if(isEd&&window.fbIsAdmin===true&&!loadRole.sub){loadRole.sub=db.collection('usuaris').onSnapshot(s=>{usrs=s.docs.map(x=>({...x.data(),id:x.id}));renderUsrs()},()=>{})}
     if(d&&d.actiu===false)window.fbLogout()};
   db.doc('usuaris/'+me).onSnapshot(sn=>apply(sn.exists?sn.data():null),()=>apply(null));
