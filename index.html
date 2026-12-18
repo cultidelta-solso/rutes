@@ -246,7 +246,7 @@ label.ck input{width:24px;height:24px}
         <label class="f">Dia<input type="date" id="i-data"></label>
         <label class="f">Nom<input id="i-nom"></label>
         <label class="f">Camió<input id="i-camio"></label>
-        <label class="f">Xofer<input id="i-xofer"></label>
+        <label class="f">Xofer<select id="i-xofer"></select></label>
       </div>
       <div id="imp-warn"></div>
       <ul class="ol" id="imp-list"></ul>
@@ -261,8 +261,9 @@ label.ck input{width:24px;height:24px}
     <div class="grid">
       <label class="f">Nom de la ruta<input id="r-nom"></label>
       <label class="f">Camió<input id="r-camio"></label>
-      <label class="f">Xofer<input id="r-xofer"></label>
+      <label class="f">Xofer<select id="r-xofer"></select></label>
     </div>
+    <p class="hint" id="r-xwarn" hidden></p>
     <div class="acts edonly"><button id="r-save">Desar canvis de la ruta</button><button id="r-dup">Duplicar a un altre dia</button><input type="date" id="r-dupd" aria-label="Dia de destí" style="max-width:180px"><button id="r-del" class="del">Eliminar ruta</button></div>
     <h2 style="margin-top:18px">Parades en ordre de ruta</h2>
     <ul class="ol" id="olist"></ul>
@@ -296,19 +297,19 @@ label.ck input{width:24px;height:24px}
       <label class="f">Dia<input type="date" id="n-data"></label>
       <label class="f">Nom<input id="n-nom" placeholder="Ordre BCN"></label>
       <label class="f">Camió<input id="n-camio"></label>
-      <label class="f">Xofer<input id="n-xofer"></label>
+      <label class="f">Xofer<select id="n-xofer"></select></label>
     </div>
     <div class="acts"><button class="pri" id="n-crear">Crear ruta</button></div>
   </div>
   <div class="box" id="b-rols" hidden>
     <h2>Usuaris i permisos</h2>
-    <p class="hint" style="margin:0 0 10px">Xofer: només la seva ruta. Viver: Viver i Xofer. Comercial: el seu panell comercial (i el dels altres en consulta) i Logística només per consultar (cal posar el nom amb què surt a les rutes). Compres: la pestanya Compres per contrastar les recollides amb els albarans, i Logística i Comercial per consultar. Logística: tot, i és l'únic rol que pot crear rutes. Aquest apartat només el veu l'administrador.</p>
+    <p class="hint" style="margin:0 0 10px">Xofer: només les rutes que té assignades (s'assignen a Logística, a cada ruta). Viver: Viver i Xofer. Comercial: el seu panell comercial (i el dels altres en consulta) i Logística només per consultar (cal posar el nom amb què surt a les rutes). Compres: la pestanya Compres per contrastar les recollides amb els albarans, i Logística i Comercial per consultar. Logística: tot, i és l'únic rol que pot crear rutes. Aquest apartat només el veu l'administrador.</p>
     <h3 style="margin:6px 0">Nou usuari</h3>
     <div class="grid">
       <label class="f">Nom<input id="nu-nom" autocomplete="off"></label>
       <label class="f">Correu electrònic<input id="nu-email" type="email" autocomplete="off"></label>
       <label class="f">Contrasenya inicial<input id="nu-pass" type="text" autocomplete="new-password" placeholder="Mínim 8 caràcters"></label>
-      <label class="f">Rol<select id="nu-rol"><option value="xofer">Xofer</option><option value="viver">Viver</option><option value="comercial">Comercial</option><option value="oficina">Logística</option></select></label>
+      <label class="f">Rol<select id="nu-rol"><option value="xofer">Xofer</option><option value="viver">Viver</option><option value="comercial">Comercial</option><option value="compres">Compres</option><option value="oficina">Logística</option></select></label>
       <label class="f" id="nu-coml" hidden>Nom a les rutes<input id="nu-com" list="com-names" placeholder="Ada, Laura…"></label>
     </div>
     <div class="acts"><button class="pri" id="nu-ok">Crear usuari</button></div>
@@ -558,18 +559,18 @@ let date=ls.get('data')||ymd(new Date());
 const TABS={x:['#xofer','#t-x','#v-x'],v:['#viver','#t-v','#v-v'],c:['#comercial','#t-c','#v-c'],p:['#compres','#t-p','#v-p'],o:['#logistica','#t-o','#v-o']};
 const ROLES={xofer:['x'],viver:['v','x'],comercial:['c','o'],compres:['p','o','c'],oficina:['x','v','c','p','o']};
 const ROLN={xofer:'Xofer',viver:'Viver',comercial:'Comercial',compres:'Compres',oficina:'Logística'};
-let allowed=null,isEd=false,myCom='',myRol='',seenAt='',seenLoaded=false;
+let allowed=null,isEd=false,myCom='',myRol='',myName='',xofers=[],rutesAll=[],seenAt='',seenLoaded=false;
 function view(){const k=({'#logistica':'o','#oficina':'o','#viver':'v','#comercial':'c','#compres':'p'})[location.hash]||'x';
   if(!allowed){for(const t in TABS)$(TABS[t][2]).hidden=t!=='x';return}
   if(!allowed.includes(k)){location.hash=TABS[allowed[0]][0];return}
   $('#nav').hidden=allowed.length<2;
   for(const t in TABS){$(TABS[t][1]).hidden=!allowed.includes(t);$(TABS[t][2]).hidden=t!==k;$(TABS[t][1]).toggleAttribute('aria-current',t===k)}
-  $('#b-rols').hidden=!(isEd&&window.fbIsAdmin===true);document.body.classList.toggle('ro',!isEd);['#r-nom','#r-camio','#r-xofer'].forEach(x=>{const e=$(x);if(e)e.readOnly=!isEd})}
+  $('#b-rols').hidden=!(isEd&&window.fbIsAdmin===true);document.body.classList.toggle('ro',!isEd);['#r-nom','#r-camio'].forEach(x=>{const e=$(x);if(e)e.readOnly=!isEd});$('#r-xofer').disabled=!isEd}
 addEventListener('hashchange',view);view();
 
 $('#f-data').value=date;$('#n-data').value=date;$('#r-dupd').value=date;
 $('#f-data').addEventListener('change',e=>{date=e.target.value||ymd(new Date());ls.set('data',date);$('#n-data').value=date;subR();try{renderV()}catch(x){}});
-$('#f-ruta').addEventListener('change',e=>{rutaId=e.target.value;ls.set('ruta',rutaId);subP()});
+$('#f-ruta').addEventListener('change',e=>{rutaId=e.target.value;ls.set('ruta',rutaId);lastShow=rutaId+'|'+myRol;fillRuta();subP()});
 
 function rutaSel(){return rutes.find(r=>r.id===rutaId)}
 function sorted(){return parades.slice().sort((a,b)=>(a.ordre||0)-(b.ordre||0))}
@@ -578,11 +579,18 @@ function subR(){
   if(!db)return;uR&&uR();rutes=[];
   const t=setTimeout(()=>{$('#xlist').innerHTML='<div class="msg">No s\'han pogut carregar les rutes. Comprova la connexió.</div>'},10000);
   uR=db.collection('rutes').where('data','==',date).onSnapshot(s=>{clearTimeout(t);
-    rutes=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>String(a.nom).localeCompare(String(b.nom)));
-    if(!rutes.find(r=>r.id===rutaId))rutaId=rutes[0]?.id||null;
-    $('#f-ruta').innerHTML=rutes.length?rutes.map(r=>`<option value="${esc(r.id)}"${r.id===rutaId?' selected':''}>${esc(r.nom||'Ruta')}${r.camio?' · '+esc(r.camio):''}</option>`).join(''):'<option value="">Cap ruta aquest dia</option>';
-    fillRuta();subP();
+    rutesAll=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>String(a.nom).localeCompare(String(b.nom)));showRutes();
   },e=>{clearTimeout(t);$('#xlist').innerHTML='<div class="msg">Error en llegir les rutes.</div>'});
+}
+const onlyMine=()=>myRol==='xofer';
+const firstW=t=>norm(t).split(/[^a-z0-9]+/).filter(w=>w.length>2);
+const mine=r=>r.xoferId?r.xoferId===me:!!(myName&&r.xofer&&firstW(r.xofer).includes(firstW(myName)[0]));
+let lastShow='';
+function showRutes(force){rutes=onlyMine()?rutesAll.filter(mine):rutesAll.slice();
+    if(!rutes.find(r=>r.id===rutaId))rutaId=rutes[0]?.id||null;
+    const sig=rutaId+'|'+myRol;
+    $('#f-ruta').innerHTML=rutes.length?rutes.map(r=>`<option value="${esc(r.id)}"${r.id===rutaId?' selected':''}>${esc(r.nom||'Ruta')}${r.camio?' · '+esc(r.camio):''}${!onlyMine()&&r.xofer?' · '+esc(r.xofer):''}</option>`).join(''):onlyMine()?'<option value="">No tens cap ruta assignada</option>':'<option value="">Cap ruta aquest dia</option>';
+    fillRuta();if(force||sig!==lastShow){lastShow=sig;subP()}
 }
 function subP(){
   uP&&uP();parades=[];
@@ -592,9 +600,16 @@ function subP(){
 
 function fillRuta(){const r=rutaSel();$('#b-ruta').hidden=!r;if(!r)return;
   $('#r-tit').textContent=(r.nom||'Ruta')+' · '+r.data.split('-').reverse().join('/');
-  $('#r-nom').value=r.nom||'';$('#r-camio').value=r.camio||'';$('#r-xofer').value=r.xofer||'';
+  $('#r-nom').value=r.nom||'';$('#r-camio').value=r.camio||'';xoOpts($('#r-xofer'),r.xoferId,r.xofer);const xw=$('#r-xwarn');xw.hidden=!!r.xoferId;xw.innerHTML=r.xoferId?'':(r.xofer?'<span class="hasinc">El xofer "'+esc(r.xofer)+'" no està lligat a cap usuari.</span> Tria\'l a la llista perquè només ell vegi aquesta ruta.':'<span class="hasinc">Ruta sense xofer assignat.</span> Cap xofer la veurà fins que no n\'hi assignis un.');
   $('#who').textContent='Cultidelta · '+(r.camio?'camió '+r.camio:'')+(r.xofer?' · '+r.xofer:'')}
 
+function xoOpts(sel,curId,curName){if(!sel)return;const o=['<option value="">Sense assignar</option>',...xofers.map(x=>`<option value="${esc(x.id)}">${esc(x.nom)}</option>`)];
+  if(curId&&!xofers.some(x=>x.id===curId))o.push(`<option value="${esc(curId)}">${esc(curName||'Xofer')}</option>`);
+  if(!curId&&curName)o.push(`<option value="?">${esc(curName)} (sense usuari)</option>`);
+  sel.innerHTML=o.join('');sel.value=curId||(curName?'?':'');sel.dataset.leg=curName||''}
+function readXo(sel){const v=sel.value;if(!v)return{xoferId:'',xofer:''};if(v==='?')return{xoferId:'',xofer:sel.dataset.leg||''};
+  const x=xofers.find(x=>x.id===v);return{xoferId:v,xofer:x?x.nom:(sel.selectedOptions[0]?.text||'')}}
+function refillXo(){const r=rutaSel();if(r)fillRuta();[['#n-xofer'],['#i-xofer']].forEach(([id])=>{const e=$(id);if(!e)return;const v=e.value;xoOpts(e,v&&v!=='?'?v:'',v==='?'?e.dataset.leg:'')})}
 function stTag(v){v=String(v||'').trim().toUpperCase();return v?`<span class="st st-${esc(v[0])}">${esc(v)}</span>`:''}
 const openO=new Set();
 function linesO(p){const L=p.linies||[];if(!L.length)return'';const rec=p.tipus==='recollida',c=(COLS[p.tipus]||COLS.entrega).slice();
@@ -637,7 +652,7 @@ function render(){
   if(a&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT'&&a.type==='number')&&box.contains(a))pending=true;
   else{
     if(!db)box.innerHTML='<div class="msg">Cal iniciar sessió per veure les rutes.</div>';
-    else if(!rutaId)box.innerHTML='<div class="msg">No hi ha cap ruta per a aquest dia.<br>Logística la pot crear a la pestanya Logística.</div>';
+    else if(!rutaId)box.innerHTML=onlyMine()?'<div class="msg">No tens cap ruta assignada per a aquest dia.<br>Si n\'hauries de tenir, avisa Logística.</div>':'<div class="msg">No hi ha cap ruta per a aquest dia.<br>Logística la pot crear a la pestanya Logística.</div>';
     else if(!ps.length)box.innerHTML='<div class="msg">Aquesta ruta encara no té parades.</div>';
     else box.innerHTML=ps.map(cardX).join('');
   }
@@ -698,11 +713,11 @@ function alertMsg(t){$('#o-msg').textContent=t;const m=document.createElement('d
 // Oficina
 let creatingN=false;
 $('#n-crear').addEventListener('click',async()=>{if(!db||creatingN)return;creatingN=true;setTimeout(()=>creatingN=false,2500);const d=$('#n-data').value||date,id=uid('r_');
-  try{await db.doc('rutes/'+id).set({id,data:d,nom:$('#n-nom').value.trim()||'Ruta',camio:$('#n-camio').value.trim(),xofer:$('#n-xofer').value.trim(),creat:new Date().toISOString()});
+  try{await db.doc('rutes/'+id).set({id,data:d,nom:$('#n-nom').value.trim()||'Ruta',camio:$('#n-camio').value.trim(),...readXo($('#n-xofer')),creat:new Date().toISOString()});
     ['#n-nom','#n-camio','#n-xofer'].forEach(s=>$(s).value='');rutaId=id;ls.set('ruta',id);
     if(d!==date){date=d;$('#f-data').value=d;ls.set('data',d);subR()}$('#o-msg').textContent='Ruta creada.'}catch(e){alertMsg('No s\'ha pogut crear la ruta.')}});
 $('#r-save').addEventListener('click',async()=>{const r=rutaSel();if(!r)return;
-  try{await db.doc('rutes/'+r.id).update({nom:$('#r-nom').value.trim()||'Ruta',camio:$('#r-camio').value.trim(),xofer:$('#r-xofer').value.trim()});$('#o-msg').textContent='Ruta desada.'}catch(e){alertMsg('No s\'ha pogut desar la ruta.')}});
+  try{await db.doc('rutes/'+r.id).update({nom:$('#r-nom').value.trim()||'Ruta',camio:$('#r-camio').value.trim(),...readXo($('#r-xofer'))});$('#o-msg').textContent='Ruta desada.'}catch(e){alertMsg('No s\'ha pogut desar la ruta.')}});
 let delR=false;
 $('#r-del').addEventListener('click',async e=>{const r=rutaSel();if(!r)return;
   if(!delR){delR=true;e.target.textContent='Segur? Clica de nou';setTimeout(()=>{delR=false;e.target.textContent='Eliminar ruta'},4000);return}
@@ -944,7 +959,7 @@ $('#imp-file').addEventListener('change',async e=>{const f=e.target.files[0];if(
     const doc=new DOMParser().parseFromString(r.value,'text/html');imp=parseRoute(htmlToBlocks(doc))}
     if(!imp.stops.length){alertMsg('No he trobat cap parada al document.');imp=null;return}
     inferCom(imp);
-    $('#i-data').value=imp.date||date;$('#i-nom').value=imp.nom||'Ruta';$('#i-camio').value=imp.camio||'';$('#i-xofer').value='';
+    $('#i-data').value=imp.date||date;$('#i-nom').value=imp.nom||'Ruta';$('#i-camio').value=imp.camio||'';xoOpts($('#i-xofer'),'','');
     renderImp();$('#imp-prev').hidden=false;$('#o-msg').textContent=''}
   catch(err){console.error('IMPERR',err&&err.message,err&&err.stack);alertMsg('No s\'ha pogut llegir el fitxer. Ha de ser un .docx o un PDF de MicGestió.')}});
 function renderImp(){
@@ -968,7 +983,7 @@ $('#imp-ok').addEventListener('click',async e=>{if(!db||!imp||creating)return;co
   const d=$('#i-data').value||date;const ex=sameRoute(d,imp.stops);
   if(ex&&!dupArm){dupArm=true;b.textContent='Ja existeix: crear-la igualment?';setTimeout(()=>{dupArm=false;b.textContent='Crear ruta'},6000);alertMsg('Ja hi ha una ruta igual el '+d.split('-').reverse().join('/')+'. Torna a prémer si la vols crear igualment.');return}
   dupArm=false;creating=true;b.disabled=true;b.textContent='Creant…';const stops=imp.stops.slice(),id=uid('r_');
-  try{await db.doc('rutes/'+id).set({id,data:d,nom:$('#i-nom').value.trim()||'Ruta',camio:$('#i-camio').value.trim(),xofer:$('#i-xofer').value.trim(),creat:new Date().toISOString(),origen:imp.mic?'micgestio':'word'});
+  try{await db.doc('rutes/'+id).set({id,data:d,nom:$('#i-nom').value.trim()||'Ruta',camio:$('#i-camio').value.trim(),...readXo($('#i-xofer')),creat:new Date().toISOString(),origen:imp.mic?'micgestio':'word'});
     let o=1;for(const p of stops){const pid=uid('p_');await db.doc('parades/'+pid).set({...p,id:pid,ruta:id,ordre:o++,fet:false,fetAt:null,fetPer:null,albaraOk:false,incid:''})}
     imp=null;$('#imp-prev').hidden=true;$('#imp-file').value='';rutaId=id;ls.set('ruta',id);
     if(d!==date){date=d;$('#f-data').value=d;ls.set('data',d);subR()}
@@ -1237,12 +1252,13 @@ $('#u-list').addEventListener('click',async e=>{const b=e.target.closest('[data-
     if(b.dataset.u2==='pw'){await window.fbReset(u.email);alertMsg('S\'ha enviat un correu a '+u.email+' per canviar la contrasenya.')}}
   catch(err){alertMsg('No s\'ha pogut desar.')}});
 async function loadRole(){
-  const apply=d=>{const r=(d&&d.actiu!==false)?d.rol:'';allowed=ROLES[r]||['x'];isEd=r==='oficina';myRol=r;myCom=r==='comercial'?(d.com||''):'';
+  const apply=d=>{const r=(d&&d.actiu!==false)?d.rol:'';allowed=ROLES[r]||['x'];isEd=r==='oficina';const rc=myRol!==r;myRol=r;myName=d?.nom||'';if(isEd)loadXofers();if(rc)showRutes(true);myCom=r==='comercial'?(d.com||''):'';
     $('#me-name').textContent=d?.nom||'';$('#b-exp').hidden=!isEd;view();renderC();try{renderP()}catch(e){}
     if(isEd&&window.fbIsAdmin===true&&!loadRole.sub){loadRole.sub=db.collection('usuaris').onSnapshot(s=>{usrs=s.docs.map(x=>({...x.data(),id:x.id}));renderUsrs()},()=>{})}
     if(d&&d.actiu===false)window.fbLogout()};
   db.doc('usuaris/'+me).onSnapshot(sn=>apply(sn.exists?sn.data():null),()=>apply(null));
 }
+let xoSub=null;function loadXofers(){if(xoSub||!db)return;try{xoSub=db.collection('usuaris').where('rol','==','xofer').onSnapshot(s=>{xofers=s.docs.map(d=>({...d.data(),id:d.id})).filter(u=>u.actiu!==false).map(u=>({id:u.id,nom:u.nom||u.email||'Xofer'})).sort((a,b)=>a.nom.localeCompare(b.nom,'ca'));refillXo()},()=>{})}catch(e){}}
 // ---- Exportar a Excel ----
 $('#x-des').value=ago(30);$('#x-fins').value=ymd(new Date());
 $('#x-ok').addEventListener('click',async e=>{const b=e.target;b.disabled=true;b.textContent='Preparant…';
