@@ -565,7 +565,7 @@ let date=ls.get('data')||ymd(new Date());
 const TABS={x:['#xofer','#t-x','#v-x'],v:['#viver','#t-v','#v-v'],c:['#comercial','#t-c','#v-c'],p:['#compres','#t-p','#v-p'],o:['#logistica','#t-o','#v-o']};
 const ROLES={xofer:['x'],viver:['v','x'],comercial:['c','o'],compres:['p','o','c'],oficina:['x','v','c','p','o']};
 const ROLN={xofer:'Xofer',viver:'Viver',comercial:'Comercial',compres:'Compres',oficina:'Logística'};
-let allowed=null,isEd=false,myCom='',myRol='',myName='',xofers=[],rutesAll=[],seenAt='',seenLoaded=false;
+let allowed=null,isEd=false,myCom='',myRol='',comUsers=[],myName='',xofers=[],rutesAll=[],seenAt='',seenLoaded=false;
 function view(){const k=({'#logistica':'o','#oficina':'o','#viver':'v','#comercial':'c','#compres':'p'})[location.hash]||'x';
   if(!allowed){for(const t in TABS)$(TABS[t][2]).hidden=t!=='x';return}
   if(!allowed.includes(k)){location.hash=TABS[allowed[0]][0];return}
@@ -1000,7 +1000,8 @@ $('#imp-ok').addEventListener('click',async e=>{if(!db||!imp||creating)return;co
 // ---- Viver: recepció i reserva ----
 let allPar=[],allRec=[],allRut={},uAR=null,uRT=null;
 const toViver=l=>{const d=String(l[4]||'');return !/parada|directe/i.test(d)&&(/sols|ullals|viver/i.test(d)||!d)};
-const comOf=l=>{const m=String(l[5]||'').match(/\(([^()]{2,30})\)/);return m?m[1]:''};
+const comOf=l=>{const m=String(l[5]||'').match(/\(([^()]{2,30})\)/);if(m)return m[1];
+  const t=String(l[3]||'')+' '+String(l[5]||'');for(const n of (typeof comUsers!=='undefined'?comUsers:[])){const e=n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');if(new RegExp('(^|[^\\p{L}])'+e+'($|[^\\p{L}])','iu').test(t))return n}return ''};
 const GEN=new Set(['solucions','jardineria','jardins','jardin','vivers','viveros','plants','planters','paisajismo','paisatgisme','studio','fundacio','fundació','ajuntament','grupo','grup','agua','jardín','arboricultura','urbana','parcs','catalunya']);
 const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\([^)]*\)/g,' ').replace(/^\d+\s*·\s*/,'');
 const keys=t=>norm(t).split(/[^a-z0-9]+/).filter(w=>w.length>3&&!GEN.has(w));
@@ -1087,7 +1088,7 @@ function cData(selO){const sel=selO!==undefined?selO:$('#c-com').value,des=$('#c
   const res=reserva().filter(x=>isCom(x.l?comOf(x.l)||x.p.comercial:'',sel));
   return{iss,pend,res,sel}}
 function renderC(){if(!db)return;
-  const names=[...new Set(allPar.flatMap(p=>[p.comercial,...(p.tipus==='recollida'?(p.linies||[]).map(comOf):[])]).flatMap(coms))].sort();
+  const names=comNames();
   $('#l-com').hidden=false;const roCom=!!(myCom&&!isEd);
   const stc=ls.get('com');const cur=$('#c-com').dataset.t?$('#c-com').value:(stc!==null&&stc!==undefined?stc:(myCom||''));const opts='<option value="">Tots</option>'+names.map(n=>`<option${n===cur?' selected':''}>${esc(n)}</option>`).join('');
   const opts2=(myCom&&!names.includes(myCom))?opts+`<option${myCom===cur?' selected':''}>${esc(myCom)}</option>`:opts;
@@ -1249,7 +1250,7 @@ function subAll(){
 
 // ---- Usuaris (Firebase) ----
 let usrs=[];
-function comNames(){return[...new Set(allPar.flatMap(p=>[p.comercial,...(p.tipus==='recollida'?(p.linies||[]).map(comOf):[])]).flatMap(coms))].sort()}
+function comNames(){return[...new Set(allPar.flatMap(p=>[p.comercial,...(p.tipus==='recollida'?(p.linies||[]).map(comOf):[])]).flatMap(coms).concat(comUsers))].sort((a,b)=>a.localeCompare(b,'ca'))}
 document.body.insertAdjacentHTML('beforeend','<datalist id="com-names"></datalist>');
 const fillCom=()=>{$('#com-names').innerHTML=comNames().map(n=>`<option value="${esc(n)}">`).join('')};
 const rolSel=(cur)=>`<select data-r aria-label="Rol">${Object.keys(ROLN).map(r=>`<option value="${r}"${r===cur?' selected':''}>${ROLN[r]}</option>`).join('')}</select>`;
@@ -1277,12 +1278,13 @@ $('#u-list').addEventListener('click',async e=>{const b=e.target.closest('[data-
     if(b.dataset.u2==='pw'){await window.fbReset(u.email);alertMsg('S\'ha enviat un correu a '+u.email+' per canviar la contrasenya.')}}
   catch(err){alertMsg('No s\'ha pogut desar.')}});
 async function loadRole(){
-  const apply=d=>{const r=(d&&d.actiu!==false)?d.rol:'';allowed=ROLES[r]||['x'];isEd=r==='oficina';const rc=myRol!==r;myRol=r;myName=d?.nom||'';if(isEd)loadXofers();if(rc)showRutes(true);myCom=r==='comercial'?(d.com||''):'';
+  const apply=d=>{const r=(d&&d.actiu!==false)?d.rol:'';allowed=ROLES[r]||['x'];isEd=r==='oficina';const rc=myRol!==r;myRol=r;myName=d?.nom||'';if(isEd)loadXofers();if((allowed||[]).includes('c'))loadComUsers();if(rc)showRutes(true);myCom=r==='comercial'?(d.com||''):'';
     $('#me-name').textContent=d?.nom||'';$('#b-exp').hidden=!isEd;view();renderC();try{renderP()}catch(e){}
     if(isEd&&window.fbIsAdmin===true&&!loadRole.sub){loadRole.sub=db.collection('usuaris').onSnapshot(s=>{usrs=s.docs.map(x=>({...x.data(),id:x.id}));renderUsrs()},()=>{})}
     if(d&&d.actiu===false)window.fbLogout()};
   db.doc('usuaris/'+me).onSnapshot(sn=>apply(sn.exists?sn.data():null),()=>apply(null));
 }
+let cuSub=null;function loadComUsers(){if(cuSub||!db)return;try{cuSub=db.collection('usuaris').where('rol','==','comercial').onSnapshot(s=>{comUsers=[...new Set(s.docs.map(d=>d.data()).filter(u=>u.actiu!==false).map(u=>cap1(String(u.com||u.nom||'').trim())).filter(Boolean))];try{renderC()}catch(e){}},()=>{})}catch(e){}}
 let xoSub=null;function loadXofers(){if(xoSub||!db)return;try{xoSub=db.collection('usuaris').where('rol','==','xofer').onSnapshot(s=>{xofers=s.docs.map(d=>({...d.data(),id:d.id})).filter(u=>u.actiu!==false).map(u=>({id:u.id,nom:u.nom||u.email||'Xofer'})).sort((a,b)=>a.nom.localeCompare(b.nom,'ca'));refillXo()},()=>{})}catch(e){}}
 // ---- Exportar a Excel ----
 $('#x-des').value=ago(30);$('#x-fins').value=ymd(new Date());
