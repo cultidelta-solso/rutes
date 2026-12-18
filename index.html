@@ -417,6 +417,7 @@ table.dt tbody tr:hover{background:var(--g2)}
 #otab tbody tr{cursor:pointer}
 table.dt tr.gest{opacity:.55}
 table.dt tr.grh td{background:var(--o2);border-bottom:0;padding-top:10px}
+table.dt tr.grh.late .meta{color:var(--red);font-weight:600}
 .thl{display:block;padding:8px;font-size:13px;font-weight:700;color:var(--mute)}
 table.dt td button{min-height:36px;padding:4px 10px;font-size:14px}
 table.dt td button[aria-pressed=true]{background:var(--g);color:#fff;border-color:var(--g)}
@@ -1020,7 +1021,7 @@ function renderC(){if(!db)return;
     <div class="d">${x.rec?'Proveïdor: '+esc(x.p.nom)+(x.l?' → per a '+esc(x.cli):''):'Client: '+esc(x.cli)+(x.prov&&x.prov!=='Propi'?' · origen '+esc(x.prov):'')}${x.com?' · '+esc(x.com):''}${x.g?' · gestionat '+esc(fmtD(String(x.g.at||'').slice(0,10))):''}</div></div>
     ${(!roCom||isCom(x.com,myCom))?`<button data-c="gest" aria-pressed="${!!x.g}">${x.g?'Gestionat ✓':'Gestionat'}</button>`:`<span class="meta">${x.g?'Gestionat ✓':''}</span>`}</div>`}).join(''):'<div class="msg">Res pendent. Cap falta en aquest període.</div>';
   try{renderDeskC(iss,pend,isNew,roCom)}catch(e){console.error(e)}
-  $('#c-pend').innerHTML=pend.length?pendGroups(pend).map(g=>`<div class="grp"><h3>${esc(g.tit)} <small>${esc(g.sub)}</small></h3>${g.xs.map(x=>`<div class="it"><div><div><span class="q">${esc(x.l[0])}</span> <b>${esc(x.l[1])}</b> ${esc(x.l[2]||'')}</div><div class="d">Per a ${esc(x.cli)}${x.com?' · '+esc(x.com):''}${lineSt(x)?' · '+esc(lineSt(x)):''}</div></div><span></span></div>`).join('')}</div>`).join(''):'<div class="msg">No hi ha planta comprada pendent d\'arribar.</div>';
+  $('#c-pend').innerHTML=pend.length?pendGroups(pend).map(g=>`<div class="grp"><h3>${esc(g.tit)} <small${g.late?' class="hasinc"':''}>${esc(g.sub)}</small></h3>${g.xs.map(x=>`<div class="it"><div><div><span class="q">${esc(x.l[0])}</span> <b>${esc(x.l[1])}</b> ${esc(x.l[2]||'')}</div><div class="d">Per a ${esc(x.cli)}${x.com?' · '+esc(x.com):''}${lineSt(x)?' · '+esc(lineSt(x)):''}</div></div><span></span></div>`).join('')}</div>`).join(''):'<div class="msg">No hi ha planta comprada pendent d\'arribar.</div>';
   $('#c-res').innerHTML=res.length?groupBy(res,x=>String(x.l[3]).replace(/^\d+\s*·\s*/,'')).map(([cl,xs])=>`<div class="grp"><h3>${esc(cl)} <small>${xs.length} línies</small></h3>${xs.map(x=>`<div class="it"><div><div><span class="q">${esc(x.rc?.s==='parcial'&&x.rc.q?x.rc.q:x.l[0])}</span> <b>${esc(x.l[1])}</b> ${esc(x.l[2]||'')}</div><div class="d">${x.rp.ubi?'<b>'+esc(x.rp.ubi)+'</b> · ':'Sense ubicació · '}rebut ${esc(fmtD(x.d))} (${esc(days(x.rp.at))})</div></div><span></span></div>`).join('')}</div>`).join(''):'<div class="msg">No hi ha planta en reserva.</div>';
 }
 const DIES=['diumenge','dilluns','dimarts','dimecres','dijous','divendres','dissabte'];
@@ -1028,7 +1029,8 @@ const diaSet=d=>{if(!d)return'';const t=new Date(d+'T12:00:00');return DIES[t.ge
 const lineSt=x=>{const rc=(x.p.rec||[])[x.i];return !rc?'':rc.s==='ok'?'Recollit':rc.s==='parcial'?'Parcial: '+(rc.q||'?')+' de '+x.l[0]:''};
 function pendGroups(pend){const m=new Map();pend.forEach(x=>{if(!m.has(x.p.id))m.set(x.p.id,{p:x.p,d:x.d,xs:[]});m.get(x.p.id).xs.push(x)});
   return[...m.values()].sort((a,b)=>(a.d||'').localeCompare(b.d||'')||((a.p.ordre||0)-(b.p.ordre||0))).map(g=>{const r=allRut[g.p.ruta];
-    return{...g,tit:'Recollida '+(g.d?diaSet(g.d):'sense data')+' · '+g.p.nom,sub:[r?.nom,g.p.fet?'Recollida feta '+hhmm(g.p.fetAt)+', pendent de descarregar al viver':'Pendent de recollir'].filter(Boolean).join(' · ')}})}
+    const td=ymd(new Date());const est=g.p.fet?'Recollida feta a les '+hhmm(g.p.fetAt)+' · falta registrar-la al viver':!g.d?'':g.d<td?'Sense confirmar: el xofer no l\'ha marcada com a recollida':g.d===td?'Es recull avui':'Prevista';
+    return{...g,tit:'Recollida '+(g.d?diaSet(g.d):'sense data')+' · '+g.p.nom,sub:[r?.nom,est].filter(Boolean).join(' · '),late:!g.p.fet&&g.d&&g.d<td}})}
 let cSort={k:'d',dir:-1},pSort={k:'d',dir:1};
 const sortBy=(a,S)=>a.slice().sort((x,y)=>{const A=x[S.k],B=y[S.k];const n=Number(A),m=Number(B);const c=(!isNaN(n)&&!isNaN(m)&&A!==''&&B!=='')?n-m:String(A||'').localeCompare(String(B||''),'ca');return c*S.dir});
 const thS=(cols,S,tab)=>`<thead><tr>${cols.map(([k,t])=>`<th><button class="ths" data-tab="${tab}" data-s="${k}">${t}${S.k===k?(S.dir>0?' ▲':' ▼'):''}</button></th>`).join('')}</tr></thead>`;
@@ -1040,7 +1042,7 @@ function renderDeskC(iss,pend,isNew,roCom){if(!$('#c-falta-t'))return;const q=no
     return `<tr data-p="${esc(x.p.id)}" data-k="${esc(x.k)}" class="${x.g?'gest':''}"><td>${esc(fmtD(r.d))}</td><td><span class="mot ${esc(x.cls)}">${esc(r.mot)}</span>${isNew.has(x.p.id+'|'+x.k)?'<span class="nou">Nou</span>':''}</td><td><b>${esc(r.qt)}</b></td><td>${esc(r.esp)}</td><td>${esc(r.fmt)}</td><td>${esc(r.prov)}</td><td>${esc(r.cli)}</td><td>${esc(r.com)}</td><td>${can?`<button data-c="gest" aria-pressed="${!!x.g}">${x.g?'Gestionat ✓':'Gestionat'}</button>`:(x.g?'✓':'')}</td></tr>`}).join('')}</tbody></table></div>`
     :`<div class="msg">${q?'Cap resultat amb aquesta cerca.':'Res pendent. Cap falta en aquest període.'}</div>`;
   const G=pendGroups(pend).map(g=>({...g,xs:g.xs.filter(x=>!q||norm([x.l[1],x.l[2],x.cli,x.com,g.p.nom].join(' ')).includes(q))})).filter(g=>g.xs.length);
-  $('#c-pend-t').innerHTML=G.length?`<div class="tw"><table class="dt"><thead><tr><th><span class="thl">Qt</span></th><th><span class="thl">Espècie</span></th><th><span class="thl">Format</span></th><th><span class="thl">Per a</span></th><th><span class="thl">Comercial</span></th><th><span class="thl">Estat</span></th></tr></thead><tbody>${G.map(g=>`<tr class="grh"><td colspan="6"><b>${esc(g.tit)}</b><span class="meta"> · ${esc(g.sub)}</span></td></tr>${g.xs.map(x=>`<tr><td><b>${esc(x.l[0])}</b></td><td>${esc(x.l[1])}</td><td>${esc(x.l[2]||'')}</td><td>${esc(x.cli)}</td><td>${esc(x.com)}</td><td>${esc(lineSt(x))}</td></tr>`).join('')}`).join('')}</tbody></table></div>`
+  $('#c-pend-t').innerHTML=G.length?`<div class="tw"><table class="dt"><thead><tr><th><span class="thl">Qt</span></th><th><span class="thl">Espècie</span></th><th><span class="thl">Format</span></th><th><span class="thl">Per a</span></th><th><span class="thl">Comercial</span></th><th><span class="thl">Estat</span></th></tr></thead><tbody>${G.map(g=>`<tr class="grh${g.late?' late':''}"><td colspan="6"><b>${esc(g.tit)}</b><span class="meta"> · ${esc(g.sub)}</span></td></tr>${g.xs.map(x=>`<tr><td><b>${esc(x.l[0])}</b></td><td>${esc(x.l[1])}</td><td>${esc(x.l[2]||'')}</td><td>${esc(x.cli)}</td><td>${esc(x.com)}</td><td>${esc(lineSt(x))}</td></tr>`).join('')}`).join('')}</tbody></table></div>`
     :`<div class="msg">${q?'Cap resultat amb aquesta cerca.':'No hi ha planta comprada pendent d\'arribar.'}</div>`}
 $('#c-q').addEventListener('input',()=>renderC());
 $('#v-c').addEventListener('click',e=>{const b=e.target.closest('button.ths');if(!b)return;const S=b.dataset.tab==='f'?cSort:pSort;if(S.k===b.dataset.s)S.dir*=-1;else{S.k=b.dataset.s;S.dir=1}renderC()});
