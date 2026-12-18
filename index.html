@@ -183,6 +183,7 @@ label.f{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mute)}
 .resv{display:inline-block;margin-top:4px;padding:4px 8px;border-radius:6px;background:var(--o2);font-size:14px;font-weight:600}
 </style>
 <section id="v-v" hidden>
+<div class="box" id="b-agv" hidden><div class="vh"><h2>Càrrega d'agències</h2><span class="meta" id="agv-cnt"></span></div><p class="hint" style="margin:0 0 8px">Camions d'empreses externes que vénen a buscar planta. Obre la càrrega per marcar què surt de cada comanda i els bultos.</p><ul class="rl" id="agv-list"></ul></div>
 <div class="cols">
   <div class="box">
     <div class="vh"><h2>Recepció al viver</h2><span class="meta" id="rc-cnt"></span></div>
@@ -256,7 +257,7 @@ label.ck input{width:24px;height:24px}
       <div class="grid" style="margin-top:12px">
         <label class="f">Dia<input type="date" id="i-data"></label>
         <label class="f">Nom<input id="i-nom"></label>
-        <label class="f">Camió<input id="i-camio"></label>
+        <label class="f">Tipus<select id="i-tipus"><option value="ruta">Ruta (camió propi)</option><option value="agencia">Agència (camió extern)</option></select></label><label class="f">Camió<input id="i-camio"></label>
         <label class="f">Xofer<select id="i-xofer"></select></label>
       </div>
       <div id="imp-warn"></div>
@@ -271,7 +272,7 @@ label.ck input{width:24px;height:24px}
     <h2 id="r-tit">Ruta seleccionada</h2>
     <div class="grid">
       <label class="f">Nom de la ruta<input id="r-nom"></label>
-      <label class="f">Camió<input id="r-camio"></label>
+      <label class="f">Tipus<select id="r-tipus"><option value="ruta">Ruta (camió propi)</option><option value="agencia">Agència (camió extern)</option></select></label><label class="f">Camió<input id="r-camio"></label>
       <label class="f">Xofer<select id="r-xofer"></select></label>
     </div>
     <p class="hint" id="r-xwarn" hidden></p>
@@ -284,11 +285,11 @@ label.ck input{width:24px;height:24px}
   <div class="box edonly" id="b-ed" hidden>
     <h2 id="ed-tit">Nova parada</h2>
     <div class="grid">
-      <label class="f">Tipus<select id="p-tipus"><option value="entrega">Entrega</option><option value="recollida">Recollida a proveïdor</option></select></label>
+      <label class="f">Tipus<select id="p-tipus"><option value="entrega">Entrega</option><option value="recollida">Recollida a proveïdor</option><option value="agencia">Agència (càrrega)</option></select></label>
       <label class="f" id="l-nom">Client<input id="p-nom"></label>
       <label class="f">Albarà<input id="p-albara"></label>
       <label class="f">Obra / OT<input id="p-obra"></label>
-      <label class="f">Carros<input id="p-carros"></label>
+      <label class="f">Carros / bultos<input id="p-carros"></label><label class="f">Agència (transport)<input id="p-agencia"></label>
       <label class="f">Comercial<input id="p-comercial"></label>
       <label class="f">Horari<input id="p-horari" placeholder="p. ex. màxim 8:30"></label>
       <label class="f">Contacte<input id="p-contacte" placeholder="Nom i telèfon"></label>
@@ -307,7 +308,7 @@ label.ck input{width:24px;height:24px}
     <div class="grid">
       <label class="f">Dia<input type="date" id="n-data"></label>
       <label class="f">Nom<input id="n-nom" placeholder="Ordre BCN"></label>
-      <label class="f">Camió<input id="n-camio"></label>
+      <label class="f">Tipus<select id="n-tipus"><option value="ruta">Ruta (camió propi)</option><option value="agencia">Agència (camió extern)</option></select></label><label class="f">Camió<input id="n-camio"></label>
       <label class="f">Xofer<select id="n-xofer"></select></label>
     </div>
     <div class="acts"><button class="pri" id="n-crear">Crear ruta</button></div>
@@ -506,6 +507,9 @@ table.dt td button[aria-pressed=true]{background:var(--g);color:#fff;border-colo
 #login .ltit h1{font-size:26px}
 .cdfoot{display:flex;align-items:center;justify-content:center;gap:8px;margin:28px 0 8px;color:var(--mute);font-size:13px}
 .cdfoot svg{width:18px;height:18px;color:#00a335}
+.stop.agencia header{background:#e6eef8}.tag.ag{background:#dbe7f5;color:#1d4f86}
+.bul{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#f2f6fb;border-radius:12px;padding:10px 12px;margin:8px 0}
+.bul label{font-weight:700;font-size:14px;width:100%}.bul input{flex:1;min-width:150px}.bul .meta{width:100%}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
@@ -620,7 +624,7 @@ let lastShow='';
 function showRutes(force){rutes=onlyMine()?rutesAll.filter(mine):rutesAll.slice();
     if(!rutes.find(r=>r.id===rutaId))rutaId=rutes[0]?.id||null;
     const sig=rutaId+'|'+myRol;
-    $('#f-ruta').innerHTML=rutes.length?rutes.map(r=>`<option value="${esc(r.id)}"${r.id===rutaId?' selected':''}>${esc(r.nom||'Ruta')}${r.camio?' · '+esc(r.camio):''}${!onlyMine()&&r.xofer?' · '+esc(r.xofer):''}</option>`).join(''):onlyMine()?'<option value="">No tens cap ruta assignada</option>':'<option value="">Cap ruta aquest dia</option>';
+    $('#f-ruta').innerHTML=rutes.length?rutes.map(r=>`<option value="${esc(r.id)}"${r.id===rutaId?' selected':''}>${esc(r.nom||'Ruta')}${r.camio?' · '+esc(r.camio):''}${isAg(r)?' · Agència':(!onlyMine()&&r.xofer?' · '+esc(r.xofer):'')}</option>`).join(''):onlyMine()?'<option value="">No tens cap ruta assignada</option>':'<option value="">Cap ruta aquest dia</option>';
     fillRuta();if(force||sig!==lastShow){lastShow=sig;subP()}
 }
 function subP(){
@@ -631,9 +635,13 @@ function subP(){
 
 function fillRuta(){const r=rutaSel();$('#b-ruta').hidden=!r;if(!r)return;
   $('#r-tit').textContent=(r.nom||'Ruta')+' · '+r.data.split('-').reverse().join('/');
-  $('#r-nom').value=r.nom||'';$('#r-camio').value=r.camio||'';xoOpts($('#r-xofer'),r.xoferId,r.xofer);const xw=$('#r-xwarn');xw.hidden=!!r.xoferId;xw.innerHTML=r.xoferId?'':(r.xofer?'<span class="hasinc">El xofer "'+esc(r.xofer)+'" no està lligat a cap usuari.</span> Tria\'l a la llista perquè només ell vegi aquesta ruta.':'<span class="hasinc">Ruta sense xofer assignat.</span> Cap xofer la veurà fins que no n\'hi assignis un.');
-  $('#who').textContent=[r.camio?'Camió '+r.camio:'',r.xofer||''].filter(Boolean).join(' · ')||'Repartiment i recollides'}
+  $('#r-nom').value=r.nom||'';$('#r-camio').value=r.camio||'';xoOpts($('#r-xofer'),r.xoferId,r.xofer);$('#r-tipus').value=isAg(r)?'agencia':'ruta';const xw=$('#r-xwarn');xw.hidden=!!r.xoferId||isAg(r);agToggle('r');xw.innerHTML=r.xoferId||isAg(r)?'':(r.xofer?'<span class="hasinc">El xofer "'+esc(r.xofer)+'" no està lligat a cap usuari.</span> Tria\'l a la llista perquè només ell vegi aquesta ruta.':'<span class="hasinc">Ruta sense xofer assignat.</span> Cap xofer la veurà fins que no n\'hi assignis un.');
+  $('#who').textContent=isAg(r)?'Agència · càrrega al viver':[r.camio?'Camió '+r.camio:'',r.xofer||''].filter(Boolean).join(' · ')||'Repartiment i recollides'}
 
+const isAg=r=>r&&r.tipus==='agencia';
+function agToggle(pre){const ag=$('#'+pre+'-tipus').value==='agencia';['camio','xofer'].forEach(k=>{const l=$('#'+pre+'-'+k)?.closest('label');if(l)l.hidden=ag});if(pre==='r'){const w=$('#r-xwarn');if(ag)w.hidden=true}}
+['n','i','r'].forEach(pre=>{const e=document.getElementById(pre+'-tipus');if(e)e.addEventListener('change',()=>agToggle(pre))});
+const xoOf=(pre)=>$('#'+pre+'-tipus').value==='agencia'?{xoferId:'',xofer:'',camio:'',tipus:'agencia'}:{...readXo($('#'+pre+'-xofer')),camio:$('#'+pre+'-camio').value.trim(),tipus:'ruta'};
 function xoOpts(sel,curId,curName){if(!sel)return;const o=['<option value="">Sense assignar</option>',...xofers.map(x=>`<option value="${esc(x.id)}">${esc(x.nom)}</option>`)];
   if(curId&&!xofers.some(x=>x.id===curId))o.push(`<option value="${esc(curId)}">${esc(curName||'Xofer')}</option>`);
   if(!curId&&curName)o.push(`<option value="?">${esc(curName)} (sense usuari)</option>`);
@@ -661,7 +669,12 @@ function recList(p){const L=p.linies||[],r=p.rec||[],st=recSt(p);if(!L.length)re
   <ul class="cl">${L.map((l,i)=>{const x=r[i]||{},s=x.s||'';return `<li class="${esc(s)}" data-li="${i}"><div><span class="q">${esc(l[0])}</span> <b>${esc(l[1])}</b> ${esc(l[2]||'')}<div class="d">${[l[3]&&'Per a: '+l[3],l[4]&&'Destí: '+l[4],l[5]].filter(Boolean).map(esc).join(' · ')}</div></div>
    <div class="b3"><button data-act="lok" aria-pressed="${s==='ok'}" aria-label="Recollit">✓</button><button data-act="lpa" aria-pressed="${s==='parcial'}">Parcial</button><button data-act="lfa" aria-pressed="${s==='falta'}" aria-label="Falta">✗</button></div>
    ${s==='parcial'?`<div class="pq"><label for="pq-${esc(p.id)}-${i}">Quantitat recollida</label><input id="pq-${esc(p.id)}-${i}" type="number" inputmode="numeric" min="0" data-act="lq" value="${esc(x.q||'')}"><span>de ${esc(l[0])}</span></div>`:''}</li>`}).join('')}</ul>`}
-function cardX(p,i){const rec=p.tipus==='recollida',t=tel(p.contacte);
+function carrList(p){const L=p.linies||[],r=p.rec||[],st=recSt(p);if(!L.length)return'';
+  return `<div class="cltop"><span>${st.n-st.pe} / ${st.n} línies revisades${st.fa?` · <span class="hasinc">${st.fa} no surten</span>`:''}${st.pa?` · ${st.pa} amb altra quantitat`:''}</span>${st.pe?'<button data-act="allok">Tot carregat</button>':''}</div>
+  <ul class="cl">${L.map((l,i)=>{const x=r[i]||{},s=x.s||'';return `<li class="${esc(s)}" data-li="${i}"><div><span class="q">${esc(s==='parcial'&&x.q?x.q:l[0])}</span>${s==='parcial'&&x.q?` <s class="meta">${esc(l[0])}</s>`:''} <b>${esc(l[1])}</b> ${esc(l[2]||'')}<div class="d">${[l[3]&&l[3]!=='Propi'&&'Origen: '+l[3]+(l[4]?' ('+l[4]+')':''),l[6]].filter(Boolean).map(esc).join(' · ')}</div></div>
+   <div class="b3"><button data-act="lok" aria-pressed="${s==='ok'}" aria-label="Carregat tot">✓</button><button data-act="lpa" aria-pressed="${s==='parcial'}">Altra qt</button><button data-act="lfa" aria-pressed="${s==='falta'}" aria-label="No surt">✗</button></div>
+   ${s==='parcial'?`<div class="pq"><label for="pq-${esc(p.id)}-${i}">Unitats que surten</label><input id="pq-${esc(p.id)}-${i}" type="number" inputmode="numeric" min="0" data-act="lq" value="${esc(x.q||'')}"><span>de ${esc(l[0])}</span></div>`:''}</li>`}).join('')}</ul>`}
+function cardX(p,i){if(p.tipus==='agencia')return cardAg(p,i);const rec=p.tipus==='recollida',t=tel(p.contacte);
   const meta=[p.albara&&'Alb. '+p.albara,p.obra,p.carros&&'Carros: '+p.carros,p.comercial].filter(Boolean).map(esc).join(' · ');
   return `<article class="stop ${rec?'recollida':'entrega'}${p.fet?' done':''}" data-id="${esc(p.id)}">
   <header><span class="n">${i+1}</span><div><div class="kind">${rec?'Recollida':'Entrega'}${p.horari?' · '+esc(p.horari):''}</div><h3>${esc(p.nom||'—')}</h3>${meta?`<p class="meta">${meta}</p>`:''}</div></header>
@@ -677,6 +690,20 @@ function cardX(p,i){const rec=p.tipus==='recollida',t=tel(p.contacte);
         :`<button class="big" data-act="fet">Marcar ${rec?'recollit':'entregat'}</button>`}
   </article>`}
 
+function cardAg(p,i){const st=recSt(p);
+  const meta=[p.albara&&'Comanda '+p.albara,p.obra,p.comercial].filter(Boolean).map(esc).join(' · ');
+  return `<article class="stop agencia${p.fet?' done':''}" data-id="${esc(p.id)}">
+  <header><span class="n">${i+1}</span><div><div class="kind">Agència${p.agencia?' · '+esc(p.agencia):''}${p.lloc?' · carrega a '+esc(p.lloc):''}</div><h3>${esc(p.nom||'—')}</h3>${meta?`<p class="meta">${meta}</p>`:''}</div></header>
+  <div class="bul"><label for="bo-${esc(p.id)}">Bultos que surten</label><input id="bo-${esc(p.id)}" data-f="bout" value="${esc(p.bout!=null&&p.bout!==''?p.bout:(p.carros||''))}" placeholder="Ex. 2 palets, 1 carry, 3 caixes"><button data-act="bout">Desar</button>${p.carros?`<span class="meta">Previst: ${esc(p.carros)}</span>`:''}</div>
+  ${p.adreca?`<div class="row"><span><span class="meta">Destí:</span> ${esc(p.adreca)}</span></div>`:''}
+  ${p.contacte?`<div class="row"><span><span class="meta">Contacte:</span> ${esc(p.contacte)}</span></div>`:''}
+  ${p.nota?`<div class="nota">${esc(p.nota)}</div>`:''}
+  ${carrList(p)}
+  ${!p.fet&&p.armF?`<div class="warnx">Hi ha ${st.pe} línies sense revisar. Torna a prémer per marcar-ho igualment.</div>`:''}
+  <div class="inc"><textarea data-f="inc" aria-label="Incidència" placeholder="Incidència (falta planta, bultos diferents…)">${esc(p.incid||'')}</textarea><button data-act="inc">Desar</button></div>
+  ${p.fet?`<div class="ok"><span>✓ Carregat a les ${esc(hhmm(p.fetAt))}${names[p.fetPer]?' · '+esc(names[p.fetPer]):''}${p.bout?' · '+esc(p.bout):''}</span><button class="link" data-act="desfer">Desfer</button></div>`
+        :`<button class="big" data-act="fet">Marcar carregat al camió</button>`}
+  </article>`}
 function render(){
   const ps=sorted(),box=$('#xlist');
   const a=document.activeElement;
@@ -694,19 +721,21 @@ function render(){
 function resAlert(nom){let r=[];try{r=resFor(nom)}catch(e){}if(!r.length)return'';const ub=[...new Set(r.map(x=>x.rp.ubi).filter(Boolean))];
   return `<br><span class="resv">Planta en reserva per a aquest client: ${r.length} línies${ub.length?' · '+esc(ub.join(', ')):''}</span>`}
 function renderDeskO(ps){if(!$('#otab'))return;$('#b-otab').hidden=!ps.length;if(!ps.length){$('#otab').innerHTML='';return}
-  const st=p=>p.fet?`<span class="tag ok">${p.tipus==='recollida'?'Recollit':'Entregat'} ${esc(hhmm(p.fetAt))}</span>`:'<span class="tag">Pendent</span>';
-  const det=p=>{if(p.tipus!=='recollida'){const f=(p.linies||[]).filter(l=>/^F/i.test(l[5]||'')).length,sb=(p.linies||[]).filter(l=>/^S/i.test(l[5]||'')).length;return [f&&`<span class="tag fa">${f} sense estoc</span>`,sb&&`<span class="tag pa">${sb} substitució</span>`].filter(Boolean).join(' ')}
+  const st=p=>p.fet?`<span class="tag ok">${p.tipus==='recollida'?'Recollit':p.tipus==='agencia'?'Carregat':'Entregat'} ${esc(hhmm(p.fetAt))}</span>`:'<span class="tag">Pendent</span>';
+  const det=p=>{if(p.tipus!=='recollida'&&p.tipus!=='agencia'){const f=(p.linies||[]).filter(l=>/^F/i.test(l[5]||'')).length,sb=(p.linies||[]).filter(l=>/^S/i.test(l[5]||'')).length;return [f&&`<span class="tag fa">${f} sense estoc</span>`,sb&&`<span class="tag pa">${sb} substitució</span>`].filter(Boolean).join(' ')}
     const k=recSt(p),rp=(p.recep||[]).filter(x=>x&&x.s==='rebut').length,rf=(p.recep||[]).filter(x=>x&&x.s==='falta').length;
     return [k.ok&&`<span class="tag ok">${k.ok} ✓</span>`,k.pa&&`<span class="tag pa">${k.pa} parcial</span>`,k.fa&&`<span class="tag fa">${k.fa} falta</span>`,k.pe&&`<span class="tag">${k.pe} pendent</span>`,(rp||rf)&&`<span class="tag ${rf?'fa':'ok'}">Viver ${rp}/${k.n}</span>`].filter(Boolean).join(' ')};
-  $('#otab').innerHTML=`<table class="dt"><thead><tr><th>#</th><th>Tipus</th><th>Client / proveïdor</th><th>Doc.</th><th>Comercial</th><th>Línies</th><th>Estat</th><th>Detall</th><th>Incidència</th></tr></thead><tbody>${ps.map((p,i)=>`<tr data-id="${esc(p.id)}" class="${p.tipus==='recollida'?'trr':''}"><td><b>${i+1}</b></td><td>${p.tipus==='recollida'?'<span class="tag rc">Recollida</span>':'<span class="tag en">Entrega</span>'}</td><td><b>${esc(p.nom)}</b>${p.horari?`<br><span class="meta">${esc(p.horari)}</span>`:''}</td><td>${esc(p.albara||'')}</td><td>${esc(p.comercial||[...new Set((p.linies||[]).map(l=>p.tipus==='recollida'?comOf(l):'').filter(Boolean))].join(', '))}</td><td>${(p.linies||[]).length}</td><td>${st(p)}</td><td>${det(p)}</td><td>${p.incid?`<span class="hasinc">${esc(p.incid)}</span>`:''}</td></tr>`).join('')}</tbody></table>`}
+  $('#otab').innerHTML=`<table class="dt"><thead><tr><th>#</th><th>Tipus</th><th>Client / proveïdor</th><th>Doc.</th><th>Comercial</th><th>Línies</th><th>Estat</th><th>Detall</th><th>Incidència</th></tr></thead><tbody>${ps.map((p,i)=>`<tr data-id="${esc(p.id)}" class="${p.tipus==='recollida'?'trr':''}"><td><b>${i+1}</b></td><td>${p.tipus==='recollida'?'<span class="tag rc">Recollida</span>':p.tipus==='agencia'?'<span class="tag ag">Agència</span>'+(p.agencia?`<br><span class="meta">${esc(p.agencia)}</span>`:''):'<span class="tag en">Entrega</span>'}</td><td><b>${esc(p.nom)}</b>${p.horari?`<br><span class="meta">${esc(p.horari)}</span>`:''}</td><td>${esc(p.albara||'')}</td><td>${esc(p.comercial||[...new Set((p.linies||[]).map(l=>p.tipus==='recollida'?comOf(l):'').filter(Boolean))].join(', '))}</td><td>${(p.linies||[]).length}</td><td>${st(p)}</td><td>${det(p)}</td><td>${p.incid?`<span class="hasinc">${esc(p.incid)}</span>`:''}</td></tr>`).join('')}</tbody></table>`}
 function renderO(ps){
-  const E=ps.filter(p=>p.tipus!=='recollida'),R=ps.filter(p=>p.tipus==='recollida'),I=ps.filter(p=>p.incid),A=R.filter(p=>p.fet&&!p.albaraOk),LF=R.reduce((n,p)=>n+recSt(p).fa+recSt(p).pa,0);
-  $('#sum').innerHTML=[[E.filter(p=>p.fet).length+' / '+E.length,'Entregues fetes'],[R.filter(p=>p.fet).length+' / '+R.length,'Recollides fetes'],[I.length,'Incidències'],[LF,'Línies de recollida que falten o parcials'],[A.length,'Recollides sense albarà revisat']]
+  const AG=ps.filter(p=>p.tipus==='agencia'),E=ps.filter(p=>p.tipus!=='recollida'&&p.tipus!=='agencia'),R=ps.filter(p=>p.tipus==='recollida'),I=ps.filter(p=>p.incid),A=R.filter(p=>p.fet&&!p.albaraOk),LF=R.reduce((n,p)=>n+recSt(p).fa+recSt(p).pa,0);
+  $('#sum').innerHTML=[[E.filter(p=>p.fet).length+' / '+E.length,'Entregues fetes'],[R.filter(p=>p.fet).length+' / '+R.length,'Recollides fetes'],[I.length,'Incidències'],[LF,'Línies de recollida que falten o parcials'],[A.length,'Recollides sense albarà revisat']].filter(x=>!AG.length||!/Recollid/.test(x[1])||R.length).concat(AG.length?[[AG.filter(p=>p.fet).length+' / '+AG.length,'Comandes carregades a agència'],[AG.reduce((n,p)=>n+recSt(p).fa+recSt(p).pa,0),'Línies que no surten o amb altra qt']]:[]).filter(x=>!AG.length||E.length||!/Entregues/.test(x[1]))
     .map(([b,s])=>`<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
   $('#olist').innerHTML=ps.length?ps.map((p,i)=>{const del=armed===p.id;
     return `<li class="${p.tipus==='recollida'?'rec':''}${p.fet?' fet':''}" data-id="${esc(p.id)}"><span class="n">${i+1}</span>
-    <div><b>${esc(p.nom||'—')}</b> <span class="meta">· ${p.tipus==='recollida'?'Recollida':'Entrega'}${p.albara?' · Alb. '+esc(p.albara):''}</span><br>
+    <div><b>${esc(p.nom||'—')}</b> <span class="meta">· ${p.tipus==='recollida'?'Recollida':p.tipus==='agencia'?'Agència '+esc(p.agencia||''):'Entrega'}${p.albara?(p.tipus==='agencia'?' · Comanda ':' · Alb. ')+esc(p.albara):''}${p.tipus==='agencia'&&(p.bout||p.carros)?' · '+esc(p.bout||p.carros):''}</span><br>
     <span class="meta">${p.fet?'✓ fet a les '+esc(hhmm(p.fetAt))+(names[p.fetPer]?' per '+esc(names[p.fetPer]):''):'Pendent'}${p.tipus==='recollida'&&p.fet?(p.albaraOk?' · albarà OK':' · albarà no revisat'):''}</span>
+    ${p.tipus==='agencia'&&(p.linies||[]).length?(()=>{const st=recSt(p);const bad=(p.linies||[]).map((l,j)=>[l,(p.rec||[])[j]]).filter(([l,x])=>x&&(x.s==='falta'||x.s==='parcial'));
+      return `<br><span class="meta">Línies: ${st.ok} ✓ · ${st.pa} amb altra qt · ${st.fa} no surten · ${st.pe} pendents</span>${bad.map(([l,x])=>`<br><span class="hasinc">${x.s==='falta'?'No surt':'Surten '+esc(x.q||'?')+' de '+esc(l[0])}: ${esc(l[1])}</span>`).join('')}`})():''}
     ${p.tipus==='recollida'&&(p.linies||[]).length?(()=>{const st=recSt(p);const bad=(p.linies||[]).map((l,j)=>[l,(p.rec||[])[j]]).filter(([l,x])=>x&&(x.s==='falta'||x.s==='parcial'));
       return `<br><span class="meta">Línies: ${st.ok} ✓ · ${st.pa} parcials · ${st.fa} falten · ${st.pe} pendents</span>${bad.map(([l,x])=>`<br><span class="hasinc">${x.s==='falta'?'Falta':'Parcial ('+esc(x.q||'?')+' de '+esc(l[0])+')'}: ${esc(l[1])}${l[3]?' — per a '+esc(l[3]):''}</span>`).join('')}`})():''}
     ${p.incid?`<br><span class="hasinc">Incidència: ${esc(p.incid)}</span>`:''}
@@ -724,9 +753,10 @@ $('#xlist').addEventListener('click',async e=>{
     const p=parades.find(x=>x.id===id);
     const setRec=async(i,v)=>{const r=curArr(p,'rec');while(r.length<(p.linies||[]).length)r.push(null);r[i]=v?{...v,at:new Date().toISOString(),per:me||null}:null;putArr(p,'rec',r);await ref.update({rec:r})};
     if(['lok','lpa','lfa'].includes(b.dataset.act)){const i=+b.closest('li').dataset.li,s={lok:'ok',lpa:'parcial',lfa:'falta'}[b.dataset.act],cur=curArr(p,'rec')[i];
-      await setRec(i,cur&&cur.s===s?null:{s,q:s==='parcial'?(cur?.q||''):''});return}
+      await setRec(i,cur&&cur.s===s?null:{s,q:s==='parcial'?(cur?.q||(String((p.linies||[])[i]?.[6]||'').match(/realment\s+(?:aniran|van|surten|surt)\s+(\d+)/i)||[])[1]||''):''});return}
     if(b.dataset.act==='allok'){const r0=curArr(p,'rec');const r=(p.linies||[]).map((l,i)=>r0[i]||{s:'ok',q:'',at:new Date().toISOString(),per:me||null});putArr(p,'rec',r);await ref.update({rec:r});return}
-    if(b.dataset.act==='fet'){if(p&&p.tipus==='recollida'&&recSt(p).pe&&!armF[id]){armF[id]=1;p.armF=1;render();setTimeout(()=>{delete armF[id];if(p)delete p.armF},6000);return}
+    if(b.dataset.act==='bout'){const v=card.querySelector('[data-f="bout"]').value.trim();await ref.update({bout:v,boutAt:new Date().toISOString(),boutPer:me||null});b.textContent='✓ Desat';setTimeout(()=>{b.textContent='Desar'},1500);return}
+    if(b.dataset.act==='fet'){if(p&&(p.tipus==='recollida'||p.tipus==='agencia')&&recSt(p).pe&&!armF[id]){armF[id]=1;p.armF=1;render();setTimeout(()=>{delete armF[id];if(p)delete p.armF},6000);return}
       delete armF[id];b.disabled=true;await ref.update({fet:true,fetAt:new Date().toISOString(),fetPer:me||null})}
     if(b.dataset.act==='desfer')await ref.update({fet:false,fetAt:null,fetPer:null});
     if(b.dataset.act==='inc'){const v=card.querySelector('textarea').value.trim();await ref.update({incid:v,incidAt:new Date().toISOString()});b.textContent='Desat';pending=false;setTimeout(render,800)}
@@ -744,11 +774,11 @@ function alertMsg(t){$('#o-msg').textContent=t;const m=document.createElement('d
 // Oficina
 let creatingN=false;
 $('#n-crear').addEventListener('click',async()=>{if(!db||creatingN)return;creatingN=true;setTimeout(()=>creatingN=false,2500);const d=$('#n-data').value||date,id=uid('r_');
-  try{await db.doc('rutes/'+id).set({id,data:d,nom:$('#n-nom').value.trim()||'Ruta',camio:$('#n-camio').value.trim(),...readXo($('#n-xofer')),creat:new Date().toISOString()});
+  try{await db.doc('rutes/'+id).set({id,data:d,nom:$('#n-nom').value.trim()||'Ruta',...xoOf('n'),creat:new Date().toISOString()});
     ['#n-nom','#n-camio','#n-xofer'].forEach(s=>$(s).value='');rutaId=id;ls.set('ruta',id);
     if(d!==date){date=d;$('#f-data').value=d;ls.set('data',d);subR()}$('#o-msg').textContent='Ruta creada.'}catch(e){alertMsg('No s\'ha pogut crear la ruta.')}});
 $('#r-save').addEventListener('click',async()=>{const r=rutaSel();if(!r)return;
-  try{await db.doc('rutes/'+r.id).update({nom:$('#r-nom').value.trim()||'Ruta',camio:$('#r-camio').value.trim(),...readXo($('#r-xofer'))});$('#o-msg').textContent='Ruta desada.'}catch(e){alertMsg('No s\'ha pogut desar la ruta.')}});
+  try{await db.doc('rutes/'+r.id).update({nom:$('#r-nom').value.trim()||'Ruta',...xoOf('r')});$('#o-msg').textContent='Ruta desada.'}catch(e){alertMsg('No s\'ha pogut desar la ruta.')}});
 let delR=false;
 $('#r-del').addEventListener('click',async e=>{const r=rutaSel();if(!r)return;
   if(!delR){delR=true;e.target.textContent='Segur? Clica de nou';setTimeout(()=>{delR=false;e.target.textContent='Eliminar ruta'},4000);return}
@@ -759,7 +789,7 @@ $('#r-dup').addEventListener('click',async()=>{const r=rutaSel();if(!r)return;co
   for(const p of sorted()){const pid=uid('p_');await db.doc('parades/'+pid).set({...p,id:pid,ruta:id,fet:false,fetAt:null,fetPer:null,albaraOk:false,incid:'',rec:[]})}
   $('#o-msg').textContent='Ruta duplicada al '+d.split('-').reverse().join('/')+'.'}catch(e){alertMsg('No s\'ha pogut duplicar.')}});
 
-const F=['tipus','nom','albara','obra','carros','comercial','horari','contacte','adreca','maps','nota'];
+const F=['tipus','nom','albara','obra','carros','agencia','comercial','horari','contacte','adreca','maps','nota'];
 function edLabels(){const rec=$('#p-tipus').value==='recollida',c=COLS[rec?'recollida':'entrega'];
   $('#l-nom').firstChild.textContent=rec?'Proveïdor':'Client';
   $('#l-lin').textContent='Línies (una per fila: '+c.join(' | ')+')';
@@ -807,8 +837,8 @@ function parseRoute(blocks){
   const FMT=/(?:^|\s)((?:CT|C)\s*-?\s*\d+(?:[.,]\d+)?(?:\s*L\b\.?)?|A\.?\s?F\.?\s*\d+(?:\s*cc)?|M\s?\d+)(?=$|[\s.,*)])/i;
   const FMT2=/(?:[-–]\s*|\s)(\d+(?:[.,]\d+)?\s*l)(?=$|[\s.,*)])/i;
   const FMT3=/(?:\bde\s+)?(\d+\s*-\s*\d+\s*cm)\b/i;
-  const FMTCELL=/^(?:(?:CT|C)\s*-?\s*\d+(?:[.,]\d+)?(?:\s*L)?\.?|A\.?\s?F\.?\s*\d+(?:\s*cc)?|M\s?\d+|CT\/*\s*\d+\s*-\s*\d+\s*cm|\d+(?:[.,]\d+)?\s*L)$/i;
-  const QTY=/^\d+(?:[.,]0+)?$/;
+  const FMTCELL=/^(?:(?:CT|C)\s*-?\s*\d+(?:[.,]\d+)?(?:\s*L)?\.?|A\.?\s?F\.?\s*\d+(?:\s*cc)?|M\s?\d+|CT\/*\s*\d+\s*-\s*\d+\s*cm|\d+(?:[.,]\d+)?\s*L|bulbos?|bulbs?)$/i;
+  const QTY=/^(?:\d{1,3}(?:\.\d{3})+|\d+(?:[.,]0+)?)$/;
   const tc=s=>String(s).toLowerCase().replace(/(^|[\s(\-'/])([a-zà-ÿ])/g,(x,a,b)=>a+b.toUpperCase());
   const cap=s=>s.replace(/\S+/g,w=>w.length>3&&w===w.toUpperCase()?w[0]+w.slice(1).toLowerCase():w);
   const sp=s=>{const L=s.replace(/[^A-Za-zÀ-ÿ]/g,''),U=L.replace(/[^A-ZÀ-Ý]/g,'');if(!L||U.length/L.length<.6)return s;
@@ -817,8 +847,16 @@ function parseRoute(blocks){
   const findSup=t=>{t=String(t||'');for(const k of KNOWN.concat(R.stops.filter(q=>q.tipus==='recollida').map(q=>q.nom.replace(/\s*\(.*$/,'')))){if(k&&new RegExp('(^|[^A-Za-zÀ-ÿ])'+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![A-Za-zÀ-ÿ])','i').test(t))return tc(k)}return''};
   const push=(tipus,nom)=>{cur={tipus,nom,albara:'',obra:'',carros:'',comercial:'',horari:'',contacte:'',adreca:'',maps:'',nota:'',linies:[]};R.stops.push(cur)};
   const addNota=s=>{if(cur)cur.nota=cur.nota?cur.nota+' · '+s:s};
+  const addAdr=v=>{v=String(v).replace(/[,.\s]+$/,'').trim();if(!v||!cur)return;if(!cur.adreca.toLowerCase().includes(v.toLowerCase()))cur.adreca=cur.adreca?cur.adreca.replace(/[,.\s]+$/,'')+', '+v:v};
   const dm=(d,m)=>d.padStart(2,'0')+'/'+m.padStart(2,'0');
-  const origenOf=s=>{s=String(s||'').trim();let m;
+  const MES={gener:1,febrer:2,'març':3,marc:3,abril:4,maig:5,juny:6,juliol:7,agost:8,setembre:9,octubre:10,novembre:11,desembre:12};
+  const supNorm=t=>{const n=String(t).toLowerCase().replace(/[\s\-–]+/g,'');const hit=KNOWN.find(k=>k.toLowerCase().replace(/\s+/g,'')===n);return tc(hit||t)};
+  const origenOf=s=>{const r=origenOf0(s);if(r.o)r.o=r.o.replace(/\s+(recollim|recollirem|arriba|arriben|ve|venen|porten|portaran)$/i,'').trim();return r};
+  const origenOf0=s=>{s=String(s||'').trim();let m;
+    if((m=s.match(/^\((\d+)\)\s+(.+)$/))){let t=m[2].trim(),a='',d;
+      if((d=t.match(/\s+(?:(?:dilluns|dimarts|dimecres|dijous|divendres|dissabte|diumenge),?\s*)?(\d{1,2})\s+(?:de\s+|d')?([a-zç]+)(?:\s+de\s+\d{4})?\s*$/i))&&MES[d[2].toLowerCase()]){a=dm(d[1],String(MES[d[2].toLowerCase()]));t=t.slice(0,d.index).trim()}
+      else if((d=t.match(/\s+(\d{1,2})[\/-](\d{1,2})(?:[\/-]\d{2,4})?\s*$/))){a=dm(d[1],d[2]);t=t.slice(0,d.index).trim()}
+      return{o:supNorm(t),a,rest:'Compra '+m[1]}}
     if((m=s.match(/^([A-Za-zÀ-ÿ'· ]+?)\s+\d+(?:[.,]\d+)?\s*\/\/\s*(?:(\d{1,2})[-\/](\d{1,2}))?\s*(?:\/\/)?\s*(.*)$/)))return{o:tc(m[1].trim()),a:m[2]?dm(m[2],m[3]):'',rest:m[4].trim()};
     if((m=s.match(/^([A-Za-zÀ-ÿ'· ]+?)[,\s]+(\d{1,2})[\/-](\d{1,2})\s*$/)))return{o:tc(m[1].trim()),a:dm(m[2],m[3]),rest:''};
     if((m=s.match(/^(sols[oó]|ullals)\b\s*(.*)$/i)))return{o:'Propi',a:'',rest:(tc(m[1].replace(/o$/i,'ó'))+' '+m[2]).trim()};
@@ -836,12 +874,12 @@ function parseRoute(blocks){
     if((m=t.match(/^(?:s[óo]n|[ée]s)\s+per a\s+(.+?)(?:\s*(\(.*|per al? .*))?$/i)))return{per:m[1].trim(),desti:'',obs:(m[2]||'').trim()};
     return{per:'',desti:'',obs:t}};
   const line=(qt,txt,fmt,extra)=>{
-    qt=/^\d+(?:[.,]0+)?$/.test(qt)?String(parseInt(qt,10)):String(qt);
+    if(/^\d{1,3}(?:\.\d{3})+$/.test(qt))qt=qt.replace(/\./g,'');qt=/^\d+(?:[.,]0+)?$/.test(qt)?String(parseInt(qt,10)):String(qt);
     let [main,...ob]=String(txt).split('*');main=main.trim();let obs=ob.join('*').trim();
     const sm=main.match(/\s((?:s[óo]n|[ée]s)\s+per a\s.+)$/i);if(sm){obs=(sm[1]+' '+obs).trim();main=main.slice(0,sm.index).trim()}
     {const nt=main.match(/\s[–-]\s+([A-ZÀ-Ý]{2,}.*)$/);if(nt){obs=(nt[1]+(obs?' · '+obs:''));main=main.slice(0,nt.index).trim()}}
     if(cur&&cur.tipus==='recollida'){const pa=main.match(/\s(per a\s.+)$/i);if(pa&&!/^s[óo]n|^[ée]s/i.test(pa[1])){obs=(pa[1]+' '+obs).trim();main=main.slice(0,pa.index).trim()}}
-    {const m=main.match(FMT)||main.match(FMT2)||main.match(FMT3);if(m){if(!fmt)fmt=m[1];const aft=main.slice(m.index+m[0].length).replace(/^[\s.,)]+/,'').trim();main=main.slice(0,m.index).trim();if(aft)obs=(aft+(obs?' · '+obs:''))}}
+    {const m=main.match(FMT)||main.match(FMT2)||main.match(FMT3);if(m){if(!fmt)fmt=m[1];const aft=main.slice(m.index+m[0].length).replace(/^[\s.,)\-–]+/,'').trim();main=main.slice(0,m.index).trim();if(aft)obs=(aft+(obs?' · '+obs:''))}}
     {const u=main.match(/^(bandejas?|safates?|safata|palets?|caixes?|cajas?)\s+(?:de\s+)?/i);if(u){qt=qt+' '+u[1].toLowerCase();main=main.slice(u[0].length)}}
     fmt=(fmt||'').trim().replace(/^CT\/*\s*(\d+)\s*-\s*(\d+)\s*cm$/i,'CT $1-$2 cm').replace(/^(\d+)\s*-\s*(\d+)\s*cm$/i,'$1-$2 cm');
     if(!/cm$/i.test(fmt))fmt=fmt.toUpperCase().replace(/\.$/,'').replace(/\s+/g,' ').replace(/^A\.?\s?F\.?\s*(\d+)(?:\s*CC)?$/,'AF $1 cc').replace(/^(C-?|CT)\s*(\d)/,(x,a,b)=>(a==='CT'?'CT ':a)+b).replace(/(\d)\s?L$/,'$1 L').replace(/\.(\d)/,',$1');
@@ -875,9 +913,20 @@ function parseRoute(blocks){
     if(cur&&(m=s.match(/(https:\/\/\S+?)[).,]*(?=\s|$)/))){if(!cur.maps)cur.maps=m[1];s=s.replace(m[0],'').replace(/\(\s*\)/g,'').replace(/\(\s*$/,'').replace(/\s+([.,])/g,'$1').trim();if(!s||/^[.,]$/.test(s))return}
     if(!R.date&&(m=s.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/))&&s.length<40){R.date=m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');return}
     if(!R.nom&&/^ORDRE\b/i.test(s)){R.nom=s.replace(/^ORDRE/i,'Ordre');return}
+    if(!cur&&/^AG[ÈE]NCIES?\b/i.test(s)){R.agencia=true;if(!R.nom)R.nom='Agències';return}
+    if(!cur&&/^TRAILER\b/i.test(s)){R.agencia=true;const t=s.split(/\s+[-–]\s+/);if(!R.nom)R.nom=tc(t[0])+(t.length>1?' · '+t.slice(1).join(' - '):'');return}
+    if((m=s.match(/^Comanda\s+(?:n[ºo°.]+\s*)?(\d{4,7}\s+)?(.+?)\s*\/\s*([^\/]+?)\s*\/\s*(.*)$/i))&&(R.agencia||/-\s*(sols[oó]|ullals)\s*$/i.test(m[3]))){
+      R.agencia=true;push('agencia',m[2].trim());cur.albara=(m[1]||'').trim();
+      const ag=m[3].trim(),k=ag.lastIndexOf('-');cur.agencia=tc(k>0?ag.slice(0,k).trim():ag);cur.lloc=k>0?tc(ag.slice(k+1).trim()).replace(/^Solso$/,'Solsó'):'';
+      let rest=m[4].trim();const pm=rest.match(/\(([^()]{2,25})\)\s*$/);if(pm){cur.comercial=pm[1].trim();rest=rest.slice(0,pm.index).trim()}cur.carros=rest;return}
+    if(cur&&cur.adrMode){if((FMT.test(s)&&/^\d/.test(s)&&/[A-Za-zÀ-ÿ]{4,}/.test(s))||/^(Persona de |Contact|Tel[eèé]f|Comanda|Ubicaci)/i.test(s))cur.adrMode=false;
+      else{const t=s.replace(/^["“”«]+|["“”»]+$/g,'').trim();if(!t)return;
+        if(/^(T[ée]l|Tf|Tlf|Phone|M[oò]bil)\.?/i.test(t)||(t.replace(/\D/g,'').length>=9&&!/[A-Za-zÀ-ÿ]{3,}/.test(t))){const v=t.replace(/^(T[ée]l[eèé]?f?o?n?|Tf|Tlf|Phone|M[oò]bil)\.?\s*:?\s*/i,''),dg=v.replace(/\D/g,'');if(!cur.contacte.replace(/\D/g,'').includes(dg.slice(-9)))cur.contacte=cur.contacte?cur.contacte+' · '+v:v}
+        else addAdr(t);return}}
+    if(cur&&cur.tipus==='agencia'&&(/^\d+[a-z]?,?\s+(avenue|av\.?|avda\.?|rue|chemin|route|boulevard|bd\.?|all[ée]e|impasse|place|calle|carrer|cam[ií]|avinguda|passeig|pla[çc]a|via|strada|stra[ßs]e)\b/i.test(s)||/^(France|Fran[çc]a|Francia|Espanya|Espa[ñn]a|Spain|Portugal|Andorra|It[àa]li?a|Belgique|Deutschland)\.?$/i.test(s))){addAdr(s);return}
     if((m=s.match(/^\*?\s*Alb\.?\s*(\d+)\s+(.+?)\s*(?:\/\s*(.*))?$/i))){header(m);return}
     if((m=s.match(/^RECOLLIR\s+(?:A|DE|EN)\s+(.+)$/i))){let n=m[1].trim(),pc=false,ex='';const sl=n.split(/\s+\/\s+/);n=sl.shift();ex=sl.join(' · ');n=n.replace(/\s*\b(?:x|per)\s+confirmar\b/i,()=>{pc=true;return''}).trim();push('recollida',n);cur.nota=[pc?'Pendent de confirmar':'',ex].filter(Boolean).join(' · ');return}
-    if((m=s.match(/^(\d+)\s+(.+)$/))&&!/^\d{5}\b/.test(s)&&/[A-Za-zÀ-ÿ]{3,}/.test(m[2])){line(m[1],m[2]);return}
+    if((m=s.match(/^(\d{1,3}(?:\.\d{3})+|\d+)\s+(.+)$/))&&(!/^\d{5}\b/.test(s)||FMT.test(s))&&/[A-Za-zÀ-ÿ]{3,}/.test(m[2])){line(m[1],m[2]);return}
     if(cur&&(m=s.match(/^(.+?)\s*[-–]\s*(\d+)\s*(ut|uts|u|unitats|unidades)\.?$/i))&&/[A-Za-z]{3,}/.test(m[1])){line(m[2]+' '+m[3].toLowerCase().replace(/^u$/,'ut'),m[1]);return}
     if(!cur)return;
     if((m=s.match(/^(.{2,40}?)\s+[–-]\s+([A-Za-zÀ-ÿ ]{2,25})$/))&&findSup(m[2])){cur.ctxSup=findSup(m[2]);addNota(s);return}
@@ -885,13 +934,14 @@ function parseRoute(blocks){
     if(/^https:\/\/\S+$/.test(s)){if(!cur.maps)cur.maps=s;return}
     if(cur.tipus==='recollida'&&/^(?:s[óo]n|[ée]s)\s+per a\s/i.test(s)&&cur.linies.length&&!cur.linies[cur.linies.length-1][3]){const p=perA(s),l=cur.linies[cur.linies.length-1];l[3]=p.per;l[5]=p.obs;return}
     const addC=v=>{v=v.replace(/^[\s:]+/,'').trim();if(v)cur.contacte=cur.contacte?cur.contacte+' · '+v:v};
-    if((m=s.match(/^(?:Direcci[óo]n?|Adre[çc]a|Ubicaci[óo]n?)(?:\s+(?:de|d')\s*entrega|\s+en obra)?\s*:?\s*(.*)$/i))){if(m[1]&&!/google maps/i.test(m[1]))cur.adreca=m[1].replace(/^[\s:]+/,'');return}
+    if((m=s.match(/^(?:Direcci[óo]n?|Adre[çc]a|Ubicaci[óo]n?)(?:\s+(?:de\s+|d')?(?:entrega|lliurament|livraison|enviament|descarrega)|\s+en obra)?\s*:?\s*(.*)$/i))){const v=(m[1]||'').replace(/^[\s:]+/,'').replace(/^["“”«]+|["“”»]+$/g,'').trim();
+      if(/^ubicaci/i.test(s)&&(!v||/^google\b/i.test(v))){cur.adrMode=false;return}if(v&&!/google maps/i.test(v)){cur.adreca='';addAdr(v)}else cur.adrMode=true;return}
     if((m=s.match(/^(?:Persona de )?Contact[eo](?: en obra)?\s*:?\s*(.*)$/i))){addC(m[1]);return}
     if((m=s.match(/^(?:Tel[eèé]fon[o]?|Tel\.|Tlf\.?|M[oò]bil)(?:\s+(?:de\s+)?contact[eo])?\s*:?\s*(.*)$/i))){addC(m[1]);return}
     if((m=s.match(/^Horari[o]?(?:\s+(?:de|d')\s*entrega)?\s*:?\s*(.*)$/i))){cur.horari=m[1];return}
     if((m=s.match(/^(?:Refer[eè]ncia\s+)?Obra\s*:?\s*(.+)$/i))){cur.obra=cur.obra?cur.obra+' · '+m[1]:m[1];return}
     if(/^OT\s*\d+$/i.test(s)||/\bOBRA\b/.test(s)){cur.obra=cur.obra?cur.obra+' · '+s:s;return}
-    if(/^(C\/|C\.\s|Carrer|Calle|Avda|Avgda|Av\.|Avinguda|Ctra|Carretera|Cam[ií]|Pla[çc]a|Passeig|Pg\.|Pol[íi]gon)/i.test(s)||/^\d{5}\b/.test(s)){cur.adreca=cur.adreca?cur.adreca.replace(/[,\s]+$/,'')+', '+s:s;return}
+    if(/^(C\/|C\.\s|Carrer|Calle|Avda|Avgda|Av\.|Avinguda|Ctra|Carretera|Cam[ií]|Pla[çc]a|Passeig|Pg\.|Pol[íi]gon)/i.test(s)||(/^\d{5}\b/.test(s)&&!FMT.test(s))){const [a0,...tl]=s.split(/\s+–\s+(?=[a-zà-ÿ])|\s+-\s+(?=[a-zà-ÿ]{3,})/);addAdr(a0);if(tl.length)addNota(tl.join(' – '));return}
     if(!cur.adreca&&/,/.test(s)&&/\b(0[1-9]\d{3}|[1-5]\d{4})\b/.test(s)&&!/comanda|compra|albar/i.test(s)){cur.adreca=s.replace(/\.$/,'');return}
     if(s.length<70&&/\d{3}\s?\d{2,3}\s?\d{2,3}\s?\d{0,3}/.test(s)&&!/comanda|compra|ref|albar/i.test(s)){cur.contacte=cur.contacte?cur.contacte+' · '+s:s;return}
     if(/^D[ée] \d|^\d{1,2}[:.]\d{2}\s*[-–]/i.test(s)&&!cur.horari){cur.horari=s;return}
@@ -916,6 +966,7 @@ function parseRoute(blocks){
     const key=k.split(' ').filter(w=>w.length>2).slice(0,2).join(' ');if(!key)return;
     const j=R.stops.findIndex(q=>q.tipus==='entrega'&&q.nom.toLowerCase().includes(key));
     if(j>=0){if(!l[4]||l[4]==='Directe a client')l[4]='Parada '+(j+1);l[3]=(R.stops[j].albara?R.stops[j].albara+' · ':'')+l[3]}})});
+  R.tipus=R.agencia?'agencia':'ruta';R.stops.forEach(q=>delete q.adrMode);
   R.stops.forEach((p,i)=>{if(!p.linies.length)R.warn.push(p.nom+': cap línia detectada');
     if(p.tipus!=='entrega')return;
     p.linies.forEach(l=>{const k=R.stops.findIndex((q,qi)=>q.tipus==='recollida'&&l[3]&&l[3]!=='Propi'&&q.nom.toLowerCase().startsWith(l[3].toLowerCase().split(' ')[0])&&q.linies.some(x=>x[4]==='Parada '+(i+1)));
@@ -978,7 +1029,7 @@ function inferCom(R){const rec=R.stops.filter(p=>p.tipus==='recollida');
     if(!c){const h=allPar.filter(x=>x.tipus==='entrega'&&x.comercial&&sameClient(x.nom,p.nom));if(h.length)c=h[h.length-1].comercial}
     if(!c){for(const q of allPar.filter(x=>x.tipus==='recollida'))for(const l of q.linies||[]){const cm=comOf(l)||q.comercial;if(cm&&l[3]&&sameClient(l[3],p.nom))c=cm}}
     if(c)p.comercial=cap1(coms(c)[0]||c);else if(R.mic)R.warn.push(p.nom+': no s\'ha pogut saber el comercial (posa\'l editant la parada)')})}
-const csPH=/(?:\+34[\s.]?)?[6-9](?:[\s.]?\d){8}\b/;
+const csPH=/(?:(?:\+34[\s.]?)?[6-9](?:[\s.]?\d){8}\b|\b0[1-9](?:[\s.]?\d{2}){4}\b)/;
 const csPHG=new RegExp(csPH.source,'g');
 const csADR=/(^|[\s(])(C\/|C\.\s|Carrer|Calle|C\.?\s?de\b|Av\.|Avda\.?|Avgda\.?|Avinguda|Avenida|Ctra\.?|Carretera|Carr\.|Cam[ií]\b|Camino|Passeig|Pg\.|Pla[çc]a|Plaza|Urbanitzaci[óo]|Urbanizaci[óo]n|Urb\.|Pol[íi]gon|Pol\.\s?Ind|Poligono|Ronda|Traves(?:sera|ía))/i;
 const csCP=/\b(?:cp\.?\s*)?(?:0[1-9]|[1-4]\d|5[0-2])\d{3}\b/i;
@@ -1006,7 +1057,7 @@ function cleanStop(p){
     for(const x of parts){const y=x.trim();if(!y)continue;
       const noPh=y.replace(csPHG,'').replace(/(?:Tf|Tlf|Telf|Tel)\.?\s*:?/ig,'').replace(/[\s.,:;–\-\/]+/g,' ').trim();
       if(csPH.test(y)&&noPh.split(/\s+/).filter(Boolean).length<=3){addC(y);continue}
-      if(csPH.test(y)){(y.match(csPHG)||[]).forEach(addC);rest.push(y);continue}
+      if(csPH.test(y)){const nm=(y.split(/\s+/).slice(1).find(w=>/^[A-ZÀ-Ý][a-zà-ÿ]{2,}$/.test(w))||'');(y.match(csPHG)||[]).forEach(t=>addC((nm?nm+' ':'')+t));rest.push(y);continue}
       if(isAddr(y)){addA(y);continue}
       rest.push(y)}
     if(rest.length)keep.push(rest.join(' – '))}
@@ -1029,7 +1080,7 @@ $('#imp-file').addEventListener('change',async e=>{const f=e.target.files[0];if(
     if(!imp.stops.length){alertMsg('No he trobat cap parada al document.');imp=null;return}
     imp.stops=imp.stops.map(cleanStop);
     inferCom(imp);
-    $('#i-data').value=imp.date||date;$('#i-nom').value=imp.nom||'Ruta';$('#i-camio').value=imp.camio||'';xoOpts($('#i-xofer'),'','');
+    $('#i-data').value=imp.date||date;$('#i-nom').value=imp.nom||'Ruta';$('#i-camio').value=imp.camio||'';xoOpts($('#i-xofer'),'','');$('#i-tipus').value=imp.tipus==='agencia'?'agencia':'ruta';agToggle('i');
     renderImp();$('#imp-prev').hidden=false;$('#o-msg').textContent=''}
   catch(err){console.error('IMPERR',err&&err.message,err&&err.stack);alertMsg('No s\'ha pogut llegir el fitxer. Ha de ser un .docx o un PDF de MicGestió.')}});
 function renderImp(){
@@ -1053,7 +1104,7 @@ $('#imp-ok').addEventListener('click',async e=>{if(!db||!imp||creating)return;co
   const d=$('#i-data').value||date;const ex=sameRoute(d,imp.stops);
   if(ex&&!dupArm){dupArm=true;b.textContent='Ja existeix: crear-la igualment?';setTimeout(()=>{dupArm=false;b.textContent='Crear ruta'},6000);alertMsg('Ja hi ha una ruta igual el '+d.split('-').reverse().join('/')+'. Torna a prémer si la vols crear igualment.');return}
   dupArm=false;creating=true;b.disabled=true;b.textContent='Creant…';const stops=imp.stops.slice(),id=uid('r_');
-  try{await db.doc('rutes/'+id).set({id,data:d,nom:$('#i-nom').value.trim()||'Ruta',camio:$('#i-camio').value.trim(),...readXo($('#i-xofer')),creat:new Date().toISOString(),origen:imp.mic?'micgestio':'word'});
+  try{await db.doc('rutes/'+id).set({id,data:d,nom:$('#i-nom').value.trim()||'Ruta',...xoOf('i'),creat:new Date().toISOString(),origen:imp.mic?'micgestio':'word'});
     let o=1;for(const p of stops){const pid=uid('p_');await db.doc('parades/'+pid).set({...p,id:pid,ruta:id,ordre:o++,fet:false,fetAt:null,fetPer:null,albaraOk:false,incid:''})}
     imp=null;$('#imp-prev').hidden=true;$('#imp-file').value='';rutaId=id;ls.set('ruta',id);
     if(d!==date){date=d;$('#f-data').value=d;ls.set('data',d);subR()}
@@ -1082,6 +1133,7 @@ function groupBy(arr,f){const m=new Map();arr.forEach(x=>{const k=f(x)||'Sense c
 function renderV(){
   try{renderC()}catch(e){console.error(e)}
   try{renderP()}catch(e){console.error(e)}
+  try{renderAgV()}catch(e){console.error(e)}
   if(!db)return;const a=document.activeElement;if(ptrIn.v||(a&&a.tagName==='INPUT'&&$('#v-v').contains(a)&&a.id!=='rs-q')){pendV=true;return}
   const items=recItems().filter(x=>x.d===date);const recDay=new Set(items.map(x=>x.p.id+'-'+x.i));
   const nR=items.filter(x=>x.rp?.s==='rebut').length;
@@ -1145,7 +1197,8 @@ function cData(selO){const sel=selO!==undefined?selO:$('#c-com').value,des=$('#c
         else if(rc&&rc.s==='parcial')add('rec-'+i,'Parcial a la recollida: '+(rc.q||'?')+' de '+l[0],'pa',rc.at);
         if(rp&&rp.s==='falta')add('recep-'+i,'No ha arribat al viver','',rp.at);
         if(toViver(l)&&!rp&&!(rc&&rc.s==='falta'))pend.push({...base,st:p.fet?(rc?'Recollit, pendent de descarregar':'Recollida feta sense revisar línies'):'Recollida prevista '+fmtD(d)})}
-      else{const e=String(l[5]||'').trim().toUpperCase();if(e.startsWith('F'))add('ent-'+i,'Sense estoc'+(l[6]?' ('+l[6]+')':''),'');else if(e.startsWith('S'))add('ent-'+i,'Substitució'+(l[6]?': '+l[6]:''),'pa')}});
+      else{if(p.tipus==='agencia'){const rc=(p.rec||[])[i];if(rc&&rc.s==='falta')add('ag-'+i,'No surt amb l\'agència'+(p.agencia?' '+p.agencia:''),'',rc.at);else if(rc&&rc.s==='parcial')add('ag-'+i,'Surten '+(rc.q||'?')+' de '+l[0]+' (agència)','pa',rc.at)}
+        const e=String(l[5]||'').trim().toUpperCase();if(e.startsWith('F'))add('ent-'+i,'Sense estoc'+(l[6]?' ('+l[6]+')':''),'');else if(e.startsWith('S'))add('ent-'+i,'Substitució'+(l[6]?': '+l[6]:''),'pa')}});
     if(p.incid){const cs=new Set([p.comercial,...(p.linies||[]).map(l=>lineCom(p,l))].filter(Boolean).flatMap(coms));
       if(!sel||cs.has(sel)){if(!(d&&des&&d<des)&&!(G.inc&&!show))iss.push({p,i:-1,l:null,d,com:[...cs].join('/'),cli:p.nom,prov:'',k:'inc',mot:'Incidència: '+p.incid,cls:'in',g:G.inc,rec:p.tipus==='recollida',at:p.incidAt||r?.creat||''})}}}
   iss.sort((a,b)=>(b.d||'').localeCompare(a.d||''));pend.sort((a,b)=>(a.d||'').localeCompare(b.d||''));
@@ -1160,7 +1213,7 @@ function renderC(){if(!db)return;
   $('#c-com').value=(names.includes(cur)||cur===myCom)?cur:'';
   const {iss,pend,res}=cData();const open=iss.filter(x=>!x.g);
   const alertSrc=roCom?cData(myCom).iss.filter(x=>!x.g):open;
-  const nous=(allowed||[]).includes('c')&&seenLoaded&&(roCom||$('#c-com').value)?alertSrc.filter(x=>/^(rec|recep)-|^inc$/.test(x.k)).filter(x=>x.at&&x.at>seenAt):[];
+  const nous=(allowed||[]).includes('c')&&seenLoaded&&(roCom||$('#c-com').value)?alertSrc.filter(x=>/^(rec|recep|ag)-|^inc$/.test(x.k)).filter(x=>x.at&&x.at>seenAt):[];
   const isNew=new Set(nous.map(x=>x.p.id+'|'+x.k));
   $('#t-c').innerHTML=TCI+'<span>Comercial</span>'+(nous.length?`<span class="badge">${nous.length}</span>`:'');
   try{document.title=(nous.length?'('+nous.length+') ':'')+'Rutes del dia'}catch(e){}
@@ -1288,7 +1341,7 @@ $('#cp-xls').addEventListener('click',async e=>{const b=e.target;b.disabled=true
 // ---- Assignació de xofers ----
 const xaDirty={};let xaPend=false;
 function renderXA(){const box=$('#xa-list');if(!box||!isEd)return;const a=document.activeElement;if(a&&a.tagName==='SELECT'&&box.contains(a)){xaPend=true;return}
-  const td=ymd(new Date()),R=Object.values(allRut).filter(r=>(r.data||'')>=td).sort((x,y)=>String(x.data).localeCompare(String(y.data))||String(x.nom).localeCompare(String(y.nom))).slice(0,40);
+  const td=ymd(new Date()),R=Object.values(allRut).filter(r=>(r.data||'')>=td&&!isAg(r)).sort((x,y)=>String(x.data).localeCompare(String(y.data))||String(x.nom).localeCompare(String(y.nom))).slice(0,40);
   if(!R.length){box.innerHTML='<div class="msg">No hi ha rutes creades d\'avui en endavant.</div>';return}
   const th=t=>`<th><span class="thl">${t}</span></th>`;
   box.innerHTML=`<div class="tw"><table class="dt stack xat"><thead><tr>${['Dia','Ruta','Camió','Xofer',''].map(th).join('')}</tr></thead><tbody>${R.map(r=>{const dj=r.id in xaDirty;
@@ -1304,6 +1357,11 @@ $('#xa-list').addEventListener('click',async e=>{const b=e.target.closest('[data
   b.disabled=true;b.textContent='Desant…';const v=readXo(sel),prev=xaDirty[id];delete xaDirty[id];
   try{await db.doc('rutes/'+id).update(v);renderXA();if(id===rutaId)setTimeout(fillRuta,0)}
   catch(err){xaDirty[id]=prev;renderXA();alertMsg('No s\'ha pogut desar el xofer.')}});
+function renderAgV(){const box=$('#b-agv');if(!box)return;const AR=Object.values(allRut).filter(r=>isAg(r)&&r.data===date);box.hidden=!AR.length;if(!AR.length)return;
+  const ps=allPar.filter(p=>AR.some(r=>r.id===p.ruta));$('#agv-cnt').textContent=ps.filter(p=>p.fet).length+' / '+ps.length+' carregades';
+  $('#agv-list').innerHTML=AR.map(r=>{const q=ps.filter(p=>p.ruta===r.id).sort((a,b)=>(a.ordre||0)-(b.ordre||0));
+    return `<li data-r="${esc(r.id)}"><div><b>${esc(r.nom||'Agències')}</b><div class="d">${q.map(p=>`${p.fet?'✓':'○'} ${esc(p.nom)}${p.agencia?' · '+esc(p.agencia):''}${(p.bout||p.carros)?' · '+esc(p.bout||p.carros):''}`).join('<br>')}</div></div><div class="b2"><button class="pri" data-agv="open">Obrir la càrrega</button></div></li>`}).join('')}
+$('#agv-list').addEventListener('click',e=>{const b=e.target.closest('[data-agv]');if(!b)return;const id=b.closest('li').dataset.r;rutaId=id;ls.set('ruta',id);lastShow='';showRutes(true);location.hash='#xofer'});
 function subAll(){
   uAR&&uAR();uRT&&uRT();
   const hp=s=>{allPar=s.docs.map(d=>({...d.data(),id:d.id}));allRec=allPar.filter(p=>p.tipus==='recollida');renderV();render()};
@@ -1358,7 +1416,7 @@ $('#x-ok').addEventListener('click',async e=>{const b=e.target;b.disabled=true;b
     const nm=id=>usrs.find(u=>u.id===id)?.nom||'';const hh=x=>x?hhmm(x):'';
     const P=[],L=[],I=[];
     for(const r of rs){const ps=allPar.filter(p=>p.ruta===r.id).sort((a,b)=>(a.ordre||0)-(b.ordre||0));
-      ps.forEach((p,k)=>{P.push({Data:r.data,Ruta:r.nom,'Camió':r.camio||'',Xofer:r.xofer||'',Parada:k+1,Tipus:p.tipus,'Client/proveïdor':p.nom,'Albarà/doc':p.albara||'',Comercial:p.comercial||'',Adreça:p.adreca||'',Fet:p.fet?'Sí':'No','Hora fet':hh(p.fetAt),'Marcat per':nm(p.fetPer),'Albarà revisat':p.tipus==='recollida'?(p.albaraOk?'Sí':'No'):'',Incidència:p.incid||''});
+      ps.forEach((p,k)=>{P.push({Data:r.data,Ruta:r.nom,'Camió':r.camio||'',Xofer:r.xofer||'',Parada:k+1,Tipus:p.tipus,'Agència':p.agencia||'','Bultos':p.bout||p.carros||'','Client/proveïdor':p.nom,'Albarà/doc':p.albara||'',Comercial:p.comercial||'',Adreça:p.adreca||'',Fet:p.fet?'Sí':'No','Hora fet':hh(p.fetAt),'Marcat per':nm(p.fetPer),'Albarà revisat':p.tipus==='recollida'?(p.albaraOk?'Sí':'No'):'',Incidència:p.incid||''});
         if(p.incid)I.push({Data:r.data,Ruta:r.nom,Parada:k+1,'Client/proveïdor':p.nom,Comercial:p.comercial||'',Incidència:p.incid,Gestionada:p.gest?.inc?'Sí':'No'});
         (p.linies||[]).forEach((l,i)=>{const rec=p.tipus==='recollida',rc=(p.rec||[])[i],rp=(p.recep||[])[i];
           L.push({Data:r.data,Ruta:r.nom,Parada:k+1,Tipus:p.tipus,'Client/proveïdor':p.nom,Quantitat:l[0],'Espècie':l[1],Format:l[2],'Origen / per a':l[3],'Arribada / destí':l[4],Comercial:rec?comOf(l)||p.comercial||'':p.comercial||'',
