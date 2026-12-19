@@ -514,6 +514,12 @@ table.dt td button[aria-pressed=true]{background:var(--g);color:#fff;border-colo
 .d.trk{display:flex;align-items:center;gap:6px;font-weight:600;color:var(--ink)}.d.trk svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
 .stop.agencia .b3 [data-act=lok][aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}.stop.agencia .b3 [data-act=lfa][aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
 .agc{display:grid;gap:14px;margin-top:12px}@media(min-width:1000px){.agc{grid-template-columns:1fr 1fr}}
+details.lnd>summary{cursor:pointer;display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 12px;border-radius:12px;background:var(--g2,#eef5ef);font-weight:700;list-style:none}
+details.lnd>summary::-webkit-details-marker{display:none}
+details.lnd>summary::after{content:'Mostra';margin-left:auto;font-weight:600;font-size:14px;opacity:.75}
+details.lnd>summary::before{content:'';width:9px;height:9px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(-45deg);transition:transform .15s;margin:0 4px 0 2px}
+details.lnd[open]>summary::before{transform:rotate(45deg)}details.lnd[open]>summary::after{content:'Amaga'}
+details.lnd[open]>summary{margin-bottom:8px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
@@ -661,8 +667,9 @@ function linesO(p){const L=p.linies||[];if(!L.length)return'';const rec=p.tipus=
   const vs=i=>{const x=(p.recep||[])[i];return !x?'':x.s==='rebut'?`<span class="tag ok">Rebut${x.ubi?' · '+esc(x.ubi):''}</span>`:'<span class="tag fa">No arribat</span>'};
   return `<details class="dl" data-d="${esc(p.id)}"${openO.has(p.id)?' open':''}><summary>${L.length} ${L.length>1?'línies':'línia'}</summary><div class="tw"><table class="stack"><thead><tr>${c.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${
     L.map((r,i)=>`<tr>${(COLS[p.tipus]||COLS.entrega).map((h,j)=>`<td data-l="${esc(h)}">${h==='Estat'?stTag(r[j]):esc(r[j])}</td>`).join('')}${rec?`<td data-l="Recollida">${rs(i)}</td><td data-l="Viver">${vs(i)}</td>`:''}</tr>`).join('')}</tbody></table></div></details>`}
+const openL=new Set();
 function linesTable(p){const c=COLS[p.tipus]||COLS.entrega,L=p.linies||[];if(!L.length)return'';
-  return `<details${p.fet?'':' open'}><summary>${L.length} ${L.length>1?'línies':'línia'}</summary><div class="tw"><table class="stack"><thead><tr>${c.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${
+  return `<details class="lnd" data-k="${esc(p.id)}"${openL.has(p.id)?' open':''}><summary>${L.length} ${L.length>1?'línies':'línia'}</summary><div class="tw"><table class="stack"><thead><tr>${c.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${
   L.map(r=>`<tr>${c.map((h,i)=>`<td data-l="${esc(h)}">${h==='Estat'?stTag(r[i]):esc(r[i])}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`}
 const mapsOk=u=>/^https:\/\/\S+$/.test(String(u||''));
 function tel(s){const m=String(s||'').match(/\+?\d[\d ]{7,}\d/);return m?m[0].replace(/\s/g,''):''}
@@ -770,6 +777,7 @@ async function onStopClick(e){
   }catch(err){b.disabled=false;alertMsg('No s\'ha pogut desar. Torna-ho a provar.')}
 }
 $('#xlist').addEventListener('click',onStopClick);
+$('#xlist').addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('lnd')){if(d.open)openL.add(d.dataset.k);else openL.delete(d.dataset.k)}},true);
 async function onStopChange(e){
   if(e.target.dataset.act==='lq'&&db){const id=e.target.closest('.stop').dataset.id,i=+e.target.closest('li').dataset.li,p=stopById(id);
     const r=curArr(p,'rec');while(r.length<(p.linies||[]).length)r.push(null);r[i]={...(r[i]||{s:'parcial'}),q:e.target.value,at:new Date().toISOString(),per:me||null};
