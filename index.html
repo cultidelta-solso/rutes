@@ -244,6 +244,13 @@ label.ck input{width:24px;height:24px}
   <div id="cp-list"></div>
 </section>
 <section id="v-o" hidden>
+<div id="dash">
+  <div class="dhead"><div><h2>Seguiment del dia</h2><span class="meta" id="d-date"></span></div><span class="live" id="d-live"><i></i>En directe</span></div>
+  <div class="dk" id="d-kpi"></div>
+  <div class="dcards" id="d-cards"></div>
+  <div class="dleg"><span><i class="dd done"></i>Feta</span><span><i class="dd pend"></i>Pendent</span><span><i class="dd part"></i>Recollida parcial o amb faltes</span><span><i class="dd inc"></i>Incidència</span><span><i class="dd pend sq"></i>Recollida (quadrat)</span></div>
+  <div class="box" id="d-incb" hidden><div class="vh"><h2>Incidències del dia</h2><span class="meta" id="d-incn"></span></div><ul class="dinc" id="d-inc"></ul></div>
+</div>
   <div class="box edonly" id="b-xa">
     <h2>Xofer de cada ruta</h2>
     <p class="hint" style="margin:0 0 10px">Rutes d'avui en endavant. Tria el xofer al desplegable i prem <b>Desar</b>. Cada xofer només veurà les rutes que té assignades.</p>
@@ -266,7 +273,7 @@ label.ck input{width:24px;height:24px}
     </div>
   </div>
   <div class="sum" id="sum"></div>
-  <div class="box desk-only" id="b-otab"><div class="vh"><h2>Resum de parades</h2><span class="meta">Clica una fila per veure'n el detall</span></div><div class="tw" id="otab"></div></div>
+  <div class="box desk-only" id="b-otab"><div class="vh"><h2 id="otab-h">Resum de parades</h2><span class="meta">Clica una fila per veure'n el detall</span></div><div class="tw" id="otab"></div></div>
   <div class="cols cols-o"><div class="col">
   <div class="box" id="b-ruta">
     <h2 id="r-tit">Ruta seleccionada</h2>
@@ -522,6 +529,37 @@ details.lnd[open]>summary::before{transform:rotate(45deg)}details.lnd[open]>summ
 details.lnd[open]>summary{margin-bottom:8px}
 .msg.rox{margin-bottom:12px;font-size:15px}.pendro{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--line);font-weight:700;color:var(--mute);text-align:center}
 #xlist [data-act]:disabled,#xlist input:disabled{opacity:1;cursor:default}
+#dash{margin-bottom:18px}#v-o>#sum{display:none}
+.dhead{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin:4px 2px 12px}.dhead h2{margin:0;font-size:24px}.dhead .meta{font-size:15px}
+.live{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:var(--g)}.live i{width:9px;height:9px;border-radius:50%;background:#2fb36a;box-shadow:0 0 0 0 rgba(47,179,106,.5);animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(47,179,106,.5)}70%{box-shadow:0 0 0 9px rgba(47,179,106,0)}100%{box-shadow:0 0 0 0 rgba(47,179,106,0)}}
+.dk{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.dk>div{background:var(--card);border-radius:16px;box-shadow:var(--sh);padding:14px 16px;border-top:4px solid transparent}
+.dk b{display:block;font-size:30px;line-height:1.1}.dk span{display:block;font-size:14px;color:var(--mute);margin-top:2px}.dk small{display:block;font-size:13px;font-weight:600;margin-top:4px}
+.dk .bad{border-top-color:var(--red)}.dk .bad b{color:var(--red)}.dk .warn{border-top-color:var(--o)}.dk .warn b{color:var(--o)}.dk .good{border-top-color:var(--g)}
+.dcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
+.dcard{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:14px 16px;border:2px solid transparent;cursor:pointer;transition:border-color .15s,transform .15s}
+.dcard:hover{border-color:var(--line)}.dcard.sel{border-color:var(--g)}.dcard.agc2{background:#f5f8fc}
+.dcard header{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.dcard h3{margin:0;font-size:18px}.dcard header .meta{margin:2px 0 0}
+.dprog{display:flex;align-items:center;gap:10px;margin:12px 0 8px}.dprog .bar{flex:1;height:10px;border-radius:6px;background:var(--line);overflow:hidden}
+.dprog .bar i{display:block;height:100%;background:linear-gradient(90deg,#2b8a57,#1f5c3c);border-radius:6px;transition:width .4s}
+.dcard.agc2 .dprog .bar i{background:linear-gradient(90deg,#3a76b8,#1d4f86)}
+.dl{margin:4px 0;font-size:15px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.dl>.meta:first-child{width:58px;flex:none;font-size:13px;text-transform:uppercase;letter-spacing:.4px}
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.dd{box-sizing:border-box;flex:none;margin:0;line-height:1;vertical-align:middle;width:28px;height:28px;min-height:0;min-width:0;padding:0;border-radius:50%;border:2px solid transparent;font-size:12px;font-weight:700;display:inline-grid;place-items:center;color:#fff;cursor:pointer}
+.dd.sq{border-radius:7px}.dd.done{background:#2b8a57}.dd.part{background:var(--o)}.dd.inc{background:var(--red)}.dd.pend{background:var(--card);border-color:#b9c4bc;color:var(--mute)}
+.dleg{display:flex;flex-wrap:wrap;gap:14px;margin:10px 4px 14px;font-size:13px;color:var(--mute)}.dleg span{display:inline-flex;align-items:center;gap:6px}.dleg .dd{width:14px;height:14px;cursor:default;border-width:2px}
+.dinc{list-style:none;margin:0;padding:0}.dinc li{display:flex;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}.dinc li:last-child{border-bottom:0}
+.dinc .tm{font-weight:700;min-width:48px;color:var(--mute)}.dinc li.inc .tm,.dinc li.fa .tm{color:var(--red)}.dinc li.pa .tm{color:var(--o)}.dinc li:hover{background:var(--g2,#eef5ef)}
+#otab tr.flash td{animation:flash 2s}@keyframes flash{0%,40%{background:#fff3c4}100%{background:transparent}}
+details.prep{margin-top:22px;background:var(--card);border-radius:18px;box-shadow:var(--sh)}
+details.prep>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:12px;padding:16px 18px;min-height:56px}
+details.prep>summary::-webkit-details-marker{display:none}
+details.prep>summary::before{content:'';width:10px;height:10px;border-right:3px solid currentColor;border-bottom:3px solid currentColor;transform:rotate(-45deg);transition:transform .15s;flex:none}
+details.prep[open]>summary::before{transform:rotate(45deg)}details.prep>summary span{display:flex;flex-direction:column}details.prep>summary b{font-size:18px}details.prep>summary small{color:var(--mute);font-size:14px}
+details.prep[open]{background:transparent;box-shadow:none}details.prep[open]>summary{background:var(--card);border-radius:18px;box-shadow:var(--sh);margin-bottom:14px}
+@media(max-width:600px){.dcards{grid-template-columns:1fr}.dhead h2{font-size:20px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}.live i{animation:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
@@ -634,7 +672,7 @@ const firstW=t=>norm(t).split(/[^a-z0-9]+/).filter(w=>w.length>2);
 const mine=r=>isAg(r)?false:r.xoferId?r.xoferId===me:!!(myName&&r.xofer&&firstW(r.xofer).includes(firstW(myName)[0]));
 let lastShow='';
 function showRutes(force){rutes=onlyMine()?rutesAll.filter(mine):rutesAll.slice();
-    if(!rutes.find(r=>r.id===rutaId))rutaId=rutes[0]?.id||null;
+    if(!rutes.find(r=>r.id===rutaId))rutaId=(rutes.find(r=>!isAg(r))||rutes[0])?.id||null;
     const sig=rutaId+'|'+myRol;
     $('#f-ruta').innerHTML=rutes.length?rutes.map(r=>`<option value="${esc(r.id)}"${r.id===rutaId?' selected':''}>${esc(r.nom||'Ruta')}${r.camio?' · '+esc(r.camio):''}${isAg(r)?' · Agència':(!onlyMine()&&r.xofer?' · '+esc(r.xofer):'')}</option>`).join(''):onlyMine()?'<option value="">No tens cap ruta assignada</option>':'<option value="">Cap ruta aquest dia</option>';
     fillRuta();if(force||sig!==lastShow){lastShow=sig;subP()}
@@ -734,7 +772,7 @@ function render(){
 }
 function resAlert(nom){let r=[];try{r=resFor(nom)}catch(e){}if(!r.length)return'';const ub=[...new Set(r.map(x=>x.rp.ubi).filter(Boolean))];
   return `<br><span class="resv">Planta en reserva per a aquest client: ${r.length} línies${ub.length?' · '+esc(ub.join(', ')):''}</span>`}
-function renderDeskO(ps){if(!$('#otab'))return;$('#b-otab').hidden=!ps.length;if(!ps.length){$('#otab').innerHTML='';return}
+function renderDeskO(ps){if(!$('#otab'))return;{const r=rutaSel(),h=$('#otab-h');if(h)h.textContent='Detall de la ruta'+(r?' · '+(r.nom||''):'')}$('#b-otab').hidden=!ps.length;if(!ps.length){$('#otab').innerHTML='';return}
   const st=p=>p.fet?`<span class="tag ok">${p.tipus==='recollida'?'Recollit':p.tipus==='agencia'?'Carregat':'Entregat'} ${esc(hhmm(p.fetAt))}</span>`:'<span class="tag">Pendent</span>';
   const det=p=>{if(p.tipus!=='recollida'&&p.tipus!=='agencia'){const f=(p.linies||[]).filter(l=>/^F/i.test(l[5]||'')).length,sb=(p.linies||[]).filter(l=>/^S/i.test(l[5]||'')).length;return [f&&`<span class="tag fa">${f} sense estoc</span>`,sb&&`<span class="tag pa">${sb} substitució</span>`].filter(Boolean).join(' ')}
     const k=recSt(p),rp=(p.recep||[]).filter(x=>x&&x.s==='rebut').length,rf=(p.recep||[]).filter(x=>x&&x.s==='falta').length;
@@ -1161,6 +1199,7 @@ function renderV(){
   try{renderC()}catch(e){console.error(e)}
   try{renderP()}catch(e){console.error(e)}
   try{renderAgV()}catch(e){console.error(e)}
+  try{renderDash()}catch(e){console.error(e)}
   if(!db)return;const a=document.activeElement;if(ptrIn.v||(a&&a.tagName==='INPUT'&&$('#v-v').contains(a)&&a.id!=='rs-q')){pendV=true;return}
   const items=recItems().filter(x=>x.d===date);const recDay=new Set(items.map(x=>x.p.id+'-'+x.i));
   const nR=items.filter(x=>x.rp?.s==='rebut').length;
@@ -1396,6 +1435,70 @@ function renderAgV(force){const box=$('#b-agv');if(!box)return;const AR=Object.v
 $('#agv-list').addEventListener('click',e=>{const b=e.target.closest('[data-agv]');if(!b)return;const id=b.closest('li').dataset.r;agOpen=agOpen===id?'':id;renderAgV(true);if(agOpen)setTimeout(()=>{try{$('#agv-cards').scrollIntoView({behavior:'smooth',block:'start'})}catch(x){}},50)});
 $('#agv-cards').addEventListener('click',onStopClick);$('#agv-cards').addEventListener('change',onStopChange);
 $('#agv-cards').addEventListener('focusout',()=>setTimeout(()=>{if(agPend&&!$('#agv-cards').contains(document.activeElement)){agPend=false;renderAgV()}},60));
+// ---- Dashboard de seguiment ----
+const minsAgo=iso=>Math.round((Date.now()-new Date(iso).getTime())/60000);
+const agoTxt=m=>m<1?'ara mateix':m<60?'fa '+m+' min':'fa '+Math.floor(m/60)+' h'+(m%60?' '+(m%60)+' min':'');
+function dotSt(p){const st=(p.tipus==='recollida'||p.tipus==='agencia')?recSt(p):null;
+  if(String(p.incid||'').trim())return'inc';if(p.fet)return st&&(st.fa||st.pa)?'part':'done';return st&&(st.fa||st.pa)?'part':'pend'}
+function lastAct(ps){let t='';ps.forEach(p=>{[p.fetAt,p.incidAt,...(p.rec||[]).map(x=>x&&x.at)].forEach(a=>{if(a&&a>t)t=a})});return t}
+function selRuta(id){if(!id)return;rutaId=id;ls.set('ruta',id);const sel=$('#f-ruta');if(sel)sel.value=id;lastShow=id+'|'+myRol;try{fillRuta()}catch(e){}subP();renderDash()}
+function renderDash(){const box=$('#dash');if(!box)return;
+  const td=ymd(new Date()),isToday=date===td;
+  $('#d-date').textContent=cap1(diaSet(date)||date);$('#d-live').hidden=!isToday;
+  const RR=Object.values(allRut).filter(r=>r.data===date).sort((a,b)=>(isAg(a)-isAg(b))||String(a.nom).localeCompare(String(b.nom)));
+  if(!RR.length){$('#d-kpi').innerHTML='';$('#d-cards').innerHTML='<div class="msg">No hi ha rutes per a aquest dia.'+(isEd?'<br><button class="pri" data-prep style="margin-top:10px">Obre la preparació per crear-ne o importar-ne</button>':'')+'</div>';$('#d-incb').hidden=true;return}
+  const byR={};allPar.forEach(p=>{if(RR.some(r=>r.id===p.ruta))(byR[p.ruta]=byR[p.ruta]||[]).push(cleanStop(p))});
+  Object.values(byR).forEach(a=>a.sort((x,y)=>(x.ordre??0)-(y.ordre??0)));
+  const own=RR.filter(r=>!isAg(r)),ag=RR.filter(isAg),OP=own.flatMap(r=>byR[r.id]||[]),AP=ag.flatMap(r=>byR[r.id]||[]);
+  const E=OP.filter(p=>p.tipus!=='recollida'),Rc=OP.filter(p=>p.tipus==='recollida');
+  const incN=[...OP,...AP].filter(p=>String(p.incid||'').trim()).length,falt=Rc.reduce((n,p)=>{const s=recSt(p);return n+s.fa+s.pa},0);
+  let enR=0,acab=0;own.forEach(r=>{const q=byR[r.id]||[];if(q.length&&q.every(p=>p.fet))acab++;else if(q.some(p=>p.fet))enR++});
+  const K=[[own.length,'Camions',[enR&&enR+' en ruta',acab&&acab+' acabats'].filter(Boolean).join(' · ')||(isToday?'cap ha començat':''),''],
+    [OP.filter(p=>p.fet).length+' / '+OP.length,'Parades fetes','',''],
+    [E.filter(p=>!p.fet).length,'Entregues pendents','',''],
+    [Rc.filter(p=>!p.fet).length,'Recollides pendents','',''],
+    [incN,'Incidències','',incN?'bad':''],
+    [falt,'Línies de recollida que falten o parcials','',falt?'warn':'']];
+  if(ag.length)K.push([AP.filter(p=>p.fet).length+' / '+AP.length,'Comandes d\'agència carregades','',AP.length&&AP.every(p=>p.fet)?'good':'']);
+  $('#d-kpi').innerHTML=K.map(([n,l,sub,c])=>`<div class="${c}"><b>${esc(n)}</b><span>${esc(l)}</span>${sub?`<small>${esc(sub)}</small>`:''}</div>`).join('');
+  $('#d-cards').innerHTML=RR.map(r=>{const q=byR[r.id]||[],d=q.filter(p=>p.fet).length,n=q.length,pc=n?Math.round(d*100/n):0,A=isAg(r);
+    const la=lastAct(q),last=q.filter(p=>p.fet&&p.fetAt).sort((a,b)=>String(b.fetAt).localeCompare(String(a.fetAt)))[0],next=q.find(p=>!p.fet);
+    const m=la&&isToday?minsAgo(la):null;let tag;
+    if(n&&d===n)tag=`<span class="tag ok">${A?'Tot carregat':'Acabada'}${last?' '+esc(hhmm(last.fetAt)):''}</span>`;
+    else if(!la)tag=isToday&&new Date().getHours()>=9&&!A?'<span class="tag pa">No ha començat</span>':'<span class="tag">Pendent</span>';
+    else if(m!=null&&m>=60&&!A)tag=`<span class="tag pa">Sense activitat ${esc(agoTxt(m))}</span>`;
+    else tag=`<span class="tag en">${A?'Carregant':'En ruta'}</span>`;
+    const inc=q.filter(p=>dotSt(p)==='inc').length;
+    return `<article class="dcard${r.id===rutaId?' sel':''}${A?' agc2':''}" data-r="${esc(r.id)}">
+      <header><div><h3>${esc(r.nom||'Ruta')}</h3><p class="meta">${A?'Agències · càrrega al viver':esc([r.camio&&'Camió '+r.camio,r.xofer||'Sense xofer'].filter(Boolean).join(' · '))}</p></div>${tag}</header>
+      <div class="dprog"><div class="bar"><i style="width:${pc}%"></i></div><span><b>${d}</b> / ${n} ${A?'comandes':'parades'}</span>${inc?`<span class="hasinc">⚠ ${inc}</span>`:''}</div>
+      ${A?'':`<p class="dl"><span class="meta">Última</span> ${last?`<b>${esc(last.nom)}</b> · ${last.tipus==='recollida'?'recollit':'entregat'} ${esc(hhmm(last.fetAt))}${isToday?` <span class="meta">(${esc(agoTxt(minsAgo(last.fetAt)))})</span>`:''}`:'<span class="meta">—</span>'}</p>
+      <p class="dl"><span class="meta">Següent</span> ${next?`<b>${esc(next.nom)}</b>${next.tipus==='recollida'?' · recollida':''}${next.horari?' · '+esc(next.horari):''}`:'<span class="meta">Cap, ruta acabada</span>'}</p>`}
+      <div class="dots">${q.map((p,i)=>{const st=dotSt(p),sq=p.tipus==='recollida';
+        const t=`${A?'':(i+1)+'. '}${p.nom}${p.tipus==='recollida'?' (recollida)':''} · ${p.fet?(A?'carregat ':p.tipus==='recollida'?'recollit ':'entregat ')+hhmm(p.fetAt):'pendent'}${p.incid?' · ⚠ '+p.incid:''}`;
+        return `<button class="dd ${st}${sq?' sq':''}" data-p="${esc(p.id)}" title="${esc(t)}" aria-label="${esc(t)}">${A?'':i+1}</button>`}).join('')}</div>
+    </article>`}).join('');
+  // incidències
+  const L=[];[...OP,...AP].forEach(p=>{const r=allRut[p.ruta]||{},who=isAg(r)?'Agència'+(p.agencia?' '+p.agencia:''):[r.nom,r.xofer].filter(Boolean).join(' · ');
+    if(String(p.incid||'').trim())L.push({t:p.incidAt||p.fetAt||'',r:r.id,p:p.id,who,cli:p.nom,txt:p.incid,k:'inc'});
+    if(p.tipus==='recollida'||p.tipus==='agencia')(p.linies||[]).forEach((l,i)=>{const x=(p.rec||[])[i];if(!x||(x.s!=='falta'&&x.s!=='parcial'))return;
+      const ag2=p.tipus==='agencia';L.push({t:x.at||'',r:r.id,p:p.id,who,cli:p.nom,k:x.s==='falta'?'fa':'pa',
+        txt:x.s==='falta'?(ag2?'No surt: ':'No recollit: ')+l[0]+' '+l[1]+(l[2]?' '+l[2]:''):(ag2?'Surten ':'Parcial: ')+(x.q||'?')+' de '+l[0]+' '+l[1]+(l[2]?' '+l[2]:'')})})});
+  L.sort((a,b)=>String(b.t).localeCompare(String(a.t)));
+  $('#d-incb').hidden=!L.length;$('#d-incn').textContent=L.length+(L.length>1?' avisos':' avís');
+  $('#d-inc').innerHTML=L.map(x=>`<li data-r="${esc(x.r)}" data-p="${esc(x.p)}" class="${x.k}"><span class="tm">${x.t?esc(hhmm(x.t)):'—'}</span><div><b>${esc(x.cli)}</b> <span class="meta">· ${esc(x.who)}</span><div>${esc(x.txt)}</div></div></li>`).join('')}
+$('#d-cards').addEventListener('click',e=>{const c=e.target.closest('.dcard');if(!c)return;const dt=e.target.closest('.dd');selRuta(c.dataset.r);
+  setTimeout(()=>{const t=$('#b-otab')&&!$('#b-otab').hidden&&getComputedStyle($('#b-otab')).display!=='none'?$('#b-otab'):$('#sum');try{t.scrollIntoView({behavior:'smooth',block:'start'})}catch(x){}
+    if(dt){const tr=document.querySelector(`#otab tr[data-id="${CSS.escape(dt.dataset.p)}"]`);if(tr){tr.classList.add('flash');setTimeout(()=>tr.classList.remove('flash'),2200)}}},120)});
+$('#dash').addEventListener('click',e=>{if(e.target.closest('[data-prep]')){const pr=$('#prep');pr.open=true;pr.scrollIntoView({behavior:'smooth',block:'start'})}});
+$('#d-inc').addEventListener('click',e=>{const li=e.target.closest('li[data-r]');if(!li)return;selRuta(li.dataset.r);setTimeout(()=>{try{$('#b-otab').scrollIntoView({behavior:'smooth',block:'start'})}catch(x){}const tr=document.querySelector(`#otab tr[data-id="${CSS.escape(li.dataset.p)}"]`);if(tr){tr.classList.add('flash');setTimeout(()=>tr.classList.remove('flash'),2200)}},120)});
+setInterval(()=>{if(!$('#v-o').hidden)try{renderDash()}catch(e){}},60000);
+$('#f-ruta').addEventListener('change',()=>setTimeout(()=>{try{renderDash()}catch(e){}},0));
+// preparació plegada
+{const sec=$('#v-o'),pr=document.createElement('details');pr.className='prep';pr.id='prep';
+  pr.innerHTML='<summary><span><b>Preparació i gestió de rutes</b><small>Xofers, importar, nova ruta, editar parades, usuaris i exportar</small></span></summary>';
+  ['#b-xa','#b-imp','.cols-o'].forEach(q=>{const el=sec.querySelector(q);if(el)pr.append(el)});sec.append(pr);
+  pr.open=ls.get('prep')==='1';pr.addEventListener('toggle',()=>ls.set('prep',pr.open?'1':'0'))}
 function subAll(){
   uAR&&uAR();uRT&&uRT();
   const hp=s=>{allPar=s.docs.map(d=>({...d.data(),id:d.id}));allRec=allPar.filter(p=>p.tipus==='recollida');renderV();render()};
