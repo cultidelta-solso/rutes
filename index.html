@@ -763,7 +763,7 @@ async function resolveNames(ps){if(!user)return;const ids=[...new Set(ps.map(p=>
 
 $('#xlist').addEventListener('focusout',()=>setTimeout(()=>{if(pending&&!$('#xlist').contains(document.activeElement)){pending=false;render()}},50));
 const canX=()=>myRol==='xofer';
-function roX(box){box.insertAdjacentHTML('afterbegin','<div class="msg rox">Mode consulta: només el xofer pot marcar entregues i recollides. Si cal corregir una parada, fes-ho des de Logística.</div>');
+function roX(box){
   box.querySelectorAll('[data-act="fet"],[data-act="desfer"],[data-act="allok"],[data-act="inc"]').forEach(e=>e.remove());
   box.querySelectorAll('.stop').forEach(st=>{const t=st.querySelector('textarea[data-f="inc"]');if(t){const v=t.value.trim();const w=t.closest('.inc');if(v)w.outerHTML='<div class="nota"><b>Incidència:</b> '+esc(v)+'</div>';else w.remove()}
     if(!st.classList.contains('done'))st.insertAdjacentHTML('beforeend','<div class="pendro">Pendent</div>')});
