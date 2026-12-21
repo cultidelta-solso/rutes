@@ -225,7 +225,7 @@ label.ck input{width:24px;height:24px}
       <label class="ck"><input type="checkbox" id="c-gest"> Mostra també els gestionats</label>
     </div>
   </div>
-  <div id="cdash" class="dashv"><div class="dk" id="c-sum"></div><div class="dcards" id="c-cards"></div></div>
+  <div id="cdash" class="dashv"><div class="dcards" id="c-cards"></div><div class="dleg"><span><i class="dd inc"></i>Falta o incidència</span><span><i class="dd part"></i>Parcial o substitució</span><span><i class="dd run"></i>Recollit, cap al viver</span><span><i class="dd pend"></i>Pendent de recollir</span><span><i class="dd done"></i>En reserva al viver</span></div><p class="hint" id="c-hint">Clica el requadre d'un client per veure'n el resum i el detall.</p><div class="box" id="c-sumb" hidden><div class="vh"><h2 id="c-sumh">Resum</h2></div><div class="dk" id="c-sum"></div></div></div>
   <div class="cols cols-c"><div class="col">
   <div class="box"><h2>Planta que falta o ha arribat incompleta</h2><p class="hint" style="margin:0 0 6px">Faltes i parcials a la recollida, planta que no ha arribat al viver, línies sense estoc i incidències. Marca "Gestionat" quan ho hagis resolt amb el proveïdor o el client.</p><div id="c-falta" class="mob-only"></div><div id="c-falta-t" class="desk-only"></div></div>
   </div><div class="col">
@@ -1651,14 +1651,17 @@ $('#vd-kpi').addEventListener('click',e=>{const k=e.target.closest('[data-k]');i
 {const a=$('#rc-list').closest('.box'),b=$('#rs-list').closest('.box');if(a)a.id='b-rc';if(b)b.id='b-rs';$('#v-v').dataset.o=''}
 // ---- Comercial ----
 let cOpen='';
-function renderCD(D,open){const box=$('#cdash');if(!box)return;const {iss,pend,res}=D;
+function renderCD(D,open){const box=$('#cdash');if(!box)return;let {iss,pend,res}=D;
+  const cliOf2=x=>String(x.cli||'').replace(/^\d+\s*·\s*/,'').trim()||'Sense client';
+  const cn=cOpen.startsWith('cli:')?cOpen.slice(4):'',isC=k=>norm(k)===norm(cn)||sameClient(cn,k);
+  if(cn){open=open.filter(x=>isC(cliOf2(x)));pend=pend.filter(x=>isC(cliOf2(x)));res=res.filter(x=>isC(String(x.l[3])))}
   const K=[[open.filter(x=>x.cls==='').length,'Faltes obertes','',open.some(x=>x.cls==='')?'k-inc on':'k-inc','inc','falta'],
     [open.filter(x=>x.cls==='pa').length,'Parcials o substitucions','',open.some(x=>x.cls==='pa')?'k-falt on':'k-falt','pa','falta'],
     [open.filter(x=>x.cls==='in').length,'Incidències obertes','',open.some(x=>x.cls==='in')?'k-inc on':'k-inc','inc','falta'],
     [pend.length,'Comprada, pendent d\'arribar',(()=>{const g=pend.filter(x=>lineSt(x)).length;return g?g+' ja recollides, cap al viver':'cap recollida encara'})(),'k-truck','truck','pend'],
     [res.length,'Línies en reserva al viver','','k-done','res','res']];
-  $('#c-sum').innerHTML=kpiHtml(K);
-  const cliOf2=x=>String(x.cli||'').replace(/^\d+\s*·\s*/,'').trim()||'Sense client';
+  $('#c-sum').innerHTML=cn?kpiHtml(K):'';$('#c-sumb').hidden=!cn;$('#c-hint').hidden=!!cn;$('#c-sumh').textContent='Resum · '+cn;
+  ({iss,pend,res}=D);
   const M=new Map();const add=(x,t)=>{const k=cliOf2(x);let g=null;for(const [kk,v] of M)if(norm(kk)===norm(k)||sameClient(kk,k)){g=v;break}if(!g){g={nom:k,f:0,pa:0,in:0,cm:0,pe:0,rc:0,re:0,coms:new Set(),next:'',dots:[]};M.set(k,g)}
     if(t==='i'){if(x.g)return;if(x.cls==='cm'){g.cm++;return}if(x.cls==='')g.f++;else if(x.cls==='pa')g.pa++;else g.in++;g.dots.push(x.cls===''?'inc':x.cls==='pa'?'part':'inc')}
     else if(t==='p'){const got=!!lineSt(x);if(got)g.rc++;else{g.pe++;if(x.d&&(!g.next||x.d<g.next))g.next=x.d}g.dots.push(got?'run':'pend')}else{g.re++;g.dots.push('done')}
@@ -1678,9 +1681,9 @@ function renderCD(D,open){const box=$('#cdash');if(!box)return;const {iss,pend,r
   const kind=cOpen.startsWith('cli:')?'cli':cOpen;$('#v-c').dataset.o=kind;
   const nm=cOpen.startsWith('cli:')?cOpen.slice(4):'';
   [['#b-cf','Planta que falta o ha arribat incompleta'],['#b-cp','Comprada, pendent d\'arribar al viver'],['#b-cr','En reserva per als seus clients']].forEach(([id,t])=>{const h=$(id+' h2');if(h)h.textContent=t+(nm?' · '+nm:'')})}
-function cSet(v){cOpen=cOpen===v?'':v;renderC();if(cOpen)setTimeout(()=>{const t=cOpen==='pend'?$('#b-cp'):cOpen==='res'?$('#b-cr'):$('#b-cf');try{t.scrollIntoView({behavior:'smooth',block:'start'})}catch(x){}},80)}
+function cSet(v){cOpen=cOpen===v?'':v;renderC();if(cOpen)setTimeout(()=>{const t=cOpen.startsWith('cli:')?$('#c-sumb'):cOpen==='pend'?$('#b-cp'):cOpen==='res'?$('#b-cr'):$('#b-cf');try{t.scrollIntoView({behavior:'smooth',block:'start'})}catch(x){}},80)}
 $('#c-cards').addEventListener('click',e=>{const c=e.target.closest('.dcard[data-c]');if(c)cSet(c.dataset.c)});
-$('#c-sum').addEventListener('click',e=>{const k=e.target.closest('[data-k]');if(k)cSet(k.dataset.k)});
+$('#c-sum').addEventListener('click',e=>{const k=e.target.closest('[data-k]');if(!k)return;const t=k.dataset.k==='pend'?$('#b-cp'):k.dataset.k==='res'?$('#b-cr'):$('#b-cf');try{t.scrollIntoView({behavior:'smooth',block:'start'})}catch(x){}});
 {const f=(q,id)=>{const el=$(q);const b=el&&el.closest('.box');if(b)b.id=id};f('#c-falta','b-cf');f('#c-pend','b-cp');f('#c-res','b-cr');$('#v-c').dataset.o=''}
 // ---- Albarans: PDF de MicGestió + signatura del client ----
 async function loadPdfLib(){if(!window.PDFLib)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js')}
