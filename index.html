@@ -259,7 +259,7 @@ label.ck input{width:24px;height:24px}
 </div>
   <div class="box edonly" id="b-xa">
     <h2>Xofer de cada ruta</h2>
-    <p class="hint" style="margin:0 0 10px">Rutes d'avui en endavant. Tria el xofer al desplegable i prem <b>Desar</b>. Cada xofer només veurà les rutes que té assignades.</p>
+    <p class="hint" style="margin:0 0 10px">Rutes del dia seleccionat a dalt: <b id="xa-h"></b>. Tria el xofer al desplegable i prem <b>Desar</b>. Cada xofer només veurà les rutes que té assignades.</p>
     <div id="xa-list"></div>
   </div>
   <div class="box edonly" id="b-imp">
@@ -721,7 +721,7 @@ function view(){const k=({'#logistica':'o','#oficina':'o','#viver':'v','#comerci
 addEventListener('hashchange',view);view();
 
 $('#f-data').value=date;$('#n-data').value=date;$('#r-dupd').value=date;
-$('#f-data').addEventListener('change',e=>{date=e.target.value||ymd(new Date());ls.set('data',date);$('#n-data').value=date;subR();try{renderV()}catch(x){}});
+$('#f-data').addEventListener('change',e=>{date=e.target.value||ymd(new Date());ls.set('data',date);$('#n-data').value=date;subR();try{renderV()}catch(x){}try{renderXA()}catch(x){}try{renderAlb()}catch(x){}});
 $('#f-ruta').addEventListener('change',e=>{rutaId=e.target.value;ls.set('ruta',rutaId);lastShow=rutaId+'|'+myRol;fillRuta();subP()});
 
 function rutaSel(){return rutes.find(r=>r.id===rutaId)}
@@ -1485,8 +1485,8 @@ $('#cp-xls').addEventListener('click',async e=>{const b=e.target;b.disabled=true
 // ---- Assignació de xofers ----
 const xaDirty={};let xaPend=false;
 function renderXA(){const box=$('#xa-list');if(!box||!isEd)return;const a=document.activeElement;if(a&&a.tagName==='SELECT'&&box.contains(a)){xaPend=true;return}
-  const td=ymd(new Date()),R=Object.values(allRut).filter(r=>(r.data||'')>=td&&!isAg(r)).sort((x,y)=>String(x.data).localeCompare(String(y.data))||String(x.nom).localeCompare(String(y.nom))).slice(0,40);
-  if(!R.length){box.innerHTML='<div class="msg">No hi ha rutes creades d\'avui en endavant.</div>';return}
+  const R=Object.values(allRut).filter(r=>r.data===date&&!isAg(r)).sort((x,y)=>String(x.nom).localeCompare(String(y.nom)));const xh=$('#xa-h');if(xh)xh.textContent=cap1(diaSet(date));
+  if(!R.length){box.innerHTML='<div class="msg">No hi ha rutes creades per al '+esc(diaSet(date))+'. Canvia el dia a dalt per veure\'n d\'altres.</div>';return}
   const th=t=>`<th><span class="thl">${t}</span></th>`;
   box.innerHTML=`<div class="tw"><table class="dt stack xat"><thead><tr>${['Dia','Ruta','Camió','Xofer',''].map(th).join('')}</tr></thead><tbody>${R.map(r=>{const dj=r.id in xaDirty;
     return `<tr data-r="${esc(r.id)}"><td data-l="Dia">${esc(cap1(diaSet(r.data)))}</td><td data-l="Ruta"><b>${esc(r.nom||'Ruta')}</b></td><td data-l="Camió">${esc(r.camio||'')}</td>
