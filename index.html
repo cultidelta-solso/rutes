@@ -520,6 +520,8 @@ details.lnd>summary::after{content:'Mostra';margin-left:auto;font-weight:600;fon
 details.lnd>summary::before{content:'';width:9px;height:9px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(-45deg);transition:transform .15s;margin:0 4px 0 2px}
 details.lnd[open]>summary::before{transform:rotate(45deg)}details.lnd[open]>summary::after{content:'Amaga'}
 details.lnd[open]>summary{margin-bottom:8px}
+.msg.rox{margin-bottom:12px;font-size:15px}.pendro{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--line);font-weight:700;color:var(--mute);text-align:center}
+#xlist [data-act]:disabled,#xlist input:disabled{opacity:1;cursor:default}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
@@ -724,7 +726,7 @@ function render(){
     else if(!rutaId)box.innerHTML=onlyMine()?'<div class="msg">No tens cap ruta assignada per a aquest dia.<br>Si n\'hauries de tenir, avisa Logística.</div>':'<div class="msg">No hi ha cap ruta per a aquest dia.<br>Logística la pot crear a la pestanya Logística.</div>';
     else if(isAg(rutaSel()))box.innerHTML='<div class="msg">Aquesta és una càrrega d\'agència: no és una ruta de xofer.<br>La càrrega es comprova a la pestanya <a href="#viver">Viver</a>.</div>';
     else if(!ps.length)box.innerHTML='<div class="msg">Aquesta ruta encara no té parades.</div>';
-    else box.innerHTML=ps.map(cardX).join('');
+    else{box.innerHTML=ps.map(cardX).join('');if(!canX())roX(box)}
   }
   const d=ps.filter(p=>p.fet).length;$('#prog').hidden=!ps.length||isAg(rutaSel());
   $('#bar').style.width=(ps.length?d/ps.length*100:0)+'%';$('#progt').textContent=d+' / '+ps.length+(ps.length&&ps.every(p=>p.tipus==='agencia')?' comandes carregades':' parades');
@@ -754,15 +756,21 @@ function renderO(ps){
     ${p.incid?`<br><span class="hasinc">Incidència: ${esc(p.incid)}</span>`:''}
     ${p.tipus!=='recollida'?resAlert(p.nom):''}
     ${linesO(p)}</div>
-    <div class="bt edonly">${ag?'':'<button data-o="up" aria-label="Pujar">↑</button><button data-o="dn" aria-label="Baixar">↓</button>'}<button data-o="ed">Editar</button><button data-o="del" class="del">${del?'Segur?':'Eliminar'}</button></div></li>`}).join(''):'<li><span></span><span class="meta">Encara no hi ha parades. Afegeix-ne amb el botó de sota.</span></li>';
+    <div class="bt edonly">${ag?'':'<button data-o="up" aria-label="Pujar">↑</button><button data-o="dn" aria-label="Baixar">↓</button>'}${ag?'':`<button data-o="fet">${p.fet?'Desfer':(p.tipus==='recollida'?'Marcar recollit':'Marcar entregat')}</button>`}<button data-o="ed">Editar</button><button data-o="del" class="del">${del?'Segur?':'Eliminar'}</button></div></li>`}).join(''):'<li><span></span><span class="meta">Encara no hi ha parades. Afegeix-ne amb el botó de sota.</span></li>';
 }
 async function resolveNames(ps){if(!user)return;const ids=[...new Set(ps.map(p=>p.fetPer).filter(Boolean))].filter(i=>!names[i]);if(!ids.length)return;
   try{const r=await user.profiles(ids);let ch=false;for(const i of ids){const n=r?.[i]?.name||'';if(n){names[i]=n;ch=true}}if(ch)render()}catch(e){}}
 
 $('#xlist').addEventListener('focusout',()=>setTimeout(()=>{if(pending&&!$('#xlist').contains(document.activeElement)){pending=false;render()}},50));
+const canX=()=>myRol==='xofer';
+function roX(box){box.insertAdjacentHTML('afterbegin','<div class="msg rox">Mode consulta: només el xofer pot marcar entregues i recollides. Si cal corregir una parada, fes-ho des de Logística.</div>');
+  box.querySelectorAll('[data-act="fet"],[data-act="desfer"],[data-act="allok"],[data-act="inc"]').forEach(e=>e.remove());
+  box.querySelectorAll('.stop').forEach(st=>{const t=st.querySelector('textarea[data-f="inc"]');if(t){const v=t.value.trim();const w=t.closest('.inc');if(v)w.outerHTML='<div class="nota"><b>Incidència:</b> '+esc(v)+'</div>';else w.remove()}
+    if(!st.classList.contains('done'))st.insertAdjacentHTML('beforeend','<div class="pendro">Pendent</div>')});
+  box.querySelectorAll('[data-act],input').forEach(e=>{e.disabled=true})}
 const stopById=id=>parades.find(x=>x.id===id)||allPar.find(x=>x.id===id);
 async function onStopClick(e){
-  const b=e.target.closest('[data-act]');if(!b||!db)return;const card=b.closest('.stop'),id=card.dataset.id,ref=db.doc('parades/'+id);
+  const b=e.target.closest('[data-act]');if(!b||!db)return;if(!canX()&&$('#xlist').contains(b))return;const card=b.closest('.stop'),id=card.dataset.id,ref=db.doc('parades/'+id);
   try{
     const p=stopById(id);
     const setRec=async(i,v)=>{const r=curArr(p,'rec');while(r.length<(p.linies||[]).length)r.push(null);r[i]=v?{...v,at:new Date().toISOString(),per:me||null}:null;putArr(p,'rec',r);await ref.update({rec:r})};
@@ -779,6 +787,7 @@ async function onStopClick(e){
 $('#xlist').addEventListener('click',onStopClick);
 $('#xlist').addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('lnd')){if(d.open)openL.add(d.dataset.k);else openL.delete(d.dataset.k)}},true);
 async function onStopChange(e){
+  if(!canX()&&$('#xlist').contains(e.target))return;
   if(e.target.dataset.act==='lq'&&db){const id=e.target.closest('.stop').dataset.id,i=+e.target.closest('li').dataset.li,p=stopById(id);
     const r=curArr(p,'rec');while(r.length<(p.linies||[]).length)r.push(null);r[i]={...(r[i]||{s:'parcial'}),q:e.target.value,at:new Date().toISOString(),per:me||null};
     putArr(p,'rec',r);try{await db.doc('parades/'+id).update({rec:r})}catch(err){alertMsg('No s\'ha pogut desar la quantitat.')}return}
@@ -828,6 +837,7 @@ $('#olist').addEventListener('toggle',e=>{const d=e.target.closest&&e.target.clo
 $('#olist').addEventListener('click',async e=>{const b=e.target.closest('[data-o]');if(!b||!db)return;const id=b.closest('li').dataset.id,ps=sorted(),i=ps.findIndex(p=>p.id===id),p=ps[i];
   try{
     if(b.dataset.o==='ed')openEd(p);
+    if(b.dataset.o==='fet'){const n=new Date().toISOString();await db.doc('parades/'+p.id).update(p.fet?{fet:false,fetAt:null,fetPer:null}:{fet:true,fetAt:n,fetPer:me||null})}
     if(b.dataset.o==='up'||b.dataset.o==='dn'){const j=b.dataset.o==='up'?i-1:i+1;if(j<0||j>=ps.length)return;const q=ps[j];
       const a=p.ordre??i+1,c=q.ordre??j+1;await db.doc('parades/'+p.id).update({ordre:c===a?j+1:c});await db.doc('parades/'+q.id).update({ordre:c===a?i+1:a})}
     if(b.dataset.o==='del'){if(armed!==id){armed=id;renderO(ps);setTimeout(()=>{if(armed===id){armed=null;renderO(sorted())}},4000);return}
