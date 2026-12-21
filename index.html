@@ -170,7 +170,7 @@ label.f{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mute)}
 .grp h3 small{font-weight:500;color:var(--mute);font-size:14px}
 .rl{list-style:none;margin:0;padding:0}
 .rl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:10px 8px;border-bottom:1px solid var(--line);border-radius:8px}
-.rl li.rebut{background:var(--g2)}.rl li.falta{background:var(--redbg)}
+.rl li.rebut{background:var(--g2)}.rl .d.who{font-weight:600;color:#166534}.rl .d.who.falta{color:#b91c1c}.rl li.falta{background:var(--redbg)}
 .rl .q{font-weight:700;font-size:18px;margin-right:4px}
 .rl .d{font-size:14px;color:var(--mute)}
 .rl .ub{grid-column:1/-1;display:flex;gap:8px;align-items:center;font-size:15px}
@@ -772,7 +772,7 @@ const openO=new Set();
 function linesO(p){const L=p.linies||[];if(!L.length)return'';const rec=p.tipus==='recollida',c=(COLS[p.tipus]||COLS.entrega).slice();
   if(rec)c.push('Recollida','Viver');
   const rs=i=>{const x=(p.rec||[])[i];return !x?'':x.s==='ok'?'<span class="tag ok">Recollit</span>':x.s==='parcial'?`<span class="tag pa">Parcial ${esc(x.q||'?')}</span>`:'<span class="tag fa">Falta</span>'};
-  const vs=i=>{const x=(p.recep||[])[i];return !x?'':x.s==='rebut'?`<span class="tag ok">Rebut${x.ubi?' · '+esc(x.ubi):''}</span>`:'<span class="tag fa">No arribat</span>'};
+  const vs=i=>{const x=(p.recep||[])[i];const w=recWho(x)?`<div class="meta">${esc(recWho(x))}</div>`:'';return !x?'':x.s==='rebut'?`<span class="tag ok">Rebut${x.ubi?' · '+esc(x.ubi):''}</span>${w}`:`<span class="tag fa">No arribat</span>${w}`};
   return `<details class="dl" data-d="${esc(p.id)}"${openO.has(p.id)?' open':''}><summary>${L.length} ${L.length>1?'línies':'línia'}</summary><div class="tw"><table class="stack"><thead><tr>${c.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${
     L.map((r,i)=>`<tr>${(COLS[p.tipus]||COLS.entrega).map((h,j)=>`<td data-l="${esc(h)}">${h==='Estat'?stTag(r[j]):esc(r[j])}</td>`).join('')}${rec?`<td data-l="Recollida">${rs(i)}</td><td data-l="Viver">${vs(i)}</td>`:''}</tr>`).join('')}</tbody></table></div></details>`}
 const openL=new Set();
@@ -867,8 +867,9 @@ function renderO(ps){
     ${linesO(p)}</div>
     <div class="bt edonly">${ag?'':'<button data-o="up" aria-label="Pujar">↑</button><button data-o="dn" aria-label="Baixar">↓</button>'}${ag?'':`<button data-o="fet">${p.fet?'Desfer':(p.tipus==='recollida'?'Marcar recollit':'Marcar entregat')}</button>`}<button data-o="ed">Editar</button><button data-o="del" class="del">${del?'Segur?':'Eliminar'}</button></div></li>`}).join(''):'<li><span></span><span class="meta">Encara no hi ha parades. Afegeix-ne amb el botó de sota.</span></li>';
 }
-async function resolveNames(ps){if(!user)return;const ids=[...new Set(ps.map(p=>p.fetPer).filter(Boolean))].filter(i=>!names[i]);if(!ids.length)return;
-  try{const r=await user.profiles(ids);let ch=false;for(const i of ids){const n=r?.[i]?.name||'';if(n){names[i]=n;ch=true}}if(ch)render()}catch(e){}}
+async function resolveNames(ps){if(!user)return;const ids=[...new Set(ps.flatMap(p=>[p.fetPer,...(p.recep||[]).map(x=>x&&x.per)]).filter(Boolean))].filter(i=>!names[i]);if(!ids.length)return;
+  try{const r=await user.profiles(ids);let ch=false;for(const i of ids){const n=r?.[i]?.name||'';if(n){names[i]=n;ch=true}}if(ch){render();try{renderV()}catch(e){}try{renderC()}catch(e){}}}catch(e){}}
+const recWho=x=>{if(!x)return'';const n=names[x.per]||x.nom||(x.per&&x.per===me?myName:'')||'';let d='';if(x.at){const t=new Date(x.at),dd=ymd(t);d=(dd===ymd(new Date())?'':fmtD(dd)+' ')+hhmm(x.at)}return [n,d].filter(Boolean).join(' · ')};
 
 $('#xlist').addEventListener('focusout',()=>setTimeout(()=>{if(pending&&!$('#xlist').contains(document.activeElement)){pending=false;render()}},50));
 const canX=()=>myRol==='xofer';
@@ -1283,7 +1284,7 @@ function renderV(){
   const nR=items.filter(x=>x.rp?.s==='rebut').length;
   $('#rc-cnt').textContent=items.length?nR+' / '+items.length+' línies rebudes':'';
   $('#rc-list').innerHTML=items.length?groupBy(items,x=>String(x.l[3]).replace(/^\d+\s*·\s*/,'')).map(([cl,xs])=>`<div class="grp"><h3>${esc(cl)} <small>${esc([...new Set(xs.map(x=>comOf(x.l)).filter(Boolean))].join(', '))}</small></h3><ul class="rl">${xs.map(x=>{const s=x.rp?.s||'',k=x.p.id+'-'+x.i;
-    return `<li class="${esc(s)}" data-p="${esc(x.p.id)}" data-i="${x.i}"><div><span class="q">${esc(x.l[0])}</span> <b>${esc(x.l[1])}</b> ${esc(x.l[2]||'')}<div class="d">${esc(x.p.nom)} · ${drvTag(x)}</div>${(x.ruta?.camio||x.ruta?.xofer)?`<div class="d trk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h11v9H2zM13 10h4l3.5 3.5V16H13z"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg>${esc([x.ruta.camio&&"Camió "+x.ruta.camio,x.ruta.xofer].filter(Boolean).join(" · "))}</div>`:""}</div>
+    return `<li class="${esc(s)}" data-p="${esc(x.p.id)}" data-i="${x.i}"><div><span class="q">${esc(x.l[0])}</span> <b>${esc(x.l[1])}</b> ${esc(x.l[2]||'')}<div class="d">${esc(x.p.nom)} · ${drvTag(x)}</div>${x.rp&&(x.rp.s==='rebut'||x.rp.s==='falta')?`<div class="d who ${x.rp.s}">${x.rp.s==='rebut'?'✓ Rebut':'✕ Falta marcada'}${recWho(x.rp)?' per '+esc(recWho(x.rp)):''}</div>`:''}${(x.ruta?.camio||x.ruta?.xofer)?`<div class="d trk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h11v9H2zM13 10h4l3.5 3.5V16H13z"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg>${esc([x.ruta.camio&&"Camió "+x.ruta.camio,x.ruta.xofer].filter(Boolean).join(" · "))}</div>`:""}</div>
     <div class="b2"><button data-v="rebut" aria-pressed="${s==='rebut'}">Rebut</button><button data-v="falta" class="fx" aria-pressed="${s==='falta'}">Falta</button></div>
     ${s==='rebut'?`<div class="ub"><label for="ub-${esc(k)}">On la deixes?</label><input id="ub-${esc(k)}" data-v="ubi" value="${esc(x.rp.ubi||'')}" placeholder="Carril 3, carro 12…" enterkeyhint="done"><button data-v="usave" class="pri">Desar</button><span class="sv">${x.rp.ubi?'✓ Desada':'<span class="hasinc">Falta la ubicació</span>'}</span></div>`:''}</li>`}).join('')}</ul></div>`).join('')
     :'<div class="msg">Cap recollida d\'aquest dia va al viver.</div>';
@@ -1294,7 +1295,7 @@ function renderV(){
   $('#rs-list').innerHTML=rs.length?groupBy(rs,x=>gby==='ubi'?(x.rp.ubi||'Sense ubicació'):String(x.l[3]).replace(/^\d+\s*·\s*/,'')).map(([cl,xs])=>`<div class="grp"><h3>${gby==='ubi'?`<span class="ubi${cl==='Sense ubicació'?' no':''}">${esc(cl)}</span>`:esc(cl)} <small>${xs.length} ${xs.length>1?'línies':'línia'}${gby==='cli'?' · '+esc([...new Set(xs.map(x=>comOf(x.l)).filter(Boolean))].join(', ')):''}</small></h3><ul class="rl">${xs.map(x=>{const qn=x.rc?.s==='parcial'&&x.rc.q?x.rc.q:x.l[0],k=x.p.id+'-'+x.i,ed=editUbi===k;
     return `<li data-p="${esc(x.p.id)}" data-i="${x.i}"><div><span class="q">${esc(qn)}</span> <b>${esc(x.l[1])}</b> ${esc(x.l[2]||'')}
       <div class="ubl">${gby==='cli'?(x.rp.ubi?`<span class="ubi">${esc(x.rp.ubi)}</span>`:'<span class="ubi no">Sense ubicació</span>'):`<span class="meta">Per a ${esc(String(x.l[3]).replace(/^\d+\s*·\s*/,''))}</span>`} ${x.d===date&&recDay.has(k)?(x.rp.ubi?'':'<span class="meta">posa-la a Recepció, a dalt</span>'):`<button class="link" data-v="uedit">${x.rp.ubi?'Canviar':'Posar ubicació'}</button>`}</div>
-      <div class="d">${esc(x.p.nom)} · rebut ${esc(fmtD(x.d))} (${esc(days(x.rp.at))})</div></div>
+      <div class="d">${esc(x.p.nom)} · rebut ${esc(fmtD(x.d))} (${esc(days(x.rp.at))})${recWho(x.rp)?' · per '+esc(recWho(x.rp)):''}</div></div>
     <div class="b2"><button data-v="out">Ha sortit</button></div>
     ${ed?`<div class="ub"><label for="ue-${esc(k)}">Ubicació</label><input id="ue-${esc(k)}" data-v="ubi" value="${esc(x.rp.ubi||'')}" placeholder="Carril 3, carro 12…" enterkeyhint="done"><button data-v="usave" class="pri">Desar</button></div>`:''}</li>`}).join('')}</ul></div>`).join('')
     :`<div class="msg">${q?'Cap resultat.':'No hi ha planta en reserva.'}</div>`;
@@ -1312,13 +1313,13 @@ $('#rs-q').addEventListener('input',renderV);
 async function setRecep(pid,i,fn){const p=allRec.find(x=>x.id===pid);if(!p)return false;const r=curArr(p,'recep');while(r.length<(p.linies||[]).length)r.push(null);
   r[i]=fn(r[i]);putArr(p,'recep',r);try{await db.doc('parades/'+pid).update({recep:r});return true}catch(e){alertMsg('No s\'ha pogut desar.');return false}}
 $('#v-v').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b||!db)return;const li=b.closest('li'),pid=li.dataset.p,i=+li.dataset.i,v=b.dataset.v,now=new Date().toISOString();
-  if(v==='rebut'||v==='falta'){const was=curArr(allRec.find(x=>x.id===pid)||{},'recep')[i];setRecep(pid,i,c=>c&&c.s===v?null:{s:v,ubi:c?.ubi||'',at:now,per:me||null});if(v==='rebut'&&!(was&&was.s==='rebut')){focusUbi='ub-'+pid+'-'+i;setTimeout(renderV,0)}}
+  if(v==='rebut'||v==='falta'){const was=curArr(allRec.find(x=>x.id===pid)||{},'recep')[i];setRecep(pid,i,c=>c&&c.s===v?null:{s:v,ubi:c?.ubi||'',at:now,per:me||null,nom:myName||''});if(v==='rebut'&&!(was&&was.s==='rebut')){focusUbi='ub-'+pid+'-'+i;setTimeout(renderV,0)}}
   if(v==='uedit'){editUbi=editUbi===pid+'-'+i?'':pid+'-'+i;focusUbi='ue-'+pid+'-'+i;renderV()}
   if(v==='usave'){const inp=li.querySelector('input[data-v="ubi"]');saveUbi(li,inp.value)}
   if(v==='out')setRecep(pid,i,c=>({...c,out:ymd(new Date()),outAt:now,outPer:me||null}))});
 async function saveUbi(li,val){const pid=li.dataset.p,i=+li.dataset.i,k=pid+'-'+i;clearTimeout(ubiT[k]);val=String(val||'').trim();
   const cur=curArr(allRec.find(x=>x.id===pid)||{},'recep')[i];if(cur&&(cur.ubi||'')===val&&editUbi!==k){const sv=li.querySelector('.sv');if(sv)sv.innerHTML=val?'✓ Desada':'<span class="hasinc">Falta la ubicació</span>';return}
-  const ok=await setRecep(pid,i,c=>({...(c||{s:'rebut',at:new Date().toISOString(),per:me||null}),ubi:val}));
+  const ok=await setRecep(pid,i,c=>({...(c||{s:'rebut',at:new Date().toISOString(),per:me||null,nom:myName||''}),ubi:val}));
   if(ok){const sv=li.querySelector('.sv');if(sv)sv.innerHTML=val?'✓ Desada':'<span class="hasinc">Falta la ubicació</span>';if(editUbi===k){editUbi='';document.activeElement?.blur?.();setTimeout(renderV,0)}}}
 $('#v-v').addEventListener('change',e=>{if(e.target.dataset.v!=='ubi')return;saveUbi(e.target.closest('li'),e.target.value)});
 $('#v-v').addEventListener('input',e=>{if(e.target.dataset.v!=='ubi')return;const li=e.target.closest('li'),k=li.dataset.p+'-'+li.dataset.i;const sv=li.querySelector('.sv');if(sv)sv.textContent='Sense desar…';clearTimeout(ubiT[k]);ubiT[k]=setTimeout(()=>saveUbi(li,e.target.value),900)});
@@ -1374,7 +1375,7 @@ function renderC(){if(!db)return;
     ${(!roCom||isCom(x.com,myCom))?`<button data-c="gest" aria-pressed="${!!x.g}">${x.g?'Gestionat ✓':'Gestionat'}</button>`:`<span class="meta">${x.g?'Gestionat ✓':''}</span>`}</div>`}).join(''):'<div class="msg">Res pendent. Cap falta en aquest període.</div>';
   try{renderDeskC(iss,pend,isNew,roCom)}catch(e){console.error(e)}
   $('#c-pend').innerHTML=pend.length?pendGroups(pend).map(g=>`<div class="grp"><h3>${esc(g.tit)} <small${g.late?' class="hasinc"':''}>${esc(g.sub)}</small></h3>${g.xs.map(x=>`<div class="it"><div><div><span class="q">${esc(x.l[0])}</span> <b>${esc(x.l[1])}</b> ${esc(x.l[2]||'')}</div><div class="d">Per a ${esc(x.cli)}${x.com?' · '+esc(x.com):''}${lineSt(x)?' · '+esc(lineSt(x)):''}</div></div><span></span></div>`).join('')}</div>`).join(''):'<div class="msg">No hi ha planta comprada pendent d\'arribar.</div>';
-  $('#c-res').innerHTML=res.length?groupBy(res,x=>String(x.l[3]).replace(/^\d+\s*·\s*/,'')).map(([cl,xs])=>`<div class="grp"><h3>${esc(cl)} <small>${xs.length} ${xs.length>1?'línies':'línia'}</small></h3>${xs.map(x=>`<div class="it"><div><div><span class="q">${esc(x.rc?.s==='parcial'&&x.rc.q?x.rc.q:x.l[0])}</span> <b>${esc(x.l[1])}</b> ${esc(x.l[2]||'')}</div><div class="d">${x.rp.ubi?'<b>'+esc(x.rp.ubi)+'</b> · ':'Sense ubicació · '}rebut ${esc(fmtD(x.d))} (${esc(days(x.rp.at))})</div></div><span></span></div>`).join('')}</div>`).join(''):'<div class="msg">No hi ha planta en reserva.</div>';
+  $('#c-res').innerHTML=res.length?groupBy(res,x=>String(x.l[3]).replace(/^\d+\s*·\s*/,'')).map(([cl,xs])=>`<div class="grp"><h3>${esc(cl)} <small>${xs.length} ${xs.length>1?'línies':'línia'}</small></h3>${xs.map(x=>`<div class="it"><div><div><span class="q">${esc(x.rc?.s==='parcial'&&x.rc.q?x.rc.q:x.l[0])}</span> <b>${esc(x.l[1])}</b> ${esc(x.l[2]||'')}</div><div class="d">${x.rp.ubi?'<b>'+esc(x.rp.ubi)+'</b> · ':'Sense ubicació · '}rebut ${esc(fmtD(x.d))} (${esc(days(x.rp.at))})${recWho(x.rp)?' · per '+esc(recWho(x.rp)):''}</div></div><span></span></div>`).join('')}</div>`).join(''):'<div class="msg">No hi ha planta en reserva.</div>';
 }
 const DIES=['diumenge','dilluns','dimarts','dimecres','dijous','divendres','dissabte'];
 const diaSet=d=>{if(!d)return'';const t=new Date(d+'T12:00:00');return DIES[t.getDay()]+' '+fmtD(d)};
@@ -1427,7 +1428,7 @@ const expQ=(p,i,l)=>{const rc=(p.rec||[])[i];return !rc||rc.s==='ok'?String(l[0]
 function cpDrv(p,i){const rc=(p.rec||[])[i];if(rc)return rc.s==='ok'?'<span class="tag ok">Recollit</span>':rc.s==='parcial'?`<span class="tag pa">Parcial: ${esc(rc.q||'?')}</span>`:'<span class="tag fa">No recollit</span>';
   return p.fet?'<span class="tag">Sense revisar</span>':'<span class="meta">Pendent</span>'}
 function cpViv(p,i,l){if(!toViver(l))return `<span class="meta">${esc(l[4]||'Directe')}</span>`;const rp=(p.recep||[])[i];if(!rp)return'<span class="meta">—</span>';
-  return rp.s==='rebut'?`<span class="tag ok">Rebut</span>${rp.ubi?' <span class="meta">'+esc(rp.ubi)+'</span>':''}`:'<span class="tag fa">No arribat</span>'}
+  const w=recWho(rp)?`<div class="meta">${esc(recWho(rp))}</div>`:'';return rp.s==='rebut'?`<span class="tag ok">Rebut</span>${rp.ubi?' <span class="meta">'+esc(rp.ubi)+'</span>':''}${w}`:`<span class="tag fa">No arribat</span>${w}`}
 function cpCell(p,i,ed){const c=curArr(p,'compL')[i],s=c?.s||'';
   if(!ed)return s==='ok'?'<span class="tag ok">Coincideix</span>':s==='dif'?`<span class="tag fa">Diferència${c.q?': '+esc(c.q):''}</span>`:'<span class="meta">Pendent</span>';
   return `<div class="cpb"><button data-cp="ok" aria-pressed="${s==='ok'}" aria-label="Coincideix amb l'albarà" title="Coincideix amb l'albarà">✓</button><button data-cp="dif" class="fx" aria-pressed="${s==='dif'}" aria-label="No coincideix" title="No coincideix">≠</button>${s==='dif'?`<input data-cp="q" inputmode="decimal" aria-label="Quantitat que diu l'albarà" placeholder="Qt albarà" value="${esc(c.q||'')}">`:''}</div>`}
@@ -1477,7 +1478,7 @@ $('#cp-xls').addEventListener('click',async e=>{const b=e.target;b.disabled=true
     const S=cpStops($('#cp-pend').checked).slice().reverse(),rows=[],RC={ok:'Recollit',parcial:'Parcial',falta:'No recollit'};
     for(const x of S){const p=x.p,c=curArr(p,'compL');(p.linies||[]).forEach((l,i)=>{const rc=(p.rec||[])[i],rp=(p.recep||[])[i],k=c[i];
       rows.push({Data:x.d,Ruta:x.r?.nom||'',Proveïdor:p.nom,'Doc. ruta':p.albara||'','Albarà proveïdor':p.compA||'','Qt demanada':l[0],Article:l[1],Format:l[2]||'','Per a':cliOf(l),Comercial:comOf(l)||p.comercial||'',
-        Xofer:rc?RC[rc.s]:(p.fet?'Sense revisar':'Pendent'),'Qt recollida':expQ(p,i,l),Viver:!toViver(l)?(l[4]||'Directe'):rp?(rp.s==='rebut'?'Rebut':'No arribat'):'',Ubicació:rp?.ubi||'',
+        Xofer:rc?RC[rc.s]:(p.fet?'Sense revisar':'Pendent'),'Qt recollida':expQ(p,i,l),Viver:!toViver(l)?(l[4]||'Directe'):rp?(rp.s==='rebut'?'Rebut':'No arribat'):'',Ubicació:rp?.ubi||'','Rebut per':rp?(names[rp.per]||rp.nom||''):'','Hora recepció':rp?.at?fmtD(ymd(new Date(rp.at)))+' '+hhmm(rp.at):'',
         'Contrast albarà':k?(k.s==='ok'?'Coincideix':'Diferència'):'Pendent','Qt albarà':k?.s==='dif'?k.q||'':'',Observacions:p.compN||''})})}
     const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows.length?rows:[{Info:'Sense dades en aquest període'}]),'Compres');
     XLSX.writeFile(wb,'Compres_'+($('#cp-des').value||'')+'_'+($('#cp-fins').value||'')+'.xlsx')}
@@ -1855,7 +1856,7 @@ async function sigDo(){const p=sigP;if(!p)return;const nom=$('#sg-nom').value.tr
   catch(e){console.error(e);b.disabled=false;b.textContent='Signar i marcar entregat';m.innerHTML='<span class="hasinc">No s\'ha pogut desar. Comprova la connexió i torna-ho a provar.</span>'}}
 function subAll(){
   uAR&&uAR();uRT&&uRT();
-  const hp=s=>{allPar=s.docs.map(d=>({...d.data(),id:d.id}));allRec=allPar.filter(p=>p.tipus==='recollida');renderV();render();try{renderAlb();albAutoAll()}catch(e){}};mailSub();
+  const hp=s=>{allPar=s.docs.map(d=>({...d.data(),id:d.id}));allRec=allPar.filter(p=>p.tipus==='recollida');renderV();render();resolveNames(allPar);try{renderAlb();albAutoAll()}catch(e){}};mailSub();
   try{uAR=db.collection('parades').onSnapshot(hp,e=>{})}catch(e){uAR=db.collection('parades').where('ruta','>=','').onSnapshot(hp,()=>{})}
   const rq=db.collection('rutes');const h=s=>{allRut={};s.docs.forEach(d=>{allRut[d.id]={...d.data(),id:d.id}});renderV();try{renderXA()}catch(e){}};
   try{uRT=rq.onSnapshot(h,e=>{})}catch(e){uRT=rq.where('data','>=','0').onSnapshot(h,()=>{})}
@@ -1912,7 +1913,7 @@ $('#x-ok').addEventListener('click',async e=>{const b=e.target;b.disabled=true;b
         (p.linies||[]).forEach((l,i)=>{const rec=p.tipus==='recollida',rc=(p.rec||[])[i],rp=(p.recep||[])[i];
           L.push({Data:r.data,Ruta:r.nom,Parada:k+1,Tipus:p.tipus,'Client/proveïdor':p.nom,Quantitat:l[0],'Espècie':l[1],Format:l[2],'Origen / per a':l[3],'Arribada / destí':l[4],Comercial:rec?comOf(l)||p.comercial||'':p.comercial||'',
             'Estat línia':rec?'':(l[5]||''),Observacions:rec?l[5]:l[6],'Recollida':rc?({ok:'Recollit',parcial:'Parcial',falta:'Falta'})[rc.s]:'','Qt recollida':rc?.s==='parcial'?rc.q:'',
-            'Recepció viver':rp?({rebut:'Rebut',falta:'No arribat'})[rp.s]:'','Ubicació':rp?.ubi||'','Data sortida reserva':rp?.out||''})})})}
+            'Recepció viver':rp?({rebut:'Rebut',falta:'No arribat'})[rp.s]:'','Ubicació':rp?.ubi||'','Rebut per':rp?(names[rp.per]||rp.nom||''):'','Hora recepció':rp?.at?fmtD(ymd(new Date(rp.at)))+' '+hhmm(rp.at):'','Data sortida reserva':rp?.out||''})})})}
     const wb=XLSX.utils.book_new();[['Parades',P],['Línies',L],['Incidències',I]].forEach(([n,a])=>XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(a.length?a:[{Info:'Sense dades en aquest període'}]),n));
     XLSX.writeFile(wb,'Rutes_'+des+'_'+fins+'.xlsx')}
   catch(err){console.error(err);alertMsg('No s\'ha pogut exportar.')}
