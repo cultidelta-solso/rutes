@@ -1829,11 +1829,12 @@ async function sigDo(){const p=sigP;if(!p)return;const nom=$('#sg-nom').value.tr
     const now=new Date(),dni=$('#sg-dni').value.trim(),obs=$('#sg-obs').value.trim(),dstr=now.toLocaleDateString('ca-ES')+' '+now.toLocaleTimeString('ca-ES',{hour:'2-digit',minute:'2-digit'});
     const ratio=png.height/png.width,sp=await findSignSpot(fromB64(p._albPdf));
     if(sp){const pg=doc.getPage(sp.page),S=sp.S;let sw=140,sh=sw*ratio;if(sh>42){sh=42;sw=sh/ratio}
-      pg.drawImage(png,{x:S.x-6,y:S.y+32,width:sw,height:sh});
-      const right=S.x-12,ink=rgb(.04,.16,.42),L=[pdfSafe('Rebut per: '+nom),pdfSafe(dstr),obs?pdfSafe('Obs: '+obs).slice(0,80):''].filter(Boolean);
-      L.forEach((t,k)=>{const fz=k?7.5:8.5,fo=k?font:bold,w=fo.widthOfTextAtSize(t,fz);pg.drawText(t,{x:Math.max(30,right-w),y:S.y+64-k*10,size:fz,font:fo,color:ink})});
-      if(dni&&sp.D){pg.drawText(pdfSafe(dni),{x:sp.D.x+sp.D.lw+3,y:sp.D.y,size:8,font,color:ink})}
-      pg.drawText(pdfSafe('Signat digitalment a Rutes del dia'),{x:Math.max(30,right-font.widthOfTextAtSize('Signat digitalment a Rutes del dia',6)),y:S.y+64-L.length*10-1,size:6,font,color:rgb(.45,.45,.45)})}
+      const {width:PW}=pg.getSize(),tx=S.x-6,maxW=PW-22-tx,ink=rgb(.04,.16,.42);
+      const fit=(t,fo,fz)=>{t=pdfSafe(t);while(t.length>4&&fo.widthOfTextAtSize(t,fz)>maxW)t=t.slice(0,-2);return t};
+      pg.drawImage(png,{x:Math.max(30,S.x-14-sw),y:S.y+32,width:sw,height:sh});
+      const L=[['Rebut per: '+nom,bold,8.5],[dstr,font,7.5],...(obs?[['Obs: '+obs,font,7.5]]:[]),['Signat digitalment a Rutes del dia',font,6]];
+      L.forEach(([t,fo,fz],k)=>pg.drawText(fit(t,fo,fz),{x:tx,y:S.y+64-k*10-(fz===6?1:0),size:fz,font:fo,color:fz===6?rgb(.45,.45,.45):ink}));
+      if(dni&&sp.D){pg.drawText(pdfSafe(dni),{x:sp.D.x+sp.D.lw+3,y:sp.D.y,size:8,font,color:ink})}}
     else{const pg=doc.getPages()[doc.getPageCount()-1];const {width:W}=pg.getSize();const bw=250,bh=122,x=W-bw-20,y=20;
       pg.drawRectangle({x,y,width:bw,height:bh,color:rgb(1,1,1),borderColor:rgb(.12,.36,.24),borderWidth:1.2,opacity:.96,borderOpacity:1});
       pg.drawText(pdfSafe('REBUT CONFORME'),{x:x+8,y:y+bh-14,size:8.5,font:bold,color:rgb(.12,.36,.24)});
