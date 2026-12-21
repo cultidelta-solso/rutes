@@ -604,6 +604,24 @@ details.prep[open]{background:transparent;box-shadow:none}details.prep[open]>sum
 .dcard .tag.fa{background:#dc2626;color:#fff}
 .cchips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}.ch{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;color:#fff}
 .ch.r{background:#dc2626}.ch.o{background:#f97316}.ch.b{background:#2563eb}.ch.g{background:#16a34a}
+.big.sign{background:#1d4ed8;border-color:#1d4ed8;color:#fff;margin-bottom:8px}.big.sec{background:transparent;color:var(--mute);border:1px dashed #94a3b8;font-size:15px;min-height:44px}
+.sigok{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#dbeafe;color:#1e3a8a;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:15px}
+.albc{display:inline-block;margin-left:8px;font-size:14px;background:#dbeafe;color:#1d4ed8;border-radius:999px;padding:1px 10px;vertical-align:middle}
+.albp h3{margin:12px 0 6px;font-size:16px}.albl{list-style:none;margin:0;padding:0}.albl li{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:8px 10px;border-radius:10px;margin-bottom:4px;background:#f8fafc}
+.albl li.ok{background:#dcfce7}.albl li.no{background:#f1f5f9;color:var(--mute)}.albl .r{margin-left:auto;font-size:14px;font-weight:600}.albl select{max-width:100%}
+.sigm{position:fixed;inset:0;z-index:50;background:rgba(15,23,42,.55);display:flex;align-items:stretch;justify-content:center}.sigm[hidden]{display:none!important}
+.sigw{background:var(--bg,#f4f6f3);width:min(900px,100%);display:flex;flex-direction:column;overflow:auto}
+.sigw>header{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;background:#1f5c3c;color:#fff}.sigw>header .meta{color:#cfe8d9}
+.sigw>header button{background:transparent;border:0;color:#fff;font-size:22px;min-height:44px;min-width:44px}
+.sgpages{padding:10px;display:grid;gap:10px}.sgpages canvas{background:#fff;box-shadow:var(--sh);border-radius:6px}
+.sgform{padding:12px 14px 24px;background:var(--card);border-top:1px solid var(--line)}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:560px){.grid2{grid-template-columns:1fr}}
+.sgpad{position:relative;margin:12px 0}.sgpad span{display:block;font-weight:700;margin-bottom:6px}.sgpad canvas{width:100%;height:190px;background:#fff;border:2px dashed #94a3b8;border-radius:12px;touch-action:none;display:block}
+.sgpad .link{position:absolute;right:8px;top:0}
+body.nosc{overflow:hidden}
+.cmt{color:#475569;font-style:italic}.mot.cm{color:#475569;font-weight:600}.inck{font-size:14px;margin:4px 0 0;color:#b91c1c}.nota.incn{background:#fee2e2;color:#991b1b}
+.dinc li.cm{border-left-color:#94a3b8;background:linear-gradient(90deg,#f1f5f9,transparent 60%)}.dinc li.cm .tm{color:#64748b}
+.ch.gr{background:#94a3b8}.ch.c{background:#e2e8f0;color:#334155}
+.bar.bar2{display:flex}.bar.bar2 i{border-radius:0}.bar.bar2 i:first-child{border-radius:6px 0 0 6px}.bar.bar2 i.b2{background:linear-gradient(90deg,#60a5fa,#2563eb)!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
@@ -780,9 +798,11 @@ function cardX(p,i){if(p.tipus==='agencia')return cardAg(p,i);const rec=p.tipus=
   ${rec?recList(p):linesTable(p)}
   ${rec&&!p.fet&&p.armF?`<div class="warnx">Hi ha ${recSt(p).pe} línies sense revisar. Torna a prémer per marcar-ho igualment.</div>`:''}
   ${rec?`<label class="chk"><input type="checkbox" data-act="alb"${p.albaraOk?' checked':''}> Albarà revisat i correcte</label>`:''}
-  <div class="inc"><textarea data-f="inc" aria-label="Incidència" placeholder="Incidència (falta, diferència amb l'albarà, retard…)">${esc(p.incid||'')}</textarea><button data-act="inc">Desar</button></div>
+  <div class="incw"><div class="inc"><textarea data-f="inc" aria-label="Comentari o incidència" placeholder="Comentari o incidència (hora de descàrrega, contacte, falta planta…)">${esc(p.incid||'')}</textarea><button data-act="inc">Desar</button></div><label class="chk inck"><input type="checkbox" data-f="inct"${isInc(p)?' checked':''}> ⚠ És una incidència (falta, rebuig, planta danyada…)</label></div>
+  ${!rec&&p.albSig?`<div class="sigok"><span>✍ Albarà signat per <b>${esc(p.albSig.nom||'')}</b> a les ${esc(hhmm(p.albSig.at))}</span><button class="link" data-act="sigview">Veure</button></div>`:''}
+  ${!rec&&p.albPdf&&!p.fet?`<button class="big sign" data-act="sign">✍ Albarà i signatura del client</button>`:''}
   ${p.fet?`<div class="ok"><span>✓ ${rec?'Recollit':'Entregat'} a les ${esc(hhmm(p.fetAt))}${names[p.fetPer]?' · '+esc(names[p.fetPer]):''}</span><button class="link" data-act="desfer">Desfer</button></div>`
-        :`<button class="big" data-act="fet">Marcar ${rec?'recollit':'entregat'}</button>`}
+        :`<button class="big${!rec&&p.albPdf?' sec':''}" data-act="fet">${!rec&&p.albPdf?'Entregar sense signatura':'Marcar '+(rec?'recollit':'entregat')}</button>`}
   </article>`}
 
 function cardAg(p,i){const st=recSt(p);
@@ -795,7 +815,7 @@ function cardAg(p,i){const st=recSt(p);
   ${p.nota?`<div class="nota">${esc(p.nota)}</div>`:''}
   ${carrList(p)}
   ${!p.fet&&p.armF?`<div class="warnx">Hi ha ${st.pe} línies sense revisar. Torna a prémer per marcar-ho igualment.</div>`:''}
-  <div class="inc"><textarea data-f="inc" aria-label="Incidència" placeholder="Incidència (falta planta, bultos diferents…)">${esc(p.incid||'')}</textarea><button data-act="inc">Desar</button></div>
+  <div class="incw"><div class="inc"><textarea data-f="inc" aria-label="Comentari o incidència" placeholder="Comentari o incidència (hora de descàrrega, contacte, falta planta…)">${esc(p.incid||'')}</textarea><button data-act="inc">Desar</button></div><label class="chk inck"><input type="checkbox" data-f="inct"${isInc(p)?' checked':''}> ⚠ És una incidència (falta, rebuig, planta danyada…)</label></div>
   ${p.fet?`<div class="ok"><span>✓ Carregat a les ${esc(hhmm(p.fetAt))}${names[p.fetPer]?' · '+esc(names[p.fetPer]):''}${p.bout?' · '+esc(p.bout):''}</span><button class="link" data-act="desfer">Desfer</button></div>`
         :`<button class="big" data-act="fet">Marcar carregat al camió</button>`}
   </article>`}
@@ -821,9 +841,9 @@ function renderDeskO(ps){if(!$('#otab'))return;{const r=rutaSel(),h=$('#otab-h')
   const det=p=>{if(p.tipus!=='recollida'&&p.tipus!=='agencia'){const f=(p.linies||[]).filter(l=>/^F/i.test(l[5]||'')).length,sb=(p.linies||[]).filter(l=>/^S/i.test(l[5]||'')).length;return [f&&`<span class="tag fa">${f} sense estoc</span>`,sb&&`<span class="tag pa">${sb} substitució</span>`].filter(Boolean).join(' ')}
     const k=recSt(p),rp=(p.recep||[]).filter(x=>x&&x.s==='rebut').length,rf=(p.recep||[]).filter(x=>x&&x.s==='falta').length;
     return [k.ok&&`<span class="tag ok">${k.ok} ✓</span>`,k.pa&&`<span class="tag pa">${k.pa} parcial</span>`,k.fa&&`<span class="tag fa">${k.fa} falta</span>`,k.pe&&`<span class="tag">${k.pe} pendent</span>`,(rp||rf)&&`<span class="tag ${rf?'fa':'ok'}">Viver ${rp}/${k.n}</span>`].filter(Boolean).join(' ')};
-  $('#otab').innerHTML=`<table class="dt"><thead><tr><th>#</th><th>Tipus</th><th>Client / proveïdor</th><th>Doc.</th><th>Comercial</th><th>Línies</th><th>Estat</th><th>Detall</th><th>Incidència</th></tr></thead><tbody>${ps.map((p,i)=>`<tr data-id="${esc(p.id)}" class="${p.tipus==='recollida'?'trr':''}"><td><b>${p.tipus==='agencia'?'':i+1}</b></td><td>${p.tipus==='recollida'?'<span class="tag rc">Recollida</span>':p.tipus==='agencia'?'<span class="tag ag">Agència</span>'+(p.agencia?`<br><span class="meta">${esc(p.agencia)}</span>`:''):'<span class="tag en">Entrega</span>'}</td><td><b>${esc(p.nom)}</b>${p.horari?`<br><span class="meta">${esc(p.horari)}</span>`:''}</td><td>${esc(p.albara||'')}</td><td>${esc(p.comercial||[...new Set((p.linies||[]).map(l=>p.tipus==='recollida'?comOf(l):'').filter(Boolean))].join(', '))}</td><td>${(p.linies||[]).length}</td><td>${st(p)}</td><td>${det(p)}</td><td>${p.incid?`<span class="hasinc">${esc(p.incid)}</span>`:''}</td></tr>`).join('')}</tbody></table>`}
+  $('#otab').innerHTML=`<table class="dt"><thead><tr><th>#</th><th>Tipus</th><th>Client / proveïdor</th><th>Doc.</th><th>Comercial</th><th>Línies</th><th>Estat</th><th>Detall</th><th>Incidència</th></tr></thead><tbody>${ps.map((p,i)=>`<tr data-id="${esc(p.id)}" class="${p.tipus==='recollida'?'trr':''}"><td><b>${p.tipus==='agencia'?'':i+1}</b></td><td>${p.tipus==='recollida'?'<span class="tag rc">Recollida</span>':p.tipus==='agencia'?'<span class="tag ag">Agència</span>'+(p.agencia?`<br><span class="meta">${esc(p.agencia)}</span>`:''):'<span class="tag en">Entrega</span>'}</td><td><b>${esc(p.nom)}</b>${p.horari?`<br><span class="meta">${esc(p.horari)}</span>`:''}</td><td>${esc(p.albara||'')}</td><td>${esc(p.comercial||[...new Set((p.linies||[]).map(l=>p.tipus==='recollida'?comOf(l):'').filter(Boolean))].join(', '))}</td><td>${(p.linies||[]).length}</td><td>${st(p)}</td><td>${det(p)}</td><td>${p.incid?`<span class="${isInc(p)?'hasinc':'cmt'}">${isInc(p)?'':'💬 '}${esc(p.incid)}</span>`:''}</td></tr>`).join('')}</tbody></table>`}
 function renderO(ps){
-  const AG=ps.filter(p=>p.tipus==='agencia'),E=ps.filter(p=>p.tipus!=='recollida'&&p.tipus!=='agencia'),R=ps.filter(p=>p.tipus==='recollida'),I=ps.filter(p=>p.incid),A=R.filter(p=>p.fet&&!p.albaraOk),LF=R.reduce((n,p)=>n+recSt(p).fa+recSt(p).pa,0);
+  const AG=ps.filter(p=>p.tipus==='agencia'),E=ps.filter(p=>p.tipus!=='recollida'&&p.tipus!=='agencia'),R=ps.filter(p=>p.tipus==='recollida'),I=ps.filter(isInc),A=R.filter(p=>p.fet&&!p.albaraOk),LF=R.reduce((n,p)=>n+recSt(p).fa+recSt(p).pa,0);
   $('#sum').innerHTML=[[E.filter(p=>p.fet).length+' / '+E.length,'Entregues fetes'],[R.filter(p=>p.fet).length+' / '+R.length,'Recollides fetes'],[I.length,'Incidències'],[LF,'Línies de recollida que falten o parcials'],[A.length,'Recollides sense albarà revisat']].filter(x=>!AG.length||!/Recollid/.test(x[1])||R.length).concat(AG.length?[[AG.filter(p=>p.fet).length+' / '+AG.length,'Comandes carregades a agència'],[AG.reduce((n,p)=>n+recSt(p).fa+recSt(p).pa,0),'Línies que no surten o amb altra qt']]:[]).filter(x=>!AG.length||E.length||!/Entregues/.test(x[1]))
     .map(([b,s])=>`<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
   {const h=$('#olist-h');if(h)h.textContent=ps.length&&ps.every(p=>p.tipus==='agencia')?'Comandes':'Parades en ordre de ruta'}
@@ -835,7 +855,7 @@ function renderO(ps){
       return `<br><span class="meta">Línies: ${st.ok} ✓ · ${st.pa} amb altra qt · ${st.fa} no surten · ${st.pe} pendents</span>${bad.map(([l,x])=>`<br><span class="hasinc">${x.s==='falta'?'No surt':'Surten '+esc(x.q||'?')+' de '+esc(l[0])}: ${esc(l[1])}</span>`).join('')}`})():''}
     ${p.tipus==='recollida'&&(p.linies||[]).length?(()=>{const st=recSt(p);const bad=(p.linies||[]).map((l,j)=>[l,(p.rec||[])[j]]).filter(([l,x])=>x&&(x.s==='falta'||x.s==='parcial'));
       return `<br><span class="meta">Línies: ${st.ok} ✓ · ${st.pa} parcials · ${st.fa} falten · ${st.pe} pendents</span>${bad.map(([l,x])=>`<br><span class="hasinc">${x.s==='falta'?'Falta':'Parcial ('+esc(x.q||'?')+' de '+esc(l[0])+')'}: ${esc(l[1])}${l[3]?' — per a '+esc(l[3]):''}</span>`).join('')}`})():''}
-    ${p.incid?`<br><span class="hasinc">Incidència: ${esc(p.incid)}</span>`:''}
+    ${p.incid?(isInc(p)?`<br><span class="hasinc">Incidència: ${esc(p.incid)}</span>`:`<br><span class="cmt">💬 ${esc(p.incid)}</span>`):''}
     ${p.tipus!=='recollida'?resAlert(p.nom):''}
     ${linesO(p)}</div>
     <div class="bt edonly">${ag?'':'<button data-o="up" aria-label="Pujar">↑</button><button data-o="dn" aria-label="Baixar">↓</button>'}${ag?'':`<button data-o="fet">${p.fet?'Desfer':(p.tipus==='recollida'?'Marcar recollit':'Marcar entregat')}</button>`}<button data-o="ed">Editar</button><button data-o="del" class="del">${del?'Segur?':'Eliminar'}</button></div></li>`}).join(''):'<li><span></span><span class="meta">Encara no hi ha parades. Afegeix-ne amb el botó de sota.</span></li>';
@@ -846,13 +866,14 @@ async function resolveNames(ps){if(!user)return;const ids=[...new Set(ps.map(p=>
 $('#xlist').addEventListener('focusout',()=>setTimeout(()=>{if(pending&&!$('#xlist').contains(document.activeElement)){pending=false;render()}},50));
 const canX=()=>myRol==='xofer';
 function roX(box){
-  box.querySelectorAll('[data-act="fet"],[data-act="desfer"],[data-act="allok"],[data-act="inc"]').forEach(e=>e.remove());
-  box.querySelectorAll('.stop').forEach(st=>{const t=st.querySelector('textarea[data-f="inc"]');if(t){const v=t.value.trim();const w=t.closest('.inc');if(v)w.outerHTML='<div class="nota"><b>Incidència:</b> '+esc(v)+'</div>';else w.remove()}
+  box.querySelectorAll('[data-act="fet"],[data-act="desfer"],[data-act="allok"],[data-act="inc"],[data-act="sign"]').forEach(e=>e.remove());
+  box.querySelectorAll('.stop').forEach(st=>{const t=st.querySelector('textarea[data-f="inc"]');if(t){const v=t.value.trim();const w=t.closest('.incw')||t.closest('.inc');const ii=isInc(parades.find(x=>x.id===st.dataset.id)||{incid:v});if(v)w.outerHTML=ii?'<div class="nota incn"><b>⚠ Incidència:</b> '+esc(v)+'</div>':'<div class="nota"><b>💬 Comentari:</b> '+esc(v)+'</div>';else w.remove()}
     if(!st.classList.contains('done'))st.insertAdjacentHTML('beforeend','<div class="pendro">Pendent</div>')});
-  box.querySelectorAll('[data-act],input').forEach(e=>{e.disabled=true})}
+  box.querySelectorAll('[data-act]:not([data-act="sigview"]),input').forEach(e=>{e.disabled=true})}
 const stopById=id=>parades.find(x=>x.id===id)||allPar.find(x=>x.id===id);
 async function onStopClick(e){
-  const b=e.target.closest('[data-act]');if(!b||!db)return;if(!canX()&&$('#xlist').contains(b))return;const card=b.closest('.stop'),id=card.dataset.id,ref=db.doc('parades/'+id);
+  const b=e.target.closest('[data-act]');if(!b||!db)return;if(b.dataset.act==='sigview'){albOpen(b.closest('.stop').dataset.id,true);return}if(!canX()&&$('#xlist').contains(b))return;
+  if(b.dataset.act==='sign'){sigOpen(b.closest('.stop').dataset.id);return}const card=b.closest('.stop'),id=card.dataset.id,ref=db.doc('parades/'+id);
   try{
     const p=stopById(id);
     const setRec=async(i,v)=>{const r=curArr(p,'rec');while(r.length<(p.linies||[]).length)r.push(null);r[i]=v?{...v,at:new Date().toISOString(),per:me||null}:null;putArr(p,'rec',r);await ref.update({rec:r})};
@@ -863,7 +884,7 @@ async function onStopClick(e){
     if(b.dataset.act==='fet'){if(p&&(p.tipus==='recollida'||p.tipus==='agencia')&&recSt(p).pe&&!armF[id]){armF[id]=1;p.armF=1;render();try{renderAgV(true)}catch(x){}setTimeout(()=>{delete armF[id];if(p)delete p.armF;try{renderAgV(true)}catch(x){}},6000);return}
       delete armF[id];b.disabled=true;await ref.update({fet:true,fetAt:new Date().toISOString(),fetPer:me||null})}
     if(b.dataset.act==='desfer')await ref.update({fet:false,fetAt:null,fetPer:null});
-    if(b.dataset.act==='inc'){const v=card.querySelector('textarea').value.trim();await ref.update({incid:v,incidAt:new Date().toISOString()});b.textContent='Desat';pending=false;setTimeout(render,800)}
+    if(b.dataset.act==='inc'){const v=card.querySelector('textarea').value.trim(),ck=card.querySelector('[data-f="inct"]');await ref.update({incid:v,incTipus:v?(ck&&ck.checked?'inc':'com'):null,incidAt:new Date().toISOString()});b.textContent='Desat';pending=false;setTimeout(render,800)}
   }catch(err){b.disabled=false;alertMsg('No s\'ha pogut desar. Torna-ho a provar.')}
 }
 $('#xlist').addEventListener('click',onStopClick);
@@ -1245,6 +1266,7 @@ function renderV(){
   try{renderAgV()}catch(e){console.error(e)}
   try{renderDash()}catch(e){console.error(e)}
   try{renderVD()}catch(e){console.error(e)}
+  try{renderAlb()}catch(e){console.error(e)}
   if(!db)return;const a=document.activeElement;if(ptrIn.v||(a&&a.tagName==='INPUT'&&$('#v-v').contains(a)&&a.id!=='rs-q')){pendV=true;return}
   const itemsAll=recItems().filter(x=>x.d===date),items=vOpen.startsWith('r:')?itemsAll.filter(x=>x.p.ruta===vOpen.slice(2)):itemsAll;const recDay=new Set(itemsAll.map(x=>x.p.id+'-'+x.i));
   const nR=items.filter(x=>x.rp?.s==='rebut').length;
@@ -1311,7 +1333,7 @@ function cData(selO){const sel=selO!==undefined?selO:$('#c-com').value,des=$('#c
       else{if(p.tipus==='agencia'){const rc=(p.rec||[])[i];if(rc&&rc.s==='falta')add('ag-'+i,'No surt amb l\'agència'+(p.agencia?' '+p.agencia:''),'',rc.at);else if(rc&&rc.s==='parcial')add('ag-'+i,'Surten '+(rc.q||'?')+' de '+l[0]+' (agència)','pa',rc.at)}
         const e=String(l[5]||'').trim().toUpperCase();if(e.startsWith('F'))add('ent-'+i,'Sense estoc'+(l[6]?' ('+l[6]+')':''),'');else if(e.startsWith('S'))add('ent-'+i,'Substitució'+(l[6]?': '+l[6]:''),'pa')}});
     if(p.incid){const cs=new Set([p.comercial,...(p.linies||[]).map(l=>lineCom(p,l))].filter(Boolean).flatMap(coms));
-      if(!sel||cs.has(sel)){if(!(d&&des&&d<des)&&!(G.inc&&!show))iss.push({p,i:-1,l:null,d,com:[...cs].join('/'),cli:p.nom,prov:'',k:'inc',mot:'Incidència: '+p.incid,cls:'in',g:G.inc,rec:p.tipus==='recollida',at:p.incidAt||r?.creat||''})}}}
+      if(!sel||cs.has(sel)){if(!(d&&des&&d<des)&&!(G.inc&&!show))iss.push({p,i:-1,l:null,d,com:[...cs].join('/'),cli:p.nom,prov:'',k:isInc(p)?'inc':'com',mot:isInc(p)?'Incidència: '+p.incid:'💬 Comentari del xofer: '+p.incid,cls:isInc(p)?'in':'cm',g:G.inc,rec:p.tipus==='recollida',at:p.incidAt||r?.creat||''})}}}
   iss.sort((a,b)=>(b.d||'').localeCompare(a.d||''));pend.sort((a,b)=>(a.d||'').localeCompare(b.d||''));
   const res=reserva().filter(x=>isCom(x.l?comOf(x.l)||x.p.comercial:'',sel));
   return{iss,pend,res,sel}}
@@ -1345,7 +1367,7 @@ function renderC(){if(!db)return;
 }
 const DIES=['diumenge','dilluns','dimarts','dimecres','dijous','divendres','dissabte'];
 const diaSet=d=>{if(!d)return'';const t=new Date(d+'T12:00:00');return DIES[t.getDay()]+' '+fmtD(d)};
-const lineSt=x=>{const rc=(x.p.rec||[])[x.i];return !rc?'':rc.s==='ok'?'Recollit':rc.s==='parcial'?'Parcial: '+(rc.q||'?')+' de '+x.l[0]:''};
+const lineSt=x=>{const rc=(x.p.rec||[])[x.i];if(rc)return rc.s==='ok'?'Recollit':rc.s==='parcial'?'Parcial: '+(rc.q||'?')+' de '+x.l[0]:'';return x.p.fet?'Recollit'+(x.p.fetAt?' '+hhmm(x.p.fetAt):''):''};
 function pendGroups(pend){const m=new Map();pend.forEach(x=>{if(!m.has(x.p.id))m.set(x.p.id,{p:x.p,d:x.d,xs:[]});m.get(x.p.id).xs.push(x)});
   return[...m.values()].sort((a,b)=>(a.d||'').localeCompare(b.d||'')||((a.p.ordre||0)-(b.p.ordre||0))).map(g=>{const r=allRut[g.p.ruta];
     const td=ymd(new Date());const est=g.p.fet?'Recollida feta a les '+hhmm(g.p.fetAt)+' · falta registrar-la al viver':!g.d?'':g.d<td?'Sense confirmar: el xofer no l\'ha marcada com a recollida':g.d===td?'Es recull avui':'Prevista';
@@ -1486,7 +1508,9 @@ let dashOpen='';
 const minsAgo=iso=>Math.round((Date.now()-new Date(iso).getTime())/60000);
 const agoTxt=m=>m<1?'ara mateix':m<60?'fa '+m+' min':'fa '+Math.floor(m/60)+' h'+(m%60?' '+(m%60)+' min':'');
 function dotSt(p){const st=(p.tipus==='recollida'||p.tipus==='agencia')?recSt(p):null;
-  if(String(p.incid||'').trim())return'inc';if(p.fet)return st&&(st.fa||st.pa)?'part':'done';return st&&(st.fa||st.pa)?'part':'pend'}
+  if(isInc(p))return'inc';if(p.fet)return st&&(st.fa||st.pa)?'part':'done';return st&&(st.fa||st.pa)?'part':'pend'}
+const INCRE=/\b(falta|falten|faltava|no\s+(volen|vol|accepta|hi\s+(era|és|es|son|eren|havia\s+ning)|han\s+pogut|s'ha\s+pogut|ha\s+pogut)|retorn|torna(m|ra|ren)|rebutj|trenca(t|da|ts|des)|danyat|malmès|malmes|morta|morts|sec(a|s)?\b|error|equivoc|mal\s+estat|incomplet|sobra|no\s+entregat|no\s+recollit|no\s+estava|tancat|accident|avaria|retard)/i;
+function isInc(p){const t=String(p&&p.incid||'').trim();if(!t)return false;if(p.incTipus)return p.incTipus==='inc';return INCRE.test(t)}
 function lastAct(ps){let t='';ps.forEach(p=>{[p.fetAt,p.incidAt,...(p.rec||[]).map(x=>x&&x.at)].forEach(a=>{if(a&&a>t)t=a})});return t}
 function selRuta(id){if(!id)return;rutaId=id;ls.set('ruta',id);const sel=$('#f-ruta');if(sel)sel.value=id;lastShow=id+'|'+myRol;try{fillRuta()}catch(e){}subP();renderDash()}
 function renderDash(){const box=$('#dash');if(!box)return;
@@ -1498,7 +1522,7 @@ function renderDash(){const box=$('#dash');if(!box)return;
   Object.values(byR).forEach(a=>a.sort((x,y)=>(x.ordre??0)-(y.ordre??0)));
   const own=RR.filter(r=>!isAg(r)),ag=RR.filter(isAg),OP=own.flatMap(r=>byR[r.id]||[]),AP=ag.flatMap(r=>byR[r.id]||[]);
   const E=OP.filter(p=>p.tipus!=='recollida'),Rc=OP.filter(p=>p.tipus==='recollida');
-  const incN=[...OP,...AP].filter(p=>String(p.incid||'').trim()).length,falt=Rc.reduce((n,p)=>{const s=recSt(p);return n+s.fa+s.pa},0);
+  const incN=[...OP,...AP].filter(isInc).length,falt=Rc.reduce((n,p)=>{const s=recSt(p);return n+s.fa+s.pa},0);
   let enR=0,acab=0;own.forEach(r=>{const q=byR[r.id]||[];if(q.length&&q.every(p=>p.fet))acab++;else if(q.some(p=>p.fet))enR++});
   const IC={"truck": "<path d=\"M2 7h11v9H2zM13 10h4l3.5 3.5V16H13z\"/><circle cx=\"6.5\" cy=\"17.5\" r=\"1.8\"/><circle cx=\"16.5\" cy=\"17.5\" r=\"1.8\"/>", "done": "<path d=\"M4 12.5l5 5L20 6.5\"/>", "ent": "<path d=\"M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8\"/>", "rec": "<path d=\"M12 3v12M7 10l5 5 5-5M4 20h16\"/>", "inc": "<path d=\"M12 3l10 18H2zM12 10v5M12 18v.5\"/>", "falt": "<path d=\"M5 12h14M12 5v0\"/><circle cx=\"12\" cy=\"12\" r=\"9\"/>", "ag": "<path d=\"M3 7h13v10H3zM16 11h3l2 3v3h-5\"/><circle cx=\"7\" cy=\"18\" r=\"1.6\"/><circle cx=\"18\" cy=\"18\" r=\"1.6\"/>"};
   const K=[[own.length,'Camions',[enR&&enR+' en ruta',acab&&acab+' acabats'].filter(Boolean).join(' · ')||(isToday?'cap ha començat':''),'k-truck','truck'],
@@ -1523,13 +1547,13 @@ function renderDash(){const box=$('#dash');if(!box)return;
       ${A?'':`<p class="dl"><span class="meta">Última</span> ${last?`<b>${esc(last.nom)}</b> · ${last.tipus==='recollida'?'recollit':'entregat'} ${esc(hhmm(last.fetAt))}${isToday?` <span class="meta">(${esc(agoTxt(minsAgo(last.fetAt)))})</span>`:''}`:'<span class="meta">—</span>'}</p>
       <p class="dl"><span class="meta">Següent</span> ${next?`<b>${esc(next.nom)}</b>${next.tipus==='recollida'?' · recollida':''}${next.horari?' · '+esc(next.horari):''}`:'<span class="meta">Cap, ruta acabada</span>'}</p>`}
       <div class="dots">${q.map((p,i)=>{const st=dotSt(p),sq=p.tipus==='recollida';
-        const t=`${A?'':(i+1)+'. '}${p.nom}${p.tipus==='recollida'?' (recollida)':''} · ${p.fet?(A?'carregat ':p.tipus==='recollida'?'recollit ':'entregat ')+hhmm(p.fetAt):'pendent'}${p.incid?' · ⚠ '+p.incid:''}`;
+        const t=`${A?'':(i+1)+'. '}${p.nom}${p.tipus==='recollida'?' (recollida)':''} · ${p.fet?(A?'carregat ':p.tipus==='recollida'?'recollit ':'entregat ')+hhmm(p.fetAt):'pendent'}${p.incid?(isInc(p)?' · ⚠ ':' · 💬 ')+p.incid:''}`;
         return `<button class="dd ${st}${sq?' sq':''}" data-p="${esc(p.id)}" title="${esc(t)}" aria-label="${esc(t)}">${A?'':i+1}</button>`}).join('')}</div>
       <div class="dmore">${r.id===dashOpen?'Amaga el detall':'Veure incidències i detall'}</div>
     </article>`}).join('');
   // incidències
   const L=[];[...OP,...AP].forEach(p=>{const r=allRut[p.ruta]||{},who=isAg(r)?'Agència'+(p.agencia?' '+p.agencia:''):[r.nom,r.xofer].filter(Boolean).join(' · ');
-    if(String(p.incid||'').trim())L.push({t:p.incidAt||p.fetAt||'',r:r.id,p:p.id,who,cli:p.nom,txt:p.incid,k:'inc'});
+    if(String(p.incid||'').trim())L.push({t:p.incidAt||p.fetAt||'',r:r.id,p:p.id,who,cli:p.nom,txt:(isInc(p)?'':'💬 ')+p.incid,k:isInc(p)?'inc':'cm'});
     if(p.tipus==='recollida'||p.tipus==='agencia')(p.linies||[]).forEach((l,i)=>{const x=(p.rec||[])[i];if(!x||(x.s!=='falta'&&x.s!=='parcial'))return;
       const ag2=p.tipus==='agencia';L.push({t:x.at||'',r:r.id,p:p.id,who,cli:p.nom,k:x.s==='falta'?'fa':'pa',
         txt:x.s==='falta'?(ag2?'No surt: ':'No recollit: ')+l[0]+' '+l[1]+(l[2]?' '+l[2]:''):(ag2?'Surten ':'Parcial: ')+(x.q||'?')+' de '+l[0]+' '+l[1]+(l[2]?' '+l[2]:'')})})});
@@ -1537,9 +1561,9 @@ function renderDash(){const box=$('#dash');if(!box)return;
   if(dashOpen&&dashOpen!=='*'&&!RR.some(r=>r.id===dashOpen))dashOpen='';
   const LO=dashOpen==='*'?L:L.filter(x=>x.r===dashOpen),ro=allRut[dashOpen];
   $('#v-o').classList.toggle('dclosed',!dashOpen||dashOpen==='*');
-  $('#d-incb').hidden=!dashOpen;$('#d-inch').textContent='Incidències'+(dashOpen==='*'?' del dia':ro?' · '+(ro.nom||''):'');
+  $('#d-incb').hidden=!dashOpen;$('#d-inch').textContent='Incidències i comentaris'+(dashOpen==='*'?' del dia':ro?' · '+(ro.nom||''):'');
   $('#d-incn').textContent=LO.length?LO.length+(LO.length>1?' avisos':' avís'):'';
-  $('#d-inc').innerHTML=LO.length?'':'<li class="none">Cap incidència en aquesta ruta.</li>';
+  $('#d-inc').innerHTML=LO.length?'':'<li class="none">Cap incidència ni comentari en aquesta ruta.</li>';
   $('#d-inc').innerHTML+=LO.map(x=>`<li data-r="${esc(x.r)}" data-p="${esc(x.p)}" class="${x.k}"><span class="tm">${x.t?esc(hhmm(x.t)):'—'}</span><div><b>${esc(x.cli)}</b> <span class="meta">· ${esc(x.who)}</span><div>${esc(x.txt)}</div></div></li>`).join('')}
 $('#d-cards').addEventListener('click',e=>{const c=e.target.closest('.dcard');if(!c)return;const dt=e.target.closest('.dd'),id=c.dataset.r;
   if(dashOpen===id&&!dt){dashOpen='';renderDash();return}
@@ -1551,6 +1575,14 @@ $('#dash').addEventListener('click',e=>{if(e.target.closest('[data-prep]')){cons
 $('#d-inc').addEventListener('click',e=>{const li=e.target.closest('li[data-r]');if(!li)return;dashOpen=li.dataset.r;selRuta(li.dataset.r);setTimeout(()=>{try{$('#b-otab').scrollIntoView({behavior:'smooth',block:'start'})}catch(x){}const tr=document.querySelector(`#otab tr[data-id="${CSS.escape(li.dataset.p)}"]`);if(tr){tr.classList.add('flash');setTimeout(()=>tr.classList.remove('flash'),2200)}},120)});
 setInterval(()=>{if(!$('#v-o').hidden)try{renderDash()}catch(e){}},60000);
 $('#f-ruta').addEventListener('change',()=>setTimeout(()=>{try{renderDash()}catch(e){}},0));
+// albarans plegats
+{const sec=$('#v-o'),ad=document.createElement('details');ad.className='prep edonly';ad.id='albd';
+  ad.innerHTML=`<summary><span><b>Albarans del dia <span id="albd-c" class="albc"></span></b><small>Pujar els PDF de MicGestió i consultar els albarans signats pels clients</small></span></summary>
+  <div class="box"><div class="vh"><h2>Pujar albarans (PDF de MicGestió)</h2></div>
+    <p class="hint" style="margin:0 0 10px">Puja un o més PDF amb els albarans del dia que tens seleccionat a dalt. L'app busca el número d'albarà de cada pàgina i l'assigna a l'entrega de la ruta. Revisa-ho abans de desar.</p>
+    <input type="file" id="alb-file" accept="application/pdf" multiple><div id="alb-prev"></div></div>
+  <div class="box"><div class="vh"><h2>Albarans del dia</h2><div class="acts" style="margin:0"><button id="alb-zip">Descarregar els signats (1 PDF)</button></div></div><div class="tw" id="alb-tab"></div></div>`;
+  sec.append(ad);ad.open=ls.get('albd')==='1';ad.addEventListener('toggle',()=>{ls.set('albd',ad.open?'1':'0');if(ad.open)renderAlb()})}
 // preparació plegada
 {const sec=$('#v-o'),pr=document.createElement('details');pr.className='prep';pr.id='prep';
   pr.innerHTML='<summary><span><b>Preparació i gestió de rutes</b><small>Xofers, importar, nova ruta, editar parades, usuaris i exportar</small></span></summary>';
@@ -1603,23 +1635,23 @@ function renderCD(D,open){const box=$('#cdash');if(!box)return;const {iss,pend,r
   const K=[[open.filter(x=>x.cls==='').length,'Faltes obertes','',open.some(x=>x.cls==='')?'k-inc on':'k-inc','inc','falta'],
     [open.filter(x=>x.cls==='pa').length,'Parcials o substitucions','',open.some(x=>x.cls==='pa')?'k-falt on':'k-falt','pa','falta'],
     [open.filter(x=>x.cls==='in').length,'Incidències obertes','',open.some(x=>x.cls==='in')?'k-inc on':'k-inc','inc','falta'],
-    [pend.length,'Comprada, pendent d\'arribar',[...new Set(pend.map(x=>x.p.id))].length+' recollides','k-truck','truck','pend'],
+    [pend.length,'Comprada, pendent d\'arribar',(()=>{const g=pend.filter(x=>lineSt(x)).length;return g?g+' ja recollides, cap al viver':'cap recollida encara'})(),'k-truck','truck','pend'],
     [res.length,'Línies en reserva al viver','','k-done','res','res']];
   $('#c-sum').innerHTML=kpiHtml(K);
   const cliOf2=x=>String(x.cli||'').replace(/^\d+\s*·\s*/,'').trim()||'Sense client';
-  const M=new Map();const add=(x,t)=>{const k=cliOf2(x);let g=null;for(const [kk,v] of M)if(norm(kk)===norm(k)||sameClient(kk,k)){g=v;break}if(!g){g={nom:k,f:0,pa:0,in:0,pe:0,re:0,coms:new Set(),next:'',dots:[]};M.set(k,g)}
-    if(t==='i'){if(x.g)return;if(x.cls==='')g.f++;else if(x.cls==='pa')g.pa++;else g.in++;g.dots.push(x.cls===''?'inc':x.cls==='pa'?'part':'inc')}
-    else if(t==='p'){g.pe++;if(x.d&&(!g.next||x.d<g.next))g.next=x.d;g.dots.push(lineSt(x)?'run':'pend')}else{g.re++;g.dots.push('done')}
+  const M=new Map();const add=(x,t)=>{const k=cliOf2(x);let g=null;for(const [kk,v] of M)if(norm(kk)===norm(k)||sameClient(kk,k)){g=v;break}if(!g){g={nom:k,f:0,pa:0,in:0,cm:0,pe:0,rc:0,re:0,coms:new Set(),next:'',dots:[]};M.set(k,g)}
+    if(t==='i'){if(x.g)return;if(x.cls==='cm'){g.cm++;return}if(x.cls==='')g.f++;else if(x.cls==='pa')g.pa++;else g.in++;g.dots.push(x.cls===''?'inc':x.cls==='pa'?'part':'inc')}
+    else if(t==='p'){const got=!!lineSt(x);if(got)g.rc++;else{g.pe++;if(x.d&&(!g.next||x.d<g.next))g.next=x.d}g.dots.push(got?'run':'pend')}else{g.re++;g.dots.push('done')}
     if(x.com)coms(x.com).forEach(c=>g.coms.add(c))};
   iss.forEach(x=>add(x,'i'));pend.forEach(x=>add(x,'p'));res.forEach(x=>add({...x,cli:String(x.l[3]),com:comOf(x.l)||x.p.comercial},'r'));
-  const G=[...M.values()].filter(g=>g.f+g.pa+g.in+g.pe+g.re).sort((a,b)=>(b.f+b.in-a.f-a.in)||(b.pa-a.pa)||(String(a.next||'9').localeCompare(String(b.next||'9')))||a.nom.localeCompare(b.nom,'ca'));
+  const G=[...M.values()].filter(g=>g.f+g.pa+g.in+g.pe+g.rc+g.re+g.cm).sort((a,b)=>(b.f+b.in-a.f-a.in)||(b.pa-a.pa)||(String(a.next||'9').localeCompare(String(b.next||'9')))||a.nom.localeCompare(b.nom,'ca'));
   const td=ymd(new Date());
   $('#c-cards').innerHTML=G.length?G.slice(0,80).map(g=>{const o=cOpen==='cli:'+g.nom;let sc,tag;
-      if(g.f+g.in){sc='st-bad';tag=`<span class="tag fa">${g.f+g.in} ${g.f+g.in>1?'problemes':'problema'}</span>`}else if(g.pa){sc='st-warn';tag='<span class="tag pa">Parcials</span>'}else if(g.pe){sc='st-run';tag='<span class="tag en">Pendent d\'arribar</span>'}else{sc='st-ok';tag='<span class="tag ok">Tot al viver</span>'}
-      const tot=g.f+g.pa+g.pe+g.re,okp=tot?Math.round(g.re*100/tot):0;
+      if(g.f+g.in){sc='st-bad';tag=`<span class="tag fa">${g.f+g.in} ${g.f+g.in>1?'problemes':'problema'}</span>`}else if(g.pa){sc='st-warn';tag='<span class="tag pa">Parcials</span>'}else if(g.rc){sc='st-run';tag='<span class="tag en">Recollit, cap al viver</span>'}else if(g.pe){sc='st-idle';tag='<span class="tag">Pendent de recollir</span>'}else if(!g.re){sc='st-idle';tag='<span class="tag">💬 Comentari</span>'}else{sc='st-ok';tag='<span class="tag ok">Tot al viver</span>'}
+      const tot=g.pa+g.pe+g.rc+g.re,okp=tot?Math.round(g.re*100/tot):0,rcp=tot?Math.round(g.rc*100/tot):0;
       return `<article class="dcard ${sc}${o?' sel open':''}" data-c="cli:${esc(g.nom)}"><header><div><h3>${esc(g.nom)}</h3><p class="meta">${esc([...g.coms].join(', ')||'—')}</p></div>${tag}</header>
-        <div class="cchips">${g.f?`<span class="ch r">${g.f} falta${g.f>1?'es':''}</span>`:''}${g.in?`<span class="ch r">${g.in} incid.</span>`:''}${g.pa?`<span class="ch o">${g.pa} parcial${g.pa>1?'s':''}</span>`:''}${g.pe?`<span class="ch b">${g.pe} per arribar${g.next?' · '+fmtD(g.next):''}</span>`:''}${g.re?`<span class="ch g">${g.re} en reserva</span>`:''}</div>
-        ${tot?`<div class="dprog"><div class="bar"><i style="width:${okp}%"></i></div><span><b>${g.re}</b> / ${tot} al viver</span></div>`:''}
+        <div class="cchips">${g.f?`<span class="ch r">${g.f} falta${g.f>1?'es':''}</span>`:''}${g.in?`<span class="ch r">${g.in} incid.</span>`:''}${g.pa?`<span class="ch o">${g.pa} parcial${g.pa>1?'s':''}</span>`:''}${g.rc?`<span class="ch b">${g.rc} recollit${g.rc>1?'s':''}, cap al viver</span>`:''}${g.pe?`<span class="ch gr">${g.pe} per recollir${g.next?' · '+fmtD(g.next):''}</span>`:''}${g.cm?`<span class="ch c">💬 ${g.cm} comentari${g.cm>1?'s':''}</span>`:''}${g.re?`<span class="ch g">${g.re} en reserva</span>`:''}</div>
+        ${tot?`<div class="dprog"><div class="bar bar2"><i style="width:${okp}%"></i><i class="b2" style="width:${rcp}%"></i></div><span><b>${g.re}</b> al viver${g.rc?' · <b>'+g.rc+'</b> en camí':''} / ${tot}</span></div>`:''}
         <div class="dots">${g.dots.slice(0,40).map(d=>`<span class="dd ${d}"></span>`).join('')}${g.dots.length>40?`<span class="meta">+${g.dots.length-40}</span>`:''}</div>
         <div class="dmore">${o?'Amaga el detall':'Veure el detall del client'}</div></article>`}).join('')
     :'<div class="msg">No hi ha res pendent ni en reserva per a aquest comercial.</div>';
@@ -1630,6 +1662,113 @@ function cSet(v){cOpen=cOpen===v?'':v;renderC();if(cOpen)setTimeout(()=>{const t
 $('#c-cards').addEventListener('click',e=>{const c=e.target.closest('.dcard[data-c]');if(c)cSet(c.dataset.c)});
 $('#c-sum').addEventListener('click',e=>{const k=e.target.closest('[data-k]');if(k)cSet(k.dataset.k)});
 {const f=(q,id)=>{const el=$(q);const b=el&&el.closest('.box');if(b)b.id=id};f('#c-falta','b-cf');f('#c-pend','b-cp');f('#c-res','b-cr');$('#v-c').dataset.o=''}
+// ---- Albarans: PDF de MicGestió + signatura del client ----
+async function loadPdfLib(){if(!window.PDFLib)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js')}
+const toB64=u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)};
+const fromB64=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+const ALB_MAX=900000;
+function albStops(){const RR=Object.values(allRut).filter(r=>r.data===date&&!isAg(r));return allPar.filter(p=>p.tipus!=='recollida'&&p.tipus!=='agencia'&&RR.some(r=>r.id===p.ruta)).map(p=>({...p,_r:allRut[p.ruta]})).sort((a,b)=>String(a._r.nom).localeCompare(String(b._r.nom))||(a.ordre??0)-(b.ordre??0))}
+const albKey=v=>String(v||'').replace(/\D/g,'').replace(/^0+/,'');
+async function pageTexts(u8){await loadPdfjs();const doc=await pdfjsLib.getDocument({data:u8.slice(),isEvalSupported:false}).promise;const out=[];for(let i=1;i<=doc.numPages;i++){const pg=await doc.getPage(i);const tc=await pg.getTextContent();out.push(tc.items.map(t=>t.str).join(' '))}return out}
+let albImp=null;
+async function albRead(files){const st=albStops();const map=new Map();st.forEach(p=>{const k=albKey(p.albara);if(k)map.set(k,p)});
+  if(!st.length){alertMsg('No hi ha entregues el dia seleccionat. Tria el dia a dalt.');return}
+  $('#alb-prev').innerHTML='<div class="msg">Llegint els PDF…</div>';
+  const src=[],pages=[];
+  for(const f of files){const u8=new Uint8Array(await f.arrayBuffer());const fi=src.length;src.push({name:f.name,u8});let tx;try{tx=await pageTexts(u8)}catch(e){alertMsg('No s\'ha pogut llegir '+f.name);continue}
+    let prev=null;tx.forEach((t,i)=>{const nums=(t.match(/\d[\d.]{3,8}\d/g)||[]).map(albKey);const hit=nums.find(n=>map.has(n));const pid=hit?map.get(hit).id:prev;pages.push({fi,pi:i,pid:pid||'',auto:!!hit,cont:!hit&&!!prev});if(hit)prev=map.get(hit).id})}
+  albImp={src,pages,st};albPrev()}
+function albPrev(){const {src,pages,st}=albImp;const by=new Map();pages.forEach(x=>{if(!x.pid)return;if(!by.has(x.pid))by.set(x.pid,[]);by.get(x.pid).push(x)});
+  const opts=sel=>'<option value="">— No és de cap entrega —</option>'+st.map(p=>`<option value="${esc(p.id)}"${p.id===sel?' selected':''}>${esc((p._r.nom||'')+' · Alb. '+(p.albara||'—')+' · '+p.nom)}</option>`).join('');
+  const un=pages.filter(x=>!x.auto);
+  $('#alb-prev').innerHTML=`<div class="albp"><h3>${by.size} ${by.size===1?'albarà trobat':'albarans trobats'} de ${st.length} entregues del dia</h3>
+    <ul class="albl">${st.map(p=>{const pg=by.get(p.id)||[];return `<li class="${pg.length?'ok':'no'}"><b>${esc(p.albara?'Alb. '+p.albara:'Sense núm.')}</b> ${esc(p.nom)} <span class="meta">· ${esc(p._r.nom||'')}</span><span class="r">${pg.length?pg.length+(pg.length>1?' pàgines':' pàgina')+(p.albPdf?' · substituirà el que hi ha':''):'Sense PDF'}${p.albSig?' · <span class="hasinc">ja signat, no es canviarà</span>':''}</span></li>`}).join('')}</ul>
+    ${un.length?`<h3 class="${un.some(x=>!x.pid)?'hasinc':''}">${un.length} ${un.length>1?'pàgines':'pàgina'} sense número d'albarà</h3><p class="hint" style="margin:0 0 6px">Les que van just després d'un albarà s'hi han afegit com a pàgina següent. Canvia-ho si no és correcte.</p><ul class="albl">${un.map(x=>`<li class="${x.pid?'':'no'}"><span>${esc(src[x.fi].name)} · pàgina ${x.pi+1}</span><select data-ap="${pages.indexOf(x)}">${opts(x.pid)}</select></li>`).join('')}</ul>`:''}
+    <div class="acts"><button class="pri" id="alb-save"${by.size?'':' disabled'}>Desar els albarans</button><button id="alb-cancel">Cancel·lar</button></div></div>`}
+async function albPack(parts){await loadPdfLib();const {PDFDocument}=PDFLib;const out=await PDFDocument.create();const cache={};
+  for(const x of parts){const sd=cache[x.fi]||(cache[x.fi]=await PDFDocument.load(albImp.src[x.fi].u8,{ignoreEncryption:true}));const [pg]=await out.copyPages(sd,[x.pi]);out.addPage(pg)}
+  let u8=await out.save();if(u8.length*1.37<ALB_MAX)return u8;
+  // massa gran: el passem a imatges
+  await loadPdfjs();const img=await PDFDocument.create();
+  for(const x of parts){const d=await pdfjsLib.getDocument({data:albImp.src[x.fi].u8.slice(),isEvalSupported:false}).promise;const pg=await d.getPage(x.pi+1);const vp=pg.getViewport({scale:1.6});
+    const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+    const jpg=await img.embedJpg(fromB64(c.toDataURL('image/jpeg',.6).split(',')[1]));const w=vp.width/1.6,h=vp.height/1.6;const np=img.addPage([w,h]);np.drawImage(jpg,{x:0,y:0,width:w,height:h})}
+  return await img.save()}
+async function albSave(){const b=$('#alb-save');b.disabled=true;b.textContent='Desant…';const {pages,st}=albImp;const by=new Map();pages.forEach(x=>{if(!x.pid)return;if(!by.has(x.pid))by.set(x.pid,[]);by.get(x.pid).push(x)});
+  let ok=0,ko=[];for(const [pid,parts] of by){const p=st.find(q=>q.id===pid);if(!p||p.albSig)continue;
+    try{const u8=await albPack(parts);const s64=toB64(u8);if(s64.length>ALB_MAX)throw new Error('massa gran');
+      await db.doc('albarans/'+pid).set({pdf:s64,pages:parts.length,albara:p.albara||'',nom:p.nom||'',ruta:p.ruta,data:date,at:new Date().toISOString(),per:me||null});
+      await db.doc('parades/'+pid).update({albPdf:parts.length,albUpAt:new Date().toISOString()});ok++}
+    catch(e){console.error(e);ko.push(p.nom)}}
+  albImp=null;$('#alb-file').value='';$('#alb-prev').innerHTML=`<div class="msg">${ok} ${ok===1?'albarà desat':'albarans desats'}.${ko.length?' No s\'han pogut desar: '+esc(ko.join(', '))+'.':''}</div>`;renderAlb()}
+function renderAlb(){const t=$('#alb-tab');if(!t)return;const st=albStops();const sg=st.filter(p=>p.albSig).length,pd=st.filter(p=>p.albPdf).length;
+  $('#albd-c').textContent=st.length?sg+' / '+st.length+' signats':'';
+  if(!$('#albd').open)return;
+  t.innerHTML=st.length?`<table class="dt"><thead><tr>${['Ruta','Albarà','Client','Estat',''].map(h=>`<th><span class="thl">${h}</span></th>`).join('')}</tr></thead><tbody>${st.map(p=>{
+      const e=p.albSig?`<span class="tag ok">Signat ${esc(hhmm(p.albSig.at))} · ${esc(p.albSig.nom||'')}</span>`:p.albPdf?(p.fet?'<span class="tag fa">Entregat sense signar</span>':'<span class="tag pa">Pendent de signar</span>'):'<span class="tag">Sense PDF</span>';
+      return `<tr data-id="${esc(p.id)}"><td>${esc(p._r.nom||'')}</td><td>${esc(p.albara||'—')}</td><td><b>${esc(p.nom)}</b></td><td>${e}</td><td>${p.albSig?'<button data-alb="sig">Veure signat</button>':''}${p.albPdf&&!p.albSig?'<button data-alb="pdf">Veure PDF</button>':''}</td></tr>`}).join('')}</tbody></table>`
+    :'<div class="msg">No hi ha entregues el dia seleccionat.</div>';$('#alb-zip').disabled=!sg}
+async function albOpen(pid,signed){const w=window.open('','_blank');try{const d=await db.doc((signed?'albaransSig/':'albarans/')+pid).get();const v=d.exists&&d.data();if(!v||!v.pdf)throw 0;
+    const url=URL.createObjectURL(new Blob([fromB64(v.pdf)],{type:'application/pdf'}));if(w)w.location.href=url;else location.href=url}catch(e){if(w)w.close();alertMsg('No s\'ha pogut obrir l\'albarà.')}}
+async function albZip(){const b=$('#alb-zip');b.disabled=true;b.textContent='Preparant…';try{await loadPdfLib();const {PDFDocument}=PDFLib;const out=await PDFDocument.create();
+    for(const p of albStops().filter(p=>p.albSig)){const d=await db.doc('albaransSig/'+p.id).get();const v=d.exists&&d.data();if(!v||!v.pdf)continue;const sd=await PDFDocument.load(fromB64(v.pdf));const pgs=await out.copyPages(sd,sd.getPageIndices());pgs.forEach(x=>out.addPage(x))}
+    const url=URL.createObjectURL(new Blob([await out.save()],{type:'application/pdf'}));const a=document.createElement('a');a.href=url;a.download='Albarans_signats_'+date+'.pdf';document.body.append(a);a.click();a.remove()}
+  catch(e){console.error(e);alertMsg('No s\'han pogut ajuntar els albarans.')}b.textContent='Descarregar els signats (1 PDF)';b.disabled=false}
+$('#alb-file').addEventListener('change',e=>{if(e.target.files.length)albRead([...e.target.files]).catch(er=>{console.error(er);alertMsg('No s\'han pogut llegir els PDF.')})});
+$('#alb-prev').addEventListener('change',e=>{const s=e.target.closest('select[data-ap]');if(!s||!albImp)return;albImp.pages[+s.dataset.ap].pid=s.value;albPrev()});
+$('#alb-prev').addEventListener('click',e=>{if(e.target.id==='alb-save')albSave();if(e.target.id==='alb-cancel'){albImp=null;$('#alb-file').value='';$('#alb-prev').innerHTML=''}});
+$('#alb-tab').addEventListener('click',e=>{const b=e.target.closest('[data-alb]');if(b)albOpen(b.closest('tr').dataset.id,b.dataset.alb==='sig')});
+$('#alb-zip').addEventListener('click',albZip);
+// ---- finestra de signatura ----
+let sigP=null,sigInk=false;
+function sigBuild(){if($('#sigm'))return;const m=document.createElement('div');m.id='sigm';m.className='sigm';m.hidden=true;
+  m.innerHTML=`<div class="sigw"><header><div><b id="sg-t"></b><span class="meta" id="sg-s"></span></div><button id="sg-x" aria-label="Tancar">✕</button></header>
+  <div class="sgpages" id="sg-pages"><div class="msg">Carregant l'albarà…</div></div>
+  <div class="sgform"><label class="f">Nom de qui rep la planta *<input id="sg-nom" autocomplete="off"></label>
+    <div class="grid2"><label class="f">DNI (opcional)<input id="sg-dni" autocomplete="off"></label><label class="f">Observacions del client (opcional)<input id="sg-obs" placeholder="Ex. falten 2 testos" autocomplete="off"></label></div>
+    <div class="sgpad"><span>Signatura del client</span><canvas id="sg-c"></canvas><button id="sg-clr" class="link">Esborrar</button></div>
+    <div class="acts"><button class="pri big" id="sg-ok">Signar i marcar entregat</button></div><p class="hint" id="sg-msg"></p></div></div>`;
+  document.body.append(m);
+  const c=$('#sg-c'),ctx=c.getContext('2d');let dn=false,last=null;
+  const pos=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
+  c.addEventListener('pointerdown',e=>{dn=true;last=pos(e);c.setPointerCapture(e.pointerId);e.preventDefault()});
+  c.addEventListener('pointermove',e=>{if(!dn)return;const p2=pos(e);ctx.lineWidth=c.width/180;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#0b2a6b';ctx.beginPath();ctx.moveTo(last[0],last[1]);ctx.lineTo(p2[0],p2[1]);ctx.stroke();last=p2;sigInk=true;e.preventDefault()});
+  ['pointerup','pointercancel','pointerleave'].forEach(t=>c.addEventListener(t,()=>{dn=false}));
+  $('#sg-clr').addEventListener('click',()=>{ctx.clearRect(0,0,c.width,c.height);sigInk=false});
+  $('#sg-x').addEventListener('click',sigClose);$('#sg-ok').addEventListener('click',sigDo);$('#sg-nom').addEventListener('input',()=>{$('#sg-msg').textContent=''});c.addEventListener('pointerdown',()=>{$('#sg-msg').textContent=''})}
+function sigClose(){$('#sigm').hidden=true;document.body.classList.remove('nosc');sigP=null}
+async function sigOpen(pid){sigBuild();const p=parades.find(x=>x.id===pid)||allPar.find(x=>x.id===pid);if(!p)return;sigP=p;
+  $('#sg-t').textContent=p.nom||'';$('#sg-s').textContent=' · Alb. '+(p.albara||'');['#sg-nom','#sg-dni','#sg-obs'].forEach(i=>$(i).value='');$('#sg-msg').textContent='';$('#sg-ok').disabled=false;$('#sg-ok').textContent='Signar i marcar entregat';
+  $('#sigm').hidden=false;document.body.classList.add('nosc');
+  const c=$('#sg-c');const r=c.getBoundingClientRect();c.width=Math.round(r.width*2);c.height=Math.round(r.height*2);c.getContext('2d').clearRect(0,0,c.width,c.height);sigInk=false;
+  const box=$('#sg-pages');box.innerHTML='<div class="msg">Carregant l\'albarà…</div>';
+  try{const d=await db.doc('albarans/'+pid).get();const v=d.exists&&d.data();if(!v||!v.pdf)throw 0;p._albPdf=v.pdf;await loadPdfjs();
+    const doc=await pdfjsLib.getDocument({data:fromB64(v.pdf),isEvalSupported:false}).promise;box.innerHTML='';
+    for(let i=1;i<=doc.numPages;i++){const pg=await doc.getPage(i);const w=Math.min(box.clientWidth||360,900);const vp0=pg.getViewport({scale:1});const sc=w/vp0.width*(window.devicePixelRatio||1);const vp=pg.getViewport({scale:sc});
+      const cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;cv.style.width='100%';box.append(cv);await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise}}
+  catch(e){box.innerHTML='<div class="msg">No s\'ha pogut carregar l\'albarà. Comprova la connexió.</div>'}}
+const pdfSafe=t=>String(t||'').replace(/[‐‑‒–—]/g,'-').replace(/[^\x20-\x7E\u00A0-\u00FF’‘“”·€]/g,'');
+async function sigDo(){const p=sigP;if(!p)return;const nom=$('#sg-nom').value.trim();const m=$('#sg-msg');
+  if(!nom){m.innerHTML='<span class="hasinc">Escriu el nom de qui rep la planta.</span>';$('#sg-nom').focus();return}
+  if(!sigInk){m.innerHTML='<span class="hasinc">Falta la signatura del client.</span>';return}
+  if(!p._albPdf){m.innerHTML='<span class="hasinc">L\'albarà encara no s\'ha carregat.</span>';return}
+  const b=$('#sg-ok');b.disabled=true;b.textContent='Signant…';
+  try{await loadPdfLib();const {PDFDocument,StandardFonts,rgb}=PDFLib;
+    const doc=await PDFDocument.load(fromB64(p._albPdf),{ignoreEncryption:true});const font=await doc.embedFont(StandardFonts.Helvetica),bold=await doc.embedFont(StandardFonts.HelveticaBold);
+    const png=await doc.embedPng(fromB64($('#sg-c').toDataURL('image/png').split(',')[1]));
+    const pg=doc.getPages()[doc.getPageCount()-1];const {width:W}=pg.getSize();const bw=250,bh=122,x=W-bw-20,y=20,now=new Date();
+    pg.drawRectangle({x,y,width:bw,height:bh,color:rgb(1,1,1),borderColor:rgb(.12,.36,.24),borderWidth:1.2,opacity:.96,borderOpacity:1});
+    pg.drawText(pdfSafe('REBUT CONFORME'),{x:x+8,y:y+bh-14,size:8.5,font:bold,color:rgb(.12,.36,.24)});
+    const ratio=png.height/png.width;let sw=150,sh=sw*ratio;if(sh>54){sh=54;sw=sh/ratio}pg.drawImage(png,{x:x+bw-sw-8,y:y+bh-18-sh,width:sw,height:sh});
+    const L=[nom+($('#sg-dni').value.trim()?' · DNI '+$('#sg-dni').value.trim():''),now.toLocaleDateString('ca-ES')+' '+now.toLocaleTimeString('ca-ES',{hour:'2-digit',minute:'2-digit'}),$('#sg-obs').value.trim()?'Obs: '+$('#sg-obs').value.trim():''].filter(Boolean);
+    let ty=y+8+(L.length-1)*10;L.forEach(t=>{const s=pdfSafe(t).slice(0,62);pg.drawText(s,{x:x+8,y:ty,size:7.5,font,color:rgb(.1,.1,.1)});ty-=10});
+    doc.setSubject(pdfSafe('Albarà '+(p.albara||'')+' signat per '+nom));doc.setKeywords(['albara',String(p.albara||''),'signat']);
+    const s64=toB64(await doc.save());if(s64.length>ALB_MAX+80000)throw new Error('massa gran');
+    const at=now.toISOString();
+    await db.doc('albaransSig/'+p.id).set({pdf:s64,nom,dni:$('#sg-dni').value.trim(),obs:$('#sg-obs').value.trim(),at,per:me||null,albara:p.albara||'',client:p.nom||'',ruta:p.ruta,data:allRut[p.ruta]?.data||date});
+    await db.doc('parades/'+p.id).update({albSig:{nom,at},fet:true,fetAt:at,fetPer:me||null});
+    sigClose();alertMsg('Albarà signat i entrega marcada.')}
+  catch(e){console.error(e);b.disabled=false;b.textContent='Signar i marcar entregat';m.innerHTML='<span class="hasinc">No s\'ha pogut desar. Comprova la connexió i torna-ho a provar.</span>'}}
 function subAll(){
   uAR&&uAR();uRT&&uRT();
   const hp=s=>{allPar=s.docs.map(d=>({...d.data(),id:d.id}));allRec=allPar.filter(p=>p.tipus==='recollida');renderV();render()};
@@ -1685,7 +1824,7 @@ $('#x-ok').addEventListener('click',async e=>{const b=e.target;b.disabled=true;b
     const P=[],L=[],I=[];
     for(const r of rs){const ps=allPar.filter(p=>p.ruta===r.id).sort((a,b)=>(a.ordre||0)-(b.ordre||0));
       ps.forEach((p,k)=>{P.push({Data:r.data,Ruta:r.nom,'Camió':r.camio||'',Xofer:r.xofer||'',Parada:k+1,Tipus:p.tipus,'Agència':p.agencia||'','Bultos':p.bout||p.carros||'','Client/proveïdor':p.nom,'Albarà/doc':p.albara||'',Comercial:p.comercial||'',Adreça:p.adreca||'',Fet:p.fet?'Sí':'No','Hora fet':hh(p.fetAt),'Marcat per':nm(p.fetPer),'Albarà revisat':p.tipus==='recollida'?(p.albaraOk?'Sí':'No'):'',Incidència:p.incid||''});
-        if(p.incid)I.push({Data:r.data,Ruta:r.nom,Parada:k+1,'Client/proveïdor':p.nom,Comercial:p.comercial||'',Incidència:p.incid,Gestionada:p.gest?.inc?'Sí':'No'});
+        if(p.incid)I.push({Data:r.data,Ruta:r.nom,Parada:k+1,'Client/proveïdor':p.nom,Comercial:p.comercial||'',Tipus:isInc(p)?'Incidència':'Comentari',Incidència:p.incid,Gestionada:p.gest?.inc?'Sí':'No'});
         (p.linies||[]).forEach((l,i)=>{const rec=p.tipus==='recollida',rc=(p.rec||[])[i],rp=(p.recep||[])[i];
           L.push({Data:r.data,Ruta:r.nom,Parada:k+1,Tipus:p.tipus,'Client/proveïdor':p.nom,Quantitat:l[0],'Espècie':l[1],Format:l[2],'Origen / per a':l[3],'Arribada / destí':l[4],Comercial:rec?comOf(l)||p.comercial||'':p.comercial||'',
             'Estat línia':rec?'':(l[5]||''),Observacions:rec?l[5]:l[6],'Recollida':rc?({ok:'Recollit',parcial:'Parcial',falta:'Falta'})[rc.s]:'','Qt recollida':rc?.s==='parcial'?rc.q:'',
