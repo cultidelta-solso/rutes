@@ -134,7 +134,7 @@ th{font-size:13px;color:var(--mute);font-weight:600}
 </style>
 <section id="v-x">
   <div class="prog" id="prog" hidden><div class="bar"><i id="bar"></i></div><span id="progt"></span></div>
-  <div id="xlist"><div class="msg">Carregant rutes…</div></div>
+  <div id="mailask" hidden></div><div id="xlist"><div class="msg">Carregant rutes…</div></div>
 </section>
 
 <style>
@@ -606,6 +606,11 @@ details.prep[open]{background:transparent;box-shadow:none}details.prep[open]>sum
 .ch.r{background:#dc2626}.ch.o{background:#f97316}.ch.b{background:#2563eb}.ch.g{background:#16a34a}
 .big.sign{background:#1d4ed8;border-color:#1d4ed8;color:#fff;margin-bottom:8px}.big.sec{background:transparent;color:var(--mute);border:1px dashed #94a3b8;font-size:15px;min-height:44px}
 .sigok{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#dbeafe;color:#1e3a8a;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:15px}
+.albr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:9px 12px;border:1px solid var(--line,#ddd);border-radius:12px;margin:0 0 8px;font-size:15px}.albr .meta{opacity:.75}.albr button{margin-left:auto}
+.mailcfg{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.mailcfg input{flex:1 1 280px;min-width:0}
+.mailask{background:#fef3c7;color:#78350f;border:1px solid #f59e0b;border-radius:14px;padding:12px 14px;margin:0 0 12px;font-size:15px}.mailask b{display:block;margin-bottom:4px}.mailask ul{margin:6px 0 10px 18px;padding:0}.mailask .acts{display:flex;gap:8px;flex-wrap:wrap}
+.ndf{border:1px solid #fca5a5;background:#fef2f2;border-radius:12px;padding:12px;margin:8px 0;display:grid;gap:8px}.ndf b{color:#991b1b}.ndf select,.ndf textarea{width:100%}
+.stop .nd{display:block;margin:8px auto 0;color:#b91c1c}.ok.nod{background:#fee2e2;color:#991b1b}
 .albc{display:inline-block;margin-left:8px;font-size:14px;background:#dbeafe;color:#1d4ed8;border-radius:999px;padding:1px 10px;vertical-align:middle}
 .albp h3{margin:12px 0 6px;font-size:16px}.albl{list-style:none;margin:0;padding:0}.albl li{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:8px 10px;border-radius:10px;margin-bottom:4px;background:#f8fafc}
 .albl li.ok{background:#dcfce7}.albl li.no{background:#f1f5f9;color:var(--mute)}.albl .r{margin-left:auto;font-size:14px;font-weight:600}.albl select{max-width:100%}
@@ -787,6 +792,7 @@ function carrList(p){const L=p.linies||[],r=p.rec||[],st=recSt(p);if(!L.length)r
   <ul class="cl">${L.map((l,i)=>{const x=r[i]||{},s=x.s||'';return `<li class="${esc(s)}" data-li="${i}"><div><span class="q">${esc(s==='parcial'&&x.q?x.q:l[0])}</span>${s==='parcial'&&x.q?` <s class="meta">${esc(l[0])}</s>`:''} <b>${esc(l[1])}</b> ${esc(l[2]||'')}<div class="d">${[l[3]&&l[3]!=='Propi'&&'Origen: '+l[3]+(l[4]?' ('+l[4]+')':''),l[6]].filter(Boolean).map(esc).join(' · ')}</div></div>
    <div class="b3"><button data-act="lok" aria-pressed="${s==='ok'}" aria-label="Carregat tot">✓</button><button data-act="lpa" aria-pressed="${s==='parcial'}">Altra qt</button><button data-act="lfa" aria-pressed="${s==='falta'}" aria-label="No surt">✗</button></div>
    ${s==='parcial'?`<div class="pq"><label for="pq-${esc(p.id)}-${i}">Unitats que surten</label><input id="pq-${esc(p.id)}-${i}" type="number" inputmode="numeric" min="0" data-act="lq" value="${esc(x.q||'')}"><span>de ${esc(l[0])}</span></div>`:''}</li>`}).join('')}</ul>`}
+const ndOpen=new Set(),ND_MOT=['El client no vol la planta','Client absent o tancat','No s\'hi pot accedir','Altres'];
 function cardX(p,i){if(p.tipus==='agencia')return cardAg(p,i);const rec=p.tipus==='recollida',t=tel(p.contacte);
   const meta=[p.albara&&'Alb. '+p.albara,p.obra,p.carros&&'Carros: '+p.carros,p.comercial].filter(Boolean).map(esc).join(' · ');
   return `<article class="stop ${rec?'recollida':'entrega'}${p.fet?' done':''}" data-id="${esc(p.id)}">
@@ -799,10 +805,10 @@ function cardX(p,i){if(p.tipus==='agencia')return cardAg(p,i);const rec=p.tipus=
   ${rec&&!p.fet&&p.armF?`<div class="warnx">Hi ha ${recSt(p).pe} línies sense revisar. Torna a prémer per marcar-ho igualment.</div>`:''}
   ${rec?`<label class="chk"><input type="checkbox" data-act="alb"${p.albaraOk?' checked':''}> Albarà revisat i correcte</label>`:''}
   <div class="incw"><div class="inc"><textarea data-f="inc" aria-label="Comentari o incidència" placeholder="Comentari o incidència (hora de descàrrega, contacte, falta planta…)">${esc(p.incid||'')}</textarea><button data-act="inc">Desar</button></div><label class="chk inck"><input type="checkbox" data-f="inct"${isInc(p)?' checked':''}> ⚠ És una incidència (falta, rebuig, planta danyada…)</label></div>
-  ${!rec&&p.albSig?`<div class="sigok"><span>✍ Albarà signat per <b>${esc(p.albSig.nom||'')}</b> a les ${esc(hhmm(p.albSig.at))}</span><button class="link" data-act="sigview">Veure</button></div>`:''}
+  ${!rec&&p.albSig?`<div class="sigok"><span>✍ Albarà signat per <b>${esc(p.albSig.nom||'')}</b> a les ${esc(hhmm(p.albSig.at))}</span>${p.albSig.env?'<span>📧 Enviat a oficina</span>':'<button class="link" data-act="sigview">Veure</button>'}</div>`:''}
   ${!rec&&p.albPdf&&!p.fet?`<button class="big sign" data-act="sign">✍ Albarà i signatura del client</button>`:''}
-  ${p.fet?`<div class="ok"><span>✓ ${rec?'Recollit':'Entregat'} a les ${esc(hhmm(p.fetAt))}${names[p.fetPer]?' · '+esc(names[p.fetPer]):''}</span><button class="link" data-act="desfer">Desfer</button></div>`
-        :`<button class="big${!rec&&p.albPdf?' sec':''}" data-act="fet">${!rec&&p.albPdf?'Entregar sense signatura':'Marcar '+(rec?'recollit':'entregat')}</button>`}
+  ${p.fet?`<div class="ok${p.noDesc?' nod':''}"><span>${p.noDesc?'✕ No descarregat a les '+esc(hhmm(p.fetAt))+' · '+esc(p.noDesc.motiu||''):'✓ '+(rec?'Recollit':'Entregat')+' a les '+esc(hhmm(p.fetAt))}${names[p.fetPer]?' · '+esc(names[p.fetPer]):''}</span><button class="link" data-act="desfer">Desfer</button></div>`
+        :`<button class="big${!rec&&p.albPdf?' sec':''}" data-act="fet">${!rec&&p.albPdf?'Entregar sense signatura':'Marcar '+(rec?'recollit':'entregat')}</button>${rec?'':ndOpen.has(p.id)?`<div class="ndf"><b>No s'ha fet la descàrrega</b><select data-f="ndm" aria-label="Motiu">${ND_MOT.map(m=>`<option>${esc(m)}</option>`).join('')}</select><textarea data-f="ndo" placeholder="Què ha passat? (opcional)"></textarea><div class="acts" style="margin:0"><button class="big" data-act="nd">Confirmar: no descarregat</button><button data-act="ndx">Cancel·lar</button></div></div>`:'<button class="link nd" data-act="ndopen">✕ No s\'ha pogut descarregar</button>'}`}
   </article>`}
 
 function cardAg(p,i){const st=recSt(p);
@@ -837,7 +843,7 @@ function render(){
 function resAlert(nom){let r=[];try{r=resFor(nom)}catch(e){}if(!r.length)return'';const ub=[...new Set(r.map(x=>x.rp.ubi).filter(Boolean))];
   return `<br><span class="resv">Planta en reserva per a aquest client: ${r.length} línies${ub.length?' · '+esc(ub.join(', ')):''}</span>`}
 function renderDeskO(ps){if(!$('#otab'))return;{const r=rutaSel(),h=$('#otab-h');if(h)h.textContent='Detall de la ruta'+(r?' · '+(r.nom||''):'')}$('#b-otab').hidden=!ps.length;if(!ps.length){$('#otab').innerHTML='';return}
-  const st=p=>p.fet?`<span class="tag ok">${p.tipus==='recollida'?'Recollit':p.tipus==='agencia'?'Carregat':'Entregat'} ${esc(hhmm(p.fetAt))}</span>`:'<span class="tag">Pendent</span>';
+  const st=p=>p.fet&&p.noDesc?`<span class="tag fa">No descarregat ${esc(hhmm(p.fetAt))}</span>`:p.fet?`<span class="tag ok">${p.tipus==='recollida'?'Recollit':p.tipus==='agencia'?'Carregat':'Entregat'} ${esc(hhmm(p.fetAt))}</span>`:'<span class="tag">Pendent</span>';
   const det=p=>{if(p.tipus!=='recollida'&&p.tipus!=='agencia'){const f=(p.linies||[]).filter(l=>/^F/i.test(l[5]||'')).length,sb=(p.linies||[]).filter(l=>/^S/i.test(l[5]||'')).length;return [f&&`<span class="tag fa">${f} sense estoc</span>`,sb&&`<span class="tag pa">${sb} substitució</span>`].filter(Boolean).join(' ')}
     const k=recSt(p),rp=(p.recep||[]).filter(x=>x&&x.s==='rebut').length,rf=(p.recep||[]).filter(x=>x&&x.s==='falta').length;
     return [k.ok&&`<span class="tag ok">${k.ok} ✓</span>`,k.pa&&`<span class="tag pa">${k.pa} parcial</span>`,k.fa&&`<span class="tag fa">${k.fa} falta</span>`,k.pe&&`<span class="tag">${k.pe} pendent</span>`,(rp||rf)&&`<span class="tag ${rf?'fa':'ok'}">Viver ${rp}/${k.n}</span>`].filter(Boolean).join(' ')};
@@ -883,7 +889,11 @@ async function onStopClick(e){
     if(b.dataset.act==='bout'){const v=card.querySelector('[data-f="bout"]').value.trim();await ref.update({bout:v,boutAt:new Date().toISOString(),boutPer:me||null});b.textContent='✓ Desat';setTimeout(()=>{b.textContent='Desar'},1500);return}
     if(b.dataset.act==='fet'){if(p&&(p.tipus==='recollida'||p.tipus==='agencia')&&recSt(p).pe&&!armF[id]){armF[id]=1;p.armF=1;render();try{renderAgV(true)}catch(x){}setTimeout(()=>{delete armF[id];if(p)delete p.armF;try{renderAgV(true)}catch(x){}},6000);return}
       delete armF[id];b.disabled=true;await ref.update({fet:true,fetAt:new Date().toISOString(),fetPer:me||null})}
-    if(b.dataset.act==='desfer')await ref.update({fet:false,fetAt:null,fetPer:null});
+    if(b.dataset.act==='ndopen'){ndOpen.add(id);render();return}
+    if(b.dataset.act==='ndx'){ndOpen.delete(id);render();return}
+    if(b.dataset.act==='nd'){const motiu=card.querySelector('[data-f="ndm"]').value,obs=card.querySelector('[data-f="ndo"]').value.trim(),at=new Date().toISOString(),txt='No descarregat: '+motiu+(obs?'. '+obs:'');
+      b.disabled=true;ndOpen.delete(id);await ref.update({fet:true,fetAt:at,fetPer:me||null,noDesc:{motiu,obs,at},incid:p&&p.incid?p.incid+' · '+txt:txt,incTipus:'inc',incidAt:at});return}
+    if(b.dataset.act==='desfer'){const u={fet:false,fetAt:null,fetPer:null};if(p&&p.noDesc){u.noDesc=null;const t='No descarregat: '+p.noDesc.motiu+(p.noDesc.obs?'. '+p.noDesc.obs:'');const left=String(p.incid||'').replace(' · '+t,'').replace(t,'').trim();u.incid=left;if(!left)u.incTipus=null}await ref.update(u)}
     if(b.dataset.act==='inc'){const v=card.querySelector('textarea').value.trim(),ck=card.querySelector('[data-f="inct"]');await ref.update({incid:v,incTipus:v?(ck&&ck.checked?'inc':'com'):null,incidAt:new Date().toISOString()});b.textContent='Desat';pending=false;setTimeout(render,800)}
   }catch(err){b.disabled=false;alertMsg('No s\'ha pogut desar. Torna-ho a provar.')}
 }
@@ -1544,10 +1554,10 @@ function renderDash(){const box=$('#dash');if(!box)return;
     return `<article class="dcard ${sc}${r.id===dashOpen?' sel open':''}${A?' agc2':''}" data-r="${esc(r.id)}">
       <header><div><h3>${esc(r.nom||'Ruta')}</h3><p class="meta">${A?'Agències · càrrega al viver':esc([r.camio&&'Camió '+r.camio,r.xofer||'Sense xofer'].filter(Boolean).join(' · '))}</p></div>${tag}</header>
       <div class="dprog"><div class="bar"><i style="width:${pc}%"></i></div><span><b>${d}</b> / ${n} ${A?'comandes':'parades'}</span>${inc?`<span class="hasinc">⚠ ${inc}</span>`:''}</div>
-      ${A?'':`<p class="dl"><span class="meta">Última</span> ${last?`<b>${esc(last.nom)}</b> · ${last.tipus==='recollida'?'recollit':'entregat'} ${esc(hhmm(last.fetAt))}${isToday?` <span class="meta">(${esc(agoTxt(minsAgo(last.fetAt)))})</span>`:''}`:'<span class="meta">—</span>'}</p>
+      ${A?'':`<p class="dl"><span class="meta">Última</span> ${last?`<b>${esc(last.nom)}</b> · ${last.noDesc?'no descarregat':last.tipus==='recollida'?'recollit':'entregat'} ${esc(hhmm(last.fetAt))}${isToday?` <span class="meta">(${esc(agoTxt(minsAgo(last.fetAt)))})</span>`:''}`:'<span class="meta">—</span>'}</p>
       <p class="dl"><span class="meta">Següent</span> ${next?`<b>${esc(next.nom)}</b>${next.tipus==='recollida'?' · recollida':''}${next.horari?' · '+esc(next.horari):''}`:'<span class="meta">Cap, ruta acabada</span>'}</p>`}
       <div class="dots">${q.map((p,i)=>{const st=dotSt(p),sq=p.tipus==='recollida';
-        const t=`${A?'':(i+1)+'. '}${p.nom}${p.tipus==='recollida'?' (recollida)':''} · ${p.fet?(A?'carregat ':p.tipus==='recollida'?'recollit ':'entregat ')+hhmm(p.fetAt):'pendent'}${p.incid?(isInc(p)?' · ⚠ ':' · 💬 ')+p.incid:''}`;
+        const t=`${A?'':(i+1)+'. '}${p.nom}${p.tipus==='recollida'?' (recollida)':''} · ${p.fet?(p.noDesc?'NO descarregat ':A?'carregat ':p.tipus==='recollida'?'recollit ':'entregat ')+hhmm(p.fetAt):'pendent'}${p.incid?(isInc(p)?' · ⚠ ':' · 💬 ')+p.incid:''}`;
         return `<button class="dd ${st}${sq?' sq':''}" data-p="${esc(p.id)}" title="${esc(t)}" aria-label="${esc(t)}">${A?'':i+1}</button>`}).join('')}</div>
       <div class="dmore">${r.id===dashOpen?'Amaga el detall':'Veure incidències i detall'}</div>
     </article>`}).join('');
@@ -1581,7 +1591,9 @@ $('#f-ruta').addEventListener('change',()=>setTimeout(()=>{try{renderDash()}catc
   <div class="box"><div class="vh"><h2>Pujar albarans (PDF de MicGestió)</h2></div>
     <p class="hint" style="margin:0 0 10px">Puja un o més PDF amb els albarans del dia que tens seleccionat a dalt. L'app busca el número d'albarà de cada pàgina i l'assigna a l'entrega de la ruta. Revisa-ho abans de desar.</p>
     <input type="file" id="alb-file" accept="application/pdf" multiple><div id="alb-prev"></div></div>
-  <div class="box"><div class="vh"><h2>Albarans del dia</h2><div class="acts" style="margin:0"><button id="alb-zip">Descarregar els signats (1 PDF)</button></div></div><div class="tw" id="alb-tab"></div></div>`;
+  <div class="box"><div class="vh"><h2>Albarans del dia</h2><div class="acts" style="margin:0"><button id="alb-zip">Descarregar els signats (1 PDF)</button></div></div><p class="hint" style="margin:0 0 10px">Quan el xofer acaba la ruta, l'app envia <b>un sol correu</b> a admin@cultidelta.com amb tots els albarans signats d'aquella ruta, i després els esborra de l'app.</p><div id="alb-rts"></div><div class="tw" id="alb-tab"></div>
+    <details class="mailbox" style="margin-top:12px"><summary>Configuració del servei de correu</summary><p class="hint" id="mail-st" style="margin:8px 0 0"></p>
+    <div class="mailcfg"><input id="mail-url" placeholder="https://script.google.com/macros/s/…/exec"><button id="mail-save">Desar</button><button id="mail-test">Enviar prova</button></div></details></div>`;
   sec.append(ad);ad.open=ls.get('albd')==='1';ad.addEventListener('toggle',()=>{ls.set('albd',ad.open?'1':'0');if(ad.open)renderAlb()})}
 // preparació plegada
 {const sec=$('#v-o'),pr=document.createElement('details');pr.className='prep';pr.id='prep';
@@ -1676,7 +1688,11 @@ async function albRead(files){const st=albStops();const map=new Map();st.forEach
   $('#alb-prev').innerHTML='<div class="msg">Llegint els PDF…</div>';
   const src=[],pages=[];
   for(const f of files){const u8=new Uint8Array(await f.arrayBuffer());const fi=src.length;src.push({name:f.name,u8});let tx;try{tx=await pageTexts(u8)}catch(e){alertMsg('No s\'ha pogut llegir '+f.name);continue}
-    let prev=null;tx.forEach((t,i)=>{const nums=(t.match(/\d[\d.]{3,8}\d/g)||[]).map(albKey);const hit=nums.find(n=>map.has(n));const pid=hit?map.get(hit).id:prev;pages.push({fi,pi:i,pid:pid||'',auto:!!hit,cont:!hit&&!!prev});if(hit)prev=map.get(hit).id})}
+    const isAlbPg=t=>/FIRMA\s*:|Art[ií]culo\s+Cantidad/i.test(t),numsOf=t=>[...t.matchAll(/\bVE\s*(\d[\d.]{3,8}\d)/gi)].map(m=>albKey(m[1])).concat((t.match(/\d[\d.]{3,8}\d/g)||[]).map(albKey));
+    if(tx.some(isAlbPg)){// format MicGestió: cada pàgina amb FIRMA comença un albarà; el passaport que la segueix hi pertany
+      const blocks=[];let cb=null;tx.forEach((t,i)=>{if(isAlbPg(t)||!cb){cb={pg:[],nums:[]};blocks.push(cb)}cb.pg.push(i);cb.nums.push(...numsOf(t))});
+      blocks.forEach(bk=>{const hit=bk.nums.find(n=>map.has(n));const pid=hit?map.get(hit).id:'';bk.pg.forEach(i=>pages.push({fi,pi:i,pid,auto:!!hit,pp:/PLANT\s+PASSPORT/i.test(tx[i])&&!isAlbPg(tx[i])}))})}
+    else{let prev=null;tx.forEach((t,i)=>{const nums=numsOf(t);const hit=nums.find(n=>map.has(n));const pid=hit?map.get(hit).id:prev;pages.push({fi,pi:i,pid:pid||'',auto:!!hit,cont:!hit&&!!prev});if(hit)prev=map.get(hit).id})}}
   albImp={src,pages,st};albPrev()}
 function albPrev(){const {src,pages,st}=albImp;const by=new Map();pages.forEach(x=>{if(!x.pid)return;if(!by.has(x.pid))by.set(x.pid,[]);by.get(x.pid).push(x)});
   const opts=sel=>'<option value="">— No és de cap entrega —</option>'+st.map(p=>`<option value="${esc(p.id)}"${p.id===sel?' selected':''}>${esc((p._r.nom||'')+' · Alb. '+(p.albara||'—')+' · '+p.nom)}</option>`).join('');
@@ -1705,20 +1721,60 @@ function renderAlb(){const t=$('#alb-tab');if(!t)return;const st=albStops();cons
   $('#albd-c').textContent=st.length?sg+' / '+st.length+' signats':'';
   if(!$('#albd').open)return;
   t.innerHTML=st.length?`<table class="dt"><thead><tr>${['Ruta','Albarà','Client','Estat',''].map(h=>`<th><span class="thl">${h}</span></th>`).join('')}</tr></thead><tbody>${st.map(p=>{
-      const e=p.albSig?`<span class="tag ok">Signat ${esc(hhmm(p.albSig.at))} · ${esc(p.albSig.nom||'')}</span>`:p.albPdf?(p.fet?'<span class="tag fa">Entregat sense signar</span>':'<span class="tag pa">Pendent de signar</span>'):'<span class="tag">Sense PDF</span>';
-      return `<tr data-id="${esc(p.id)}"><td>${esc(p._r.nom||'')}</td><td>${esc(p.albara||'—')}</td><td><b>${esc(p.nom)}</b></td><td>${e}</td><td>${p.albSig?'<button data-alb="sig">Veure signat</button>':''}${p.albPdf&&!p.albSig?'<button data-alb="pdf">Veure PDF</button>':''}</td></tr>`}).join('')}</tbody></table>`
-    :'<div class="msg">No hi ha entregues el dia seleccionat.</div>';$('#alb-zip').disabled=!sg}
-async function albOpen(pid,signed){const w=window.open('','_blank');try{const d=await db.doc((signed?'albaransSig/':'albarans/')+pid).get();const v=d.exists&&d.data();if(!v||!v.pdf)throw 0;
+      const e=p.albSig?`<span class="tag ok">Signat ${esc(hhmm(p.albSig.at))} · ${esc(p.albSig.nom||'')}${p.albSig.env?' · 📧 enviat '+esc(hhmm(p.albSig.env)):''}</span>`:p.noDesc?`<span class="tag fa">No descarregat · ${esc(p.noDesc.motiu||'')}</span>`:p.albPdf?(p.fet?'<span class="tag fa">Entregat sense signar</span>':'<span class="tag pa">Pendent de signar</span>'):'<span class="tag">Sense PDF</span>';
+      return `<tr data-id="${esc(p.id)}"><td>${esc(p._r.nom||'')}</td><td>${esc(p.albara||'—')}</td><td><b>${esc(p.nom)}</b></td><td>${e}</td><td>${p.albSig&&!p.albSig.env?'<button data-alb="sig">Veure signat</button>':''}${p.albPdf&&!p.albSig?'<button data-alb="pdf">Veure PDF</button>':''}</td></tr>`}).join('')}</tbody></table>`
+    :'<div class="msg">No hi ha entregues el dia seleccionat.</div>';$('#alb-zip').disabled=!st.some(p=>p.albSig&&!p.albSig.env);
+  const rids=[...new Set(st.map(p=>p.ruta))];$('#alb-rts').innerHTML=rids.map(rid=>{const E=st.filter(p=>p.ruta===rid),r=allRut[rid]||{},sgn=E.filter(p=>p.albSig).length,env=E.filter(p=>p.albSig&&p.albSig.env),pen=sgn-env.length,last=env.map(p=>p.albSig.env).sort().pop();
+    return `<div class="albr"><b>${esc(r.nom||'Ruta')}</b><span class="meta">${esc(r.xofer||'')}</span><span>${sgn} / ${E.length} signats · ${E.filter(p=>p.fet&&!p.noDesc).length} entregats${E.some(p=>p.noDesc)?' · '+E.filter(p=>p.noDesc).length+' no descarregats':''}</span>${env.length?`<span class="tag ok">📧 ${env.length} ${env.length===1?'enviat':'enviats'} ${esc(hhmm(last))}</span>`:''}${pen?`<button data-mail="${esc(rid)}">📧 Enviar ${pen} ara</button>`:''}</div>`}).join('');mailSt()}
+async function albOpen(pid,signed){const w=window.open('','_blank');try{const d=await db.doc((signed?'albaransSig/':'albarans/')+pid).get();const v=d.exists&&d.data();if(!v||!v.pdf){if(signed){if(w)w.close();alertMsg('Aquest albarà ja s\'ha enviat per correu a '+MAIL_TO+' i ja no es guarda a l\'app.');return}throw 0}
     const url=URL.createObjectURL(new Blob([fromB64(v.pdf)],{type:'application/pdf'}));if(w)w.location.href=url;else location.href=url}catch(e){if(w)w.close();alertMsg('No s\'ha pogut obrir l\'albarà.')}}
 async function albZip(){const b=$('#alb-zip');b.disabled=true;b.textContent='Preparant…';try{await loadPdfLib();const {PDFDocument}=PDFLib;const out=await PDFDocument.create();
-    for(const p of albStops().filter(p=>p.albSig)){const d=await db.doc('albaransSig/'+p.id).get();const v=d.exists&&d.data();if(!v||!v.pdf)continue;const sd=await PDFDocument.load(fromB64(v.pdf));const pgs=await out.copyPages(sd,sd.getPageIndices());pgs.forEach(x=>out.addPage(x))}
+    for(const p of albStops().filter(p=>p.albSig&&!p.albSig.env)){const d=await db.doc('albaransSig/'+p.id).get();const v=d.exists&&d.data();if(!v||!v.pdf)continue;const sd=await PDFDocument.load(fromB64(v.pdf));const pgs=await out.copyPages(sd,sd.getPageIndices());pgs.forEach(x=>out.addPage(x))}
     const url=URL.createObjectURL(new Blob([await out.save()],{type:'application/pdf'}));const a=document.createElement('a');a.href=url;a.download='Albarans_signats_'+date+'.pdf';document.body.append(a);a.click();a.remove()}
   catch(e){console.error(e);alertMsg('No s\'han pogut ajuntar els albarans.')}b.textContent='Descarregar els signats (1 PDF)';b.disabled=false}
 $('#alb-file').addEventListener('change',e=>{if(e.target.files.length)albRead([...e.target.files]).catch(er=>{console.error(er);alertMsg('No s\'han pogut llegir els PDF.')})});
 $('#alb-prev').addEventListener('change',e=>{const s=e.target.closest('select[data-ap]');if(!s||!albImp)return;albImp.pages[+s.dataset.ap].pid=s.value;albPrev()});
 $('#alb-prev').addEventListener('click',e=>{if(e.target.id==='alb-save')albSave();if(e.target.id==='alb-cancel'){albImp=null;$('#alb-file').value='';$('#alb-prev').innerHTML=''}});
+$('#alb-rts').addEventListener('click',e=>{const m=e.target.closest('[data-mail]');if(m){m.disabled=true;m.textContent='Enviant…';albSend(m.dataset.mail,true).finally(renderAlb)}});
 $('#alb-tab').addEventListener('click',e=>{const b=e.target.closest('[data-alb]');if(b)albOpen(b.closest('tr').dataset.id,b.dataset.alb==='sig')});
 $('#alb-zip').addEventListener('click',albZip);
+// ---- enviament per correu: un correu per ruta amb tots els albarans signats ----
+const fbA=()=>firebase.auth(),fbR=()=>firebase.firestore();const MAIL_TO='admin@cultidelta.com';let mailUrl='',mailBusy={},mailTry={},mailT=null,uMC=null;
+const dLoc=d=>{const z=new Date(d.getTime()-d.getTimezoneOffset()*60000);return z.toISOString().slice(0,10)};
+function mailSt(){const t=$('#mail-st');if(t)t.innerHTML=mailUrl?'✅ Servei configurat. Els albarans signats s\'envien a <b>'+MAIL_TO+'</b>.':'⚠ Encara no hi ha servei configurat: els albarans signats es queden a l\'app fins que el configuris.';const i=$('#mail-url');if(i&&document.activeElement!==i)i.value=mailUrl}
+async function mailCall(body){const token=await fbA().currentUser.getIdToken();const res=await fetch(mailUrl,{method:'POST',body:JSON.stringify({token,...body})});const j=await res.json();if(!j.ok)throw new Error(j.error||'error del servei');return j}
+async function albSend(rid,manual){
+  if(!mailUrl){if(manual)alertMsg('Falta configurar el servei de correu (Albarans del dia → Configuració).');return}
+  if(mailBusy[rid])return;mailBusy[rid]=1;mailTry[rid]=Date.now();const r=allRut[rid]||{};
+  try{const j=await mailCall({ruta:rid,meta:{ruta:r.nom||'',data:r.data||'',xofer:r.xofer||'',camio:r.camio||'',per:myName||''}});
+    if(j.n)alertMsg('📧 '+j.n+(j.n===1?' albarà signat enviat':' albarans signats enviats')+' a oficina ('+(r.nom||'ruta')+').');else if(manual)alertMsg('No hi ha albarans signats pendents d\'enviar en aquesta ruta.');return j}
+  catch(e){console.error(e);if(manual)alertMsg('No s\'ha pogut enviar: '+(e.message||e))}
+  finally{delete mailBusy[rid]}}
+function albAutoAll(){clearTimeout(mailT);mailT=setTimeout(()=>{const ask=[];if(!mailUrl||!db||!navigator.onLine||!fbA().currentUser){mailAsk(ask);return}const today=dLoc(new Date());
+  for(const rid of new Set(allPar.filter(p=>p.albSig&&!p.albSig.env).map(p=>p.ruta))){const r=allRut[rid];if(!r||isAg(r))continue;
+    if(Date.now()-(mailTry[rid]||0)<120000)continue;
+    const E=allPar.filter(p=>p.ruta===rid&&p.tipus!=='recollida'&&p.tipus!=='agencia'),done=E.length&&E.every(p=>p.fet),old=(r.data||'')<today;
+    const miss=E.filter(p=>p.albPdf&&!p.albSig&&!p.noDesc);
+    if(canX()&&mine(r)&&done&&!old&&miss.length){if(!mailOk[rid]&&mailHide[rid]!==miss.map(p=>p.id).join())ask.push({rid,r,miss});continue}
+    if((canX()&&mine(r)&&(done||old))||(isEd&&old))albSend(rid,false)}
+  mailAsk(ask)},3000)}
+const mailOk={},mailHide={};
+function mailAsk(ask){const box=$('#mailask');if(!box)return;const a=ask[0];if(!a||!canX()){box.hidden=true;box.innerHTML='';return}
+  box.hidden=false;box.className='mailask';box.dataset.rid=a.rid;
+  box.dataset.k=a.miss.map(p=>p.id).join();box.innerHTML=`<b>⚠ Has acabat la ruta ${esc(a.r.nom||'')}, però ${a.miss.length===1?'hi ha 1 albarà sense signar':'hi ha '+a.miss.length+' albarans sense signar'}:</b>
+  <ul>${a.miss.map(p=>`<li>${esc(p.nom)}${p.albara?' · Alb. '+esc(p.albara):''}</li>`).join('')}</ul>
+  <div>Si el client no ha pogut signar, l'albarà en paper ha d'arribar a oficina. Vols enviar ja el correu amb els signats?</div>
+  <div class="acts" style="margin-top:10px"><button class="big" data-mk="send">📧 Sí, enviar els signats</button><button class="big sec" data-mk="wait">Encara no</button></div>`}
+window.addEventListener('online',()=>{mailTry={};albAutoAll()});
+$('#mailask').addEventListener('click',async e=>{const b=e.target.closest('[data-mk]');if(!b)return;const box=$('#mailask'),rid=box.dataset.rid;
+  if(b.dataset.mk==='wait'){mailHide[rid]=box.dataset.k;box.hidden=true;return}
+  b.disabled=true;b.textContent='Enviant…';mailOk[rid]=1;const j=await albSend(rid,true);if(!j){delete mailOk[rid];b.disabled=false;b.textContent='📧 Sí, enviar els signats';return}box.hidden=true});
+function mailSub(){try{uMC&&uMC();uMC=fbR().doc('config/correu').onSnapshot(d=>{mailUrl=(d.exists&&d.data().url)||'';mailSt();albAutoAll()},()=>{})}catch(e){}
+  if(isEd&&!mailSub.cl){mailSub.cl=1;const cut=dLoc(new Date(Date.now()-21*864e5));fbR().collection('albarans').where('data','<',cut).get().then(s=>s.docs.forEach(d=>d.ref.delete().catch(()=>{}))).catch(()=>{})}}
+$('#mail-save').addEventListener('click',async()=>{const u=$('#mail-url').value.trim();if(u&&!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u)){alertMsg('L\'adreça ha de ser la de l\'aplicació web d\'Apps Script, acabada en /exec.');return}
+  try{await fbR().doc('config/correu').set({url:u,at:new Date().toISOString(),per:me||null});alertMsg(u?'Servei de correu desat.':'Servei de correu esborrat.')}catch(e){console.error(e);alertMsg('No s\'ha pogut desar (revisa les regles de Firestore).')}});
+$('#mail-test').addEventListener('click',async e=>{const b=e.target;if(!mailUrl){alertMsg('Primer desa l\'adreça del servei.');return}b.disabled=true;b.textContent='Enviant…';
+  try{await mailCall({test:true,meta:{per:myName||''}});alertMsg('📧 Correu de prova enviat a '+MAIL_TO+'.')}catch(er){console.error(er);alertMsg('La prova ha fallat: '+(er.message||er))}b.disabled=false;b.textContent='Enviar prova'});
 // ---- finestra de signatura ----
 let sigP=null,sigInk=false;
 function sigBuild(){if($('#sigm'))return;const m=document.createElement('div');m.id='sigm';m.className='sigm';m.hidden=true;
@@ -1744,9 +1800,15 @@ async function sigOpen(pid){sigBuild();const p=parades.find(x=>x.id===pid)||allP
   const box=$('#sg-pages');box.innerHTML='<div class="msg">Carregant l\'albarà…</div>';
   try{const d=await db.doc('albarans/'+pid).get();const v=d.exists&&d.data();if(!v||!v.pdf)throw 0;p._albPdf=v.pdf;await loadPdfjs();
     const doc=await pdfjsLib.getDocument({data:fromB64(v.pdf),isEvalSupported:false}).promise;box.innerHTML='';
-    for(let i=1;i<=doc.numPages;i++){const pg=await doc.getPage(i);const w=Math.min(box.clientWidth||360,900);const vp0=pg.getViewport({scale:1});const sc=w/vp0.width*(window.devicePixelRatio||1);const vp=pg.getViewport({scale:sc});
+    for(let i=1;i<=doc.numPages;i++){const pg=await doc.getPage(i);if(doc.numPages>1){try{const tt=(await pg.getTextContent()).items.map(x=>x.str).join(' ');if(/PLANT\s+PASSPORT/i.test(tt)&&!/FIRMA\s*:/i.test(tt))continue}catch(e){}}const w=Math.min(box.clientWidth||360,900);const vp0=pg.getViewport({scale:1});const sc=w/vp0.width*(window.devicePixelRatio||1);const vp=pg.getViewport({scale:sc});
       const cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;cv.style.width='100%';box.append(cv);await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise}}
   catch(e){box.innerHTML='<div class="msg">No s\'ha pogut carregar l\'albarà. Comprova la connexió.</div>'}}
+async function findSignSpot(u8){try{await loadPdfjs();const d=await pdfjsLib.getDocument({data:u8.slice(),isEvalSupported:false}).promise;let best=null;
+  for(let i=1;i<=d.numPages;i++){const pg=await d.getPage(i);const tc=await pg.getTextContent();const f={};
+    for(const it of tc.items){const t=it.str||'';if(!t)continue;const len=t.length||1,w=it.width||0,x0=it.transform[4],y0=it.transform[5];
+      for(const [k,re] of [['F',/FECHA\s*:/i],['S',/FIRMA\s*:/i],['D',/DNI\s*:/i]]){const m=t.match(re);if(m&&!f[k]){const ix=m.index,x=x0+w*ix/len,lw=w*m[0].length/len;f[k]={x,y:y0,lw}}}}
+    if(f.S)best={page:i-1,...f}}
+  return best}catch(e){return null}}
 const pdfSafe=t=>String(t||'').replace(/[‐‑‒–—]/g,'-').replace(/[^\x20-\x7E\u00A0-\u00FF’‘“”·€]/g,'');
 async function sigDo(){const p=sigP;if(!p)return;const nom=$('#sg-nom').value.trim();const m=$('#sg-msg');
   if(!nom){m.innerHTML='<span class="hasinc">Escriu el nom de qui rep la planta.</span>';$('#sg-nom').focus();return}
@@ -1756,22 +1818,32 @@ async function sigDo(){const p=sigP;if(!p)return;const nom=$('#sg-nom').value.tr
   try{await loadPdfLib();const {PDFDocument,StandardFonts,rgb}=PDFLib;
     const doc=await PDFDocument.load(fromB64(p._albPdf),{ignoreEncryption:true});const font=await doc.embedFont(StandardFonts.Helvetica),bold=await doc.embedFont(StandardFonts.HelveticaBold);
     const png=await doc.embedPng(fromB64($('#sg-c').toDataURL('image/png').split(',')[1]));
-    const pg=doc.getPages()[doc.getPageCount()-1];const {width:W}=pg.getSize();const bw=250,bh=122,x=W-bw-20,y=20,now=new Date();
-    pg.drawRectangle({x,y,width:bw,height:bh,color:rgb(1,1,1),borderColor:rgb(.12,.36,.24),borderWidth:1.2,opacity:.96,borderOpacity:1});
-    pg.drawText(pdfSafe('REBUT CONFORME'),{x:x+8,y:y+bh-14,size:8.5,font:bold,color:rgb(.12,.36,.24)});
-    const ratio=png.height/png.width;let sw=150,sh=sw*ratio;if(sh>54){sh=54;sw=sh/ratio}pg.drawImage(png,{x:x+bw-sw-8,y:y+bh-18-sh,width:sw,height:sh});
-    const L=[nom+($('#sg-dni').value.trim()?' · DNI '+$('#sg-dni').value.trim():''),now.toLocaleDateString('ca-ES')+' '+now.toLocaleTimeString('ca-ES',{hour:'2-digit',minute:'2-digit'}),$('#sg-obs').value.trim()?'Obs: '+$('#sg-obs').value.trim():''].filter(Boolean);
-    let ty=y+8+(L.length-1)*10;L.forEach(t=>{const s=pdfSafe(t).slice(0,62);pg.drawText(s,{x:x+8,y:ty,size:7.5,font,color:rgb(.1,.1,.1)});ty-=10});
+    const now=new Date(),dni=$('#sg-dni').value.trim(),obs=$('#sg-obs').value.trim(),dstr=now.toLocaleDateString('ca-ES')+' '+now.toLocaleTimeString('ca-ES',{hour:'2-digit',minute:'2-digit'});
+    const ratio=png.height/png.width,sp=await findSignSpot(fromB64(p._albPdf));
+    if(sp){const pg=doc.getPage(sp.page),S=sp.S;let sw=140,sh=sw*ratio;if(sh>42){sh=42;sw=sh/ratio}
+      pg.drawImage(png,{x:S.x-6,y:S.y+32,width:sw,height:sh});
+      const right=S.x-12,ink=rgb(.04,.16,.42),L=[pdfSafe('Rebut per: '+nom),pdfSafe(dstr),obs?pdfSafe('Obs: '+obs).slice(0,80):''].filter(Boolean);
+      L.forEach((t,k)=>{const fz=k?7.5:8.5,fo=k?font:bold,w=fo.widthOfTextAtSize(t,fz);pg.drawText(t,{x:Math.max(30,right-w),y:S.y+64-k*10,size:fz,font:fo,color:ink})});
+      if(dni&&sp.D){pg.drawText(pdfSafe(dni),{x:sp.D.x+sp.D.lw+3,y:sp.D.y,size:8,font,color:ink})}
+      pg.drawText(pdfSafe('Signat digitalment a Rutes del dia'),{x:Math.max(30,right-font.widthOfTextAtSize('Signat digitalment a Rutes del dia',6)),y:S.y+64-L.length*10-1,size:6,font,color:rgb(.45,.45,.45)})}
+    else{const pg=doc.getPages()[doc.getPageCount()-1];const {width:W}=pg.getSize();const bw=250,bh=122,x=W-bw-20,y=20;
+      pg.drawRectangle({x,y,width:bw,height:bh,color:rgb(1,1,1),borderColor:rgb(.12,.36,.24),borderWidth:1.2,opacity:.96,borderOpacity:1});
+      pg.drawText(pdfSafe('REBUT CONFORME'),{x:x+8,y:y+bh-14,size:8.5,font:bold,color:rgb(.12,.36,.24)});
+      let sw=150,sh=sw*ratio;if(sh>54){sh=54;sw=sh/ratio}pg.drawImage(png,{x:x+bw-sw-8,y:y+bh-18-sh,width:sw,height:sh});
+      const L=[nom+(dni?' · DNI '+dni:''),dstr,obs?'Obs: '+obs:''].filter(Boolean);
+      let ty=y+8+(L.length-1)*10;L.forEach(t=>{pg.drawText(pdfSafe(t).slice(0,62),{x:x+8,y:ty,size:7.5,font,color:rgb(.1,.1,.1)});ty-=10})}
     doc.setSubject(pdfSafe('Albarà '+(p.albara||'')+' signat per '+nom));doc.setKeywords(['albara',String(p.albara||''),'signat']);
     const s64=toB64(await doc.save());if(s64.length>ALB_MAX+80000)throw new Error('massa gran');
     const at=now.toISOString();
-    await db.doc('albaransSig/'+p.id).set({pdf:s64,nom,dni:$('#sg-dni').value.trim(),obs:$('#sg-obs').value.trim(),at,per:me||null,albara:p.albara||'',client:p.nom||'',ruta:p.ruta,data:allRut[p.ruta]?.data||date});
-    await db.doc('parades/'+p.id).update({albSig:{nom,at},fet:true,fetAt:at,fetPer:me||null});
-    sigClose();alertMsg('Albarà signat i entrega marcada.')}
+    const w1=db.doc('albaransSig/'+p.id).set({pdf:s64,nom,dni:$('#sg-dni').value.trim(),obs:$('#sg-obs').value.trim(),at,per:me||null,albara:p.albara||'',client:p.nom||'',ruta:p.ruta,data:allRut[p.ruta]?.data||date});
+    const w2=db.doc('parades/'+p.id).update({albSig:{nom,at},fet:true,fetAt:at,fetPer:me||null});
+    let synced=false;const all=Promise.all([w1,w2]).then(()=>{synced=true});all.catch(er=>{console.error(er);alertMsg('No s\'ha pogut desar la signatura al servidor. Avisa Logística.')});
+    await Promise.race([all,new Promise(r=>setTimeout(r,4000))]);
+    sigClose();alertMsg(synced?'Albarà signat i entrega marcada.':'Albarà signat. Sense cobertura: es desarà sol quan tornis a tenir connexió.')}
   catch(e){console.error(e);b.disabled=false;b.textContent='Signar i marcar entregat';m.innerHTML='<span class="hasinc">No s\'ha pogut desar. Comprova la connexió i torna-ho a provar.</span>'}}
 function subAll(){
   uAR&&uAR();uRT&&uRT();
-  const hp=s=>{allPar=s.docs.map(d=>({...d.data(),id:d.id}));allRec=allPar.filter(p=>p.tipus==='recollida');renderV();render()};
+  const hp=s=>{allPar=s.docs.map(d=>({...d.data(),id:d.id}));allRec=allPar.filter(p=>p.tipus==='recollida');renderV();render();try{renderAlb();albAutoAll()}catch(e){}};mailSub();
   try{uAR=db.collection('parades').onSnapshot(hp,e=>{})}catch(e){uAR=db.collection('parades').where('ruta','>=','').onSnapshot(hp,()=>{})}
   const rq=db.collection('rutes');const h=s=>{allRut={};s.docs.forEach(d=>{allRut[d.id]={...d.data(),id:d.id}});renderV();try{renderXA()}catch(e){}};
   try{uRT=rq.onSnapshot(h,e=>{})}catch(e){uRT=rq.where('data','>=','0').onSnapshot(h,()=>{})}
