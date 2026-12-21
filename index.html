@@ -558,7 +558,29 @@ details.prep>summary::-webkit-details-marker{display:none}
 details.prep>summary::before{content:'';width:10px;height:10px;border-right:3px solid currentColor;border-bottom:3px solid currentColor;transform:rotate(-45deg);transition:transform .15s;flex:none}
 details.prep[open]>summary::before{transform:rotate(45deg)}details.prep>summary span{display:flex;flex-direction:column}details.prep>summary b{font-size:18px}details.prep>summary small{color:var(--mute);font-size:14px}
 details.prep[open]{background:transparent;box-shadow:none}details.prep[open]>summary{background:var(--card);border-radius:18px;box-shadow:var(--sh);margin-bottom:14px}
-@media(max-width:600px){.dcards{grid-template-columns:1fr}.dhead h2{font-size:20px}}
+/* ---- colors vius ---- */
+#dash{--cg:#16a34a;--cg2:#dcfce7;--cb:#2563eb;--cb2:#dbeafe;--co:#f97316;--co2:#ffedd5;--cr:#dc2626;--cr2:#fee2e2;--cv:#7c3aed;--cv2:#ede9fe;--ct:#0d9488;--ct2:#ccfbf1;--ci:#4f46e5;--ci2:#e0e7ff;--cgr:#64748b;--cgr2:#f1f5f9}
+.dk>div{position:relative;border-top:0;overflow:hidden;--a:var(--cgr);--a2:var(--cgr2);background:linear-gradient(135deg,var(--a2),#fff 75%);border-left:6px solid var(--a)}
+.dk>div b{color:var(--a)}.dk>div span{color:#334155}
+.dk .ki{position:absolute;right:12px;top:12px;width:38px;height:38px;border-radius:12px;background:var(--a);display:grid;place-items:center;box-shadow:0 4px 10px -4px var(--a)}
+.dk .ki svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dk .k-truck{--a:var(--cb);--a2:var(--cb2)}.dk .k-done{--a:var(--cg);--a2:var(--cg2)}.dk .k-ent{--a:var(--ct);--a2:var(--ct2)}.dk .k-rec{--a:var(--cv);--a2:var(--cv2)}
+.dk .k-inc{--a:var(--cgr);--a2:var(--cgr2)}.dk .k-inc.on{--a:var(--cr);--a2:var(--cr2)}.dk .k-falt{--a:var(--cgr);--a2:var(--cgr2)}.dk .k-falt.on{--a:var(--co);--a2:var(--co2)}.dk .k-ag{--a:var(--ci);--a2:var(--ci2)}
+.dk small{color:var(--a)}
+.dcard{border:0;border-top:7px solid var(--cgr);position:relative}.dcard.st-ok{border-top-color:var(--cg)}.dcard.st-run{border-top-color:var(--cb)}.dcard.st-warn{border-top-color:var(--co)}.dcard.st-idle{border-top-color:#cbd5e1}
+.dcard.sel{box-shadow:0 0 0 3px var(--cb),var(--sh)}.dcard.agc2{background:linear-gradient(160deg,var(--ci2),#fff 55%);border-top-color:var(--ci)}
+.dcard .tag.ok{background:var(--cg);color:#fff}.dcard .tag.en{background:var(--cb);color:#fff}.dcard .tag.pa{background:var(--co);color:#fff}.dcard .tag{font-weight:700}
+.dcard.st-ok .dprog .bar i{background:linear-gradient(90deg,#22c55e,#15803d)}.dcard.st-run .dprog .bar i{background:linear-gradient(90deg,#3b82f6,#1d4ed8)}
+.dcard.st-warn .dprog .bar i{background:linear-gradient(90deg,#fb923c,#ea580c)}.dcard.agc2 .dprog .bar i{background:linear-gradient(90deg,#818cf8,#4338ca)}
+.dprog .bar{height:12px;background:#e2e8f0}.dcard .hasinc{background:var(--cr);color:#fff;border-radius:999px;padding:1px 9px;font-weight:700;font-size:14px}
+.dd{width:30px;height:30px;font-size:13px;box-shadow:0 2px 5px -2px rgba(0,0,0,.35)}
+.dd.done{background:#16a34a}.dd.part{background:#f97316}.dd.inc{background:#dc2626}.dd.pend{background:#fff;border-color:#94a3b8;color:#475569;box-shadow:none}
+.dleg .dd{box-shadow:none}
+.dinc li{border-left:5px solid transparent;border-radius:8px;margin-bottom:4px;padding-left:10px}.dinc li.inc,.dinc li.fa{border-left-color:var(--cr);background:linear-gradient(90deg,var(--cr2),transparent 60%)}
+.dinc li.pa{border-left-color:var(--co);background:linear-gradient(90deg,var(--co2),transparent 60%)}.dinc li{border-bottom:0}
+#d-incb h2::before{content:'⚠ ';color:var(--cr)}
+.live{background:var(--cg2);padding:4px 10px;border-radius:999px;color:#15803d}
+@media(max-width:600px){.dcards{grid-template-columns:1fr}.dhead h2{font-size:20px}.dk .ki{width:30px;height:30px;border-radius:9px}.dk .ki svg{width:18px;height:18px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}.live i{animation:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -1453,23 +1475,24 @@ function renderDash(){const box=$('#dash');if(!box)return;
   const E=OP.filter(p=>p.tipus!=='recollida'),Rc=OP.filter(p=>p.tipus==='recollida');
   const incN=[...OP,...AP].filter(p=>String(p.incid||'').trim()).length,falt=Rc.reduce((n,p)=>{const s=recSt(p);return n+s.fa+s.pa},0);
   let enR=0,acab=0;own.forEach(r=>{const q=byR[r.id]||[];if(q.length&&q.every(p=>p.fet))acab++;else if(q.some(p=>p.fet))enR++});
-  const K=[[own.length,'Camions',[enR&&enR+' en ruta',acab&&acab+' acabats'].filter(Boolean).join(' · ')||(isToday?'cap ha començat':''),''],
-    [OP.filter(p=>p.fet).length+' / '+OP.length,'Parades fetes','',''],
-    [E.filter(p=>!p.fet).length,'Entregues pendents','',''],
-    [Rc.filter(p=>!p.fet).length,'Recollides pendents','',''],
-    [incN,'Incidències','',incN?'bad':''],
-    [falt,'Línies de recollida que falten o parcials','',falt?'warn':'']];
-  if(ag.length)K.push([AP.filter(p=>p.fet).length+' / '+AP.length,'Comandes d\'agència carregades','',AP.length&&AP.every(p=>p.fet)?'good':'']);
-  $('#d-kpi').innerHTML=K.map(([n,l,sub,c])=>`<div class="${c}"><b>${esc(n)}</b><span>${esc(l)}</span>${sub?`<small>${esc(sub)}</small>`:''}</div>`).join('');
+  const IC={"truck": "<path d=\"M2 7h11v9H2zM13 10h4l3.5 3.5V16H13z\"/><circle cx=\"6.5\" cy=\"17.5\" r=\"1.8\"/><circle cx=\"16.5\" cy=\"17.5\" r=\"1.8\"/>", "done": "<path d=\"M4 12.5l5 5L20 6.5\"/>", "ent": "<path d=\"M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8\"/>", "rec": "<path d=\"M12 3v12M7 10l5 5 5-5M4 20h16\"/>", "inc": "<path d=\"M12 3l10 18H2zM12 10v5M12 18v.5\"/>", "falt": "<path d=\"M5 12h14M12 5v0\"/><circle cx=\"12\" cy=\"12\" r=\"9\"/>", "ag": "<path d=\"M3 7h13v10H3zM16 11h3l2 3v3h-5\"/><circle cx=\"7\" cy=\"18\" r=\"1.6\"/><circle cx=\"18\" cy=\"18\" r=\"1.6\"/>"};
+  const K=[[own.length,'Camions',[enR&&enR+' en ruta',acab&&acab+' acabats'].filter(Boolean).join(' · ')||(isToday?'cap ha començat':''),'k-truck','truck'],
+    [OP.filter(p=>p.fet).length+' / '+OP.length,'Parades fetes',OP.length?Math.round(OP.filter(p=>p.fet).length*100/OP.length)+'% del dia':'','k-done','done'],
+    [E.filter(p=>!p.fet).length,'Entregues pendents','','k-ent','ent'],
+    [Rc.filter(p=>!p.fet).length,'Recollides pendents','','k-rec','rec'],
+    [incN,'Incidències','',incN?'k-inc on':'k-inc','inc'],
+    [falt,'Línies de recollida que falten o parcials','',falt?'k-falt on':'k-falt','falt']];
+  if(ag.length)K.push([AP.filter(p=>p.fet).length+' / '+AP.length,'Comandes d\'agència carregades','','k-ag','ag']);
+  $('#d-kpi').innerHTML=K.map(([n,l,sub,c,ic])=>`<div class="${c}"><i class="ki"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[ic]||''}</svg></i><b>${esc(n)}</b><span>${esc(l)}</span>${sub?`<small>${esc(sub)}</small>`:''}</div>`).join('');
   $('#d-cards').innerHTML=RR.map(r=>{const q=byR[r.id]||[],d=q.filter(p=>p.fet).length,n=q.length,pc=n?Math.round(d*100/n):0,A=isAg(r);
     const la=lastAct(q),last=q.filter(p=>p.fet&&p.fetAt).sort((a,b)=>String(b.fetAt).localeCompare(String(a.fetAt)))[0],next=q.find(p=>!p.fet);
-    const m=la&&isToday?minsAgo(la):null;let tag;
-    if(n&&d===n)tag=`<span class="tag ok">${A?'Tot carregat':'Acabada'}${last?' '+esc(hhmm(last.fetAt)):''}</span>`;
-    else if(!la)tag=isToday&&new Date().getHours()>=9&&!A?'<span class="tag pa">No ha començat</span>':'<span class="tag">Pendent</span>';
-    else if(m!=null&&m>=60&&!A)tag=`<span class="tag pa">Sense activitat ${esc(agoTxt(m))}</span>`;
-    else tag=`<span class="tag en">${A?'Carregant':'En ruta'}</span>`;
+    const m=la&&isToday?minsAgo(la):null;let tag,sc;
+    if(n&&d===n){sc='st-ok';tag=`<span class="tag ok">${A?'Tot carregat':'Acabada'}${last?' '+esc(hhmm(last.fetAt)):''}</span>`}
+    else if(!la){sc=isToday&&new Date().getHours()>=9&&!A?'st-warn':'st-idle';tag=sc==='st-warn'?'<span class="tag pa">No ha començat</span>':'<span class="tag">Pendent</span>'}
+    else if(m!=null&&m>=60&&!A){sc='st-warn';tag=`<span class="tag pa">Sense activitat ${esc(agoTxt(m))}</span>`}
+    else{sc='st-run';tag=`<span class="tag en">${A?'Carregant':'En ruta'}</span>`}
     const inc=q.filter(p=>dotSt(p)==='inc').length;
-    return `<article class="dcard${r.id===rutaId?' sel':''}${A?' agc2':''}" data-r="${esc(r.id)}">
+    return `<article class="dcard ${sc}${r.id===rutaId?' sel':''}${A?' agc2':''}" data-r="${esc(r.id)}">
       <header><div><h3>${esc(r.nom||'Ruta')}</h3><p class="meta">${A?'Agències · càrrega al viver':esc([r.camio&&'Camió '+r.camio,r.xofer||'Sense xofer'].filter(Boolean).join(' · '))}</p></div>${tag}</header>
       <div class="dprog"><div class="bar"><i style="width:${pc}%"></i></div><span><b>${d}</b> / ${n} ${A?'comandes':'parades'}</span>${inc?`<span class="hasinc">⚠ ${inc}</span>`:''}</div>
       ${A?'':`<p class="dl"><span class="meta">Última</span> ${last?`<b>${esc(last.nom)}</b> · ${last.tipus==='recollida'?'recollit':'entregat'} ${esc(hhmm(last.fetAt))}${isToday?` <span class="meta">(${esc(agoTxt(minsAgo(last.fetAt)))})</span>`:''}`:'<span class="meta">—</span>'}</p>
